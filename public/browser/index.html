@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Principal Browser — Live Glass Console (Robinhood Chain 4663)</title>
+  <meta name="description" content="Read-only Glass Layer telemetry console for the AI Principal Capital Browser on Robinhood Chain (4663): live ArbSys head, ArbGasInfo fees, verified mainnet anchor contracts, 96 KB policy invariants, x402 unit economics, and SHA-256 decision stream." />
+  <link rel="canonical" href="https://www.autonomousprincipal.com/browser" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/browser/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">AP</span>
+        <span>Autonomous Principal</span>
+        <span class="brand-sub">/ Browser Glass Console</span>
+      </a>
+      <div class="nav-pills">
+        <span class="pill pill-live" id="chain-pill">Chain 4663</span>
+        <span class="pill pill-gold" id="session-pill">Checking liquidity window…</span>
+        <span class="pill" id="audit-pill">Audit pending</span>
+        <a href="/" class="back-link">&larr; Research Index</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Read-Only Glass Layer &middot; Robinhood Chain (4663) &amp; Lighter RH (466324)</p>
+      <h1>Live solvency &amp; firewall telemetry for autonomous principal capital.</h1>
+      <p>
+        Headless execution runs inside a cryptographically sandboxed browser client with no UI wallet pop-ups.
+        This live console reads directly from Robinhood Chain mainnet RPC (read-only; zero keys or signing enabled) to verify block state, Nitro fees, protocol anchors, policy invariants, and the hash-chained decision stream.
+      </p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-dark" id="refresh-btn">Refresh Live Probe</button>
+        <a href="/api/browser-telemetry" class="btn" target="_blank" rel="noopener noreferrer">Raw JSON Telemetry</a>
+      </div>
+    </section>
+
+    <section class="kpi-strip" aria-label="Live Robinhood Chain metrics">
+      <div class="kpi-card">
+        <span class="kpi-label">ArbSys L2 Block</span>
+        <span class="kpi-value" id="kpi-block">—</span>
+        <span class="kpi-sub">Precompile 0x…0064</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">L2 Gas Price (Wei)</span>
+        <span class="kpi-value" id="kpi-l2-gas">—</span>
+        <span class="kpi-sub">ArbGasInfo.getPricesInWei()</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">L1 Calldata / Byte (Wei)</span>
+        <span class="kpi-value" id="kpi-l1-gas">—</span>
+        <span class="kpi-sub">EIP-4844 blob fee component</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Policy Module Size</span>
+        <span class="kpi-value">4,880 B</span>
+        <span class="kpi-sub">5.0% of 96 KB (98,304 B) cap</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Verified Mainnet Anchor Contracts (4663)</h2>
+          <span class="pill mono" id="updated-pill">Fetching…</span>
+        </div>
+        <div class="scroll-x">
+          <table class="kv-table" id="anchors-table">
+            <thead>
+              <tr>
+                <th>Anchor</th>
+                <th>Address</th>
+                <th>Code Size</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Active 96 KB Policy Invariants</h2>
+          <span class="pill pill-gold">Fail-Closed</span>
+        </div>
+        <div class="scroll-x">
+          <table class="kv-table" id="invariants-table">
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card card-full">
+      <div class="card-head">
+        <h2 class="card-title">5-Layer Headless Browser Architecture</h2>
+        <span class="pill mono">Sixtheplug/ai-principal-browser</span>
+      </div>
+      <div class="layers-grid" id="layers-grid"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">x402 Unit Economics (Read-Only Config)</h2>
+          <span class="pill mono">HTTP 402 · USDG/USDC</span>
+        </div>
+        <div class="scroll-x">
+          <table class="kv-table" id="econ-table">
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Verifiable Decision Stream</h2>
+          <span class="pill pill-live" id="stream-badge">SHA-256 Chain</span>
+        </div>
+        <div class="scroll-x">
+          <table class="kv-table" id="stream-table">
+            <thead>
+              <tr>
+                <th>Seq</th>
+                <th>Rail</th>
+                <th>Status</th>
+                <th>State Hash</th>
+                <th>Record Hash</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <div class="footer-inner">
+      <span>&copy; 2026 Autonomous Principal &middot; Read-only telemetry for Robinhood Chain (4663)</span>
+      <span id="rpc-source" class="mono">RPC: rpc.mainnet.chain.robinhood.com</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/browser/app.js"></script>
+</body>
+</html>

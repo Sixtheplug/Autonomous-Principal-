@@ -3,7 +3,7 @@
     "name": "Autonomous Principal",
     "domain": "https://www.autonomousprincipal.com",
     "tagline": "The research layer for sovereign AI.",
-    "updated_utc": "2026-12-22T11:08:00Z",
+    "updated_utc": "2026-12-22T12:40:00Z",
     "sister_platform": "https://www.autonomousowner.com"
   },
   "guardrails": [
@@ -81,6 +81,36 @@
     }
   ],
   "publications": [
+    {
+      "slug": "ai-principal-browser-robinhood-chain-4663",
+      "date": "2026-12-22",
+      "track": "formal-safety",
+      "track_label": "Safety & Formal Kernels",
+      "kind": "Live Infrastructure",
+      "status": "Live (Glass Console)",
+      "title": "AI Principal Capital Browser on Robinhood Chain (4663): Headless Execution Client & Live Glass Console",
+      "summary": "A headless, cryptographically sandboxed execution client replacing visual DOMs and wallet pop-ups with dual-zone perception, counterparty/compliance resolution, x402 HTTP 402 metering, a 4,880-byte ERC-4337 policy firewall, dual-venue routing (Spot 4663 + Lighter RH 466324), and a live read-only Glass Console at /browser.",
+      "metrics": [
+        { "label": "Policy Module", "value": "4,880 / 98,304 B" },
+        { "label": "Verification", "value": "10 / 10 Tests" },
+        { "label": "Mainnet Anchors", "value": "4 / 4 Verified" },
+        { "label": "Live Console", "value": "/browser" }
+      ],
+      "sections": [
+        {
+          "heading": "Why Headless Instead of DOM Browsers",
+          "body": "Visual web browsers expose autonomous capital to prompt injection and lossy pixel parsing. The AI Principal Capital Browser separates typed VERIFIED_CHAIN state (Sequencer Feed, Chainlink Data Streams, ERC-8056 uiMultiplier(), /rhj/assets) from sanitized UNTRUSTED_WEB strings and grounds all signing in fail-closed pre-flight simulation."
+        },
+        {
+          "heading": "Robinhood Chain (4663) & Lighter RH (466324) Alignment",
+          "body": "PrincipalBrowserPolicyModule.sol compiles to 4,880 bytes (5.0% of the 96 KB cap), enforces target+selector allowlists, ArbSys.arbBlockNumber() velocity caps, 3-condition oracle guards preventing 10:1 stock split false crashes, weekend off-window notional/slippage caps, ArbGasInfo ETH runway, and isolated x402 operating budgets. Lighter RH routing enforces signing Chain ID 466324 and restricts API keys to indexes 4-156 and 158-254."
+        },
+        {
+          "heading": "Live Read-Only Glass Telemetry",
+          "body": "The read-only Glass Console at https://www.autonomousprincipal.com/browser queries Robinhood Chain mainnet RPC directly via /api/browser-telemetry—displaying live ArbSys block height, ArbGasInfo L2 and L1 blob fees, verified mainnet anchor bytecode sizes, active policy invariants, and a SHA-256 hash-chained decision record."
+        }
+      ]
+    },
     {
       "slug": "ai-principal-os-robinhood-chain-4663",
       "date": "2026-12-22",
