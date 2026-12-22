@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#01201A" />
+  <title>AI Principal Capital · Autonomous Principal</title>
+  <meta name="description" content="The 6-layer sovereign financial operating system for AI principals on Robinhood Chain (4663): PrincipalRiskKernel.sol, Dual Oracle Guard, ERC-8056 NAV normalization, Post-PGA dual-lane router, EIP-7623 Merkle audits, and pull-over-push settlement." />
+  <link rel="canonical" href="https://www.autonomousprincipal.com/capital" />
+  <link rel="stylesheet" href="/shared/ap-system.css" />
+</head>
+<body>
+  <div class="x-shell">
+    <aside class="x-rail" aria-label="Primary navigation">
+      <a href="/" class="brand">
+        <span class="brand-mark">AP</span>
+        <span class="brand-text">
+          <b>Autonomous</b>
+          <small>Principal · 4663</small>
+        </span>
+      </a>
+      <nav class="x-nav">
+        <a href="/">
+          <svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </a>
+        <a href="/capital" aria-current="page">
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 3.8 8.5 9 9 5.2-.5 9-4 9-9V7l-9-5Z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>AI Principal Capital</span>
+        </a>
+        <a href="/browser">
+          <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14l2.5 2L8 18m5 0h3"/></svg>
+          <span>Principal Browser</span>
+        </a>
+      </nav>
+      <div class="x-rail-cta">
+        <a href="/browser" class="btn gold" style="width:100%">Open Browser</a>
+      </div>
+      <div class="x-rail-foot">
+        Read-only telemetry &middot; <a href="/api/browser-telemetry">JSON</a>
+      </div>
+    </aside>
+
+    <main class="x-main">
+      <header class="x-top">
+        <div class="x-top-head">
+          <h1>AI Principal Capital</h1>
+          <span class="pill pos" id="top-chain-pill">Chain 4663</span>
+        </div>
+        <div class="x-tabs" role="tablist" aria-label="AI Principal Capital sections">
+          <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+          <button type="button" role="tab" data-tab="layers" aria-selected="false">6-Layer OS</button>
+          <button type="button" role="tab" data-tab="invariants" aria-selected="false">Kernel Invariants</button>
+          <button type="button" role="tab" data-tab="live" aria-selected="false">Live 4663</button>
+        </div>
+      </header>
+
+      <div id="tab-content" role="tabpanel"></div>
+    </main>
+
+    <aside class="x-aside" aria-label="System summary">
+      <section class="tile">
+        <h3>Robinhood Chain (4663)</h3>
+        <div class="kv"><span>ArbSys Block</span><b class="mono" id="aside-block">—</b></div>
+        <div class="kv"><span>L2 Gas</span><b class="mono" id="aside-l2">—</b></div>
+        <div class="kv"><span>L1 Byte Fee</span><b class="mono" id="aside-l1">—</b></div>
+        <div class="kv"><span>Primary Liquidity</span><b id="aside-session">Checking…</b></div>
+      </section>
+
+      <section class="tile">
+        <h3>PrincipalRiskKernel.sol</h3>
+        <div class="kv"><span>Deployed Size</span><b class="mono">9,590 B</b></div>
+        <div class="kv"><span>96 KB Cap Used</span><b class="mono">9.8%</b></div>
+        <div class="kv"><span>EVM + Runtime</span><b><span class="pill pos">8/8 Pass</span></b></div>
+        <div class="kv"><span>Settlement</span><b>Pull-Over-Push</b></div>
+      </section>
+
+      <section class="tile">
+        <h3>Pair with the Browser</h3>
+        <p style="margin-bottom:14px">
+          Inspect live anchor verification, 96 KB firewall policy checks, and the SHA-256 decision stream.
+        </p>
+        <a href="/browser" class="btn gold sm" style="width:100%">Open Principal Browser</a>
+      </section>
+    </aside>
+  </div>
+
+  <nav class="m-tabs" aria-label="Mobile navigation">
+    <a href="/">
+      <svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="/capital" aria-current="page">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 3.8 8.5 9 9 5.2-.5 9-4 9-9V7l-9-5Z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>Capital OS</span>
+    </a>
+    <a href="/browser">
+      <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14l2.5 2L8 18m5 0h3"/></svg>
+      <span>Browser</span>
+    </a>
+  </nav>
+
+  <script type="module" src="/capital/app.js"></script>
+</body>
+</html>

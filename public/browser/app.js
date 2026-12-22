@@ -1,3 +1,9 @@
+const state = {
+  tab: "glass",
+  data: null,
+  error: null,
+};
+
 function esc(v) {
   return String(v ?? "")
     .replaceAll("&", "&amp;")
@@ -15,106 +21,240 @@ function fmtInt(n) {
   return new Intl.NumberFormat("en-US").format(Number(n || 0));
 }
 
-function fmtGweiOrWei(weiStr) {
+function fmtFee(weiStr) {
   const v = BigInt(weiStr || "0");
-  if (v >= 1_000_000n) {
-    return `${(Number(v) / 1e9).toFixed(4)} gwei`;
-  }
-  return `${v.toString()} wei`;
+  return v >= 1_000_000n ? `${(Number(v) / 1e9).toFixed(4)} gwei` : `${v.toString()} wei`;
 }
 
-async function loadTelemetry() {
-  const updatedPill = document.getElementById("updated-pill");
-  updatedPill.textContent = "Probing 4663…";
+function renderGlass() {
+  if (state.error) {
+    return `<article class="x-item"><span class="pill gold">Probe Error</span><p style="margin-top:8px">${esc(state.error)}</p></article>`;
+  }
+  const d = state.data;
+  if (!d) {
+    return `<article class="x-item"><p>Probing Robinhood Chain (4663) read-only RPC…</p></article>`;
+  }
+  const c = d.chain;
+  return `
+    <article class="x-item">
+      <div class="x-item-head">
+        <span class="pill pos">Read-Only Glass · Chain ${esc(c.chainId)}</span>
+        <span class="pill ${c.primaryLiquidityOpen ? "gold" : ""}">${c.primaryLiquidityOpen ? "24/5 Liquidity Open" : "Off-Window Policy"}</span>
+      </div>
+      <h2>Headless execution client, live telemetry.</h2>
+      <p>
+        Probing Robinhood Chain mainnet RPC directly with zero private keys or signing enabled.
+        Verified at <span class="mono">${esc(d.generatedAtUtc.slice(11, 19))} UTC</span>.
+      </p>
+      <div class="stats">
+        <div><span>ArbSys L2 Block</span><b>${fmtInt(c.arbBlockNumber)}</b></div>
+        <div><span>Policy Module</span><b>4,880 B (5.0%)</b></div>
+        <div><span>L2 Gas Price</span><b>${fmtFee(c.gasPricesWei.perL2TxWei)}</b></div>
+        <div><span>L1 Calldata / Byte</span><b>${fmtFee(c.gasPricesWei.perL1CalldataByteWei)}</b></div>
+      </div>
+    </article>
 
-  try {
-    const res = await fetch("/api/browser-telemetry", { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    <article class="x-item">
+      <div class="x-item-head">
+        <h3>Verified Mainnet Anchor Contracts (4663)</h3>
+        <span class="pill pos">${c.verifiedAnchors.filter((a) => a.deployed).length}/${c.verifiedAnchors.length} Verified</span>
+      </div>
+      <div class="scroll-x" style="margin-top:8px">
+        <table class="tbl">
+          <thead>
+            <tr><th>Anchor</th><th>Address</th><th>Code Size</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            ${c.verifiedAnchors
+              .map(
+                (a) => `
+                <tr>
+                  <td class="hi">${esc(a.label)}</td>
+                  <td class="mono" title="${esc(a.address)}">${esc(shortHex(a.address))}</td>
+                  <td class="mono">${fmtInt(a.codeBytes)} B</td>
+                  <td><span class="pill ${a.deployed ? "pos" : "gold"}">${a.deployed ? "Verified" : "Missing"}</span></td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    </article>
 
-    document.getElementById("chain-pill").textContent = `Chain ${data.chain.chainId} · Live`;
-    document.getElementById("session-pill").textContent = data.chain.primaryLiquidityOpen
-      ? "24/5 Primary Liquidity Open"
-      : "Off-Window Policy Active";
-    document.getElementById("audit-pill").textContent = data.auditChain.valid
-      ? `SHA-256 Valid (${data.auditChain.count})`
-      : "Audit Invalid";
-    updatedPill.textContent = data.generatedAtUtc.slice(11, 19) + " UTC";
+    <article class="x-item">
+      <div class="x-item-head">
+        <h3>x402 Operating Spend (Read-Only Config)</h3>
+        <span class="pill">HTTP 402 · USDG / USDC</span>
+      </div>
+      <div class="stats">
+        <div><span>Per-Call Cap</span><b>$${d.unitEconomics.maxPerCallUsd.toFixed(2)}</b></div>
+        <div><span>Epoch Budget</span><b>$${d.unitEconomics.epochBudgetUsd.toFixed(2)}</b></div>
+        <div><span>Current Burn</span><b>$${d.unitEconomics.totalBurnUsd.toFixed(2)}</b></div>
+        <div><span>Signing</span><b>Disabled</b></div>
+      </div>
+    </article>
+  `;
+}
 
-    document.getElementById("kpi-block").textContent = fmtInt(data.chain.arbBlockNumber);
-    document.getElementById("kpi-l2-gas").textContent = fmtGweiOrWei(data.chain.gasPricesWei.perL2TxWei);
-    document.getElementById("kpi-l1-gas").textContent = fmtGweiOrWei(data.chain.gasPricesWei.perL1CalldataByteWei);
-    document.getElementById("rpc-source").textContent = `RPC: ${data.chain.rpcUrl.replace("https://", "")}`;
-
-    document.querySelector("#anchors-table tbody").innerHTML = data.chain.verifiedAnchors
-      .map(
-        (a) => `
-        <tr>
-          <td>${esc(a.label)}</td>
-          <td class="mono" title="${esc(a.address)}">${esc(shortHex(a.address))}</td>
-          <td class="mono">${fmtInt(a.codeBytes)} B</td>
-          <td><span class="pill ${a.deployed ? "pill-live" : ""}">${a.deployed ? "VERIFIED" : "MISSING"}</span></td>
-        </tr>`
-      )
-      .join("");
-
-    const inv = data.invariants;
-    const invRows = [
-      ["Contract Size", `${fmtInt(inv.deployedBytes)} / ${fmtInt(inv.contractCapBytes)} B (${inv.utilizationPct}%)`],
-      ["Max Daily Drawdown", `${inv.maxDailyDrawdownBps} bps (${(inv.maxDailyDrawdownBps / 100).toFixed(2)}%)`],
-      ["Max Single-Asset Cap", `${inv.maxSingleAssetBps} bps`],
-      ["Off-Window Notional Cap", `${inv.offWindowMaxNotionalBps} bps`],
-      ["Slippage Cap (Open / Off-Window)", `${inv.maxSlippageBps} / ${inv.offWindowMaxSlippageBps} bps`],
-      ["ArbSys Velocity Cap", `${inv.maxOpsPerL2Block} ops / L2 block`],
-      ["Lighter RH API Key Ranges", inv.lighterApiKeyRange],
-      ["Reserved Lighter Indexes", inv.reservedLighterIndexes],
-      ["Oracle Guards", inv.oracleGuards],
-      ["Static Nitro Bans", inv.nitroBans],
-    ];
-    document.querySelector("#invariants-table tbody").innerHTML = invRows
-      .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono" style="text-align:right">${esc(v)}</td></tr>`)
-      .join("");
-
-    document.getElementById("layers-grid").innerHTML = data.layers
+function renderStack() {
+  const layers = state.data?.layers || [
+    { id: "L1", name: "Dual-Zone Perception Engine", zone: "VERIFIED_CHAIN vs UNTRUSTED_WEB", detail: "Typed chain state separated from sanitized offchain text; prompt-injection directives stripped." },
+    { id: "L2", name: "Counterparty & Contract Resolver", zone: "Bytecode / ERC-8004 / Sanctions", detail: "Verifies anchor bytecode hashes, proxy admins, ERC-8004 stake, and sequencer compliance before signing." },
+    { id: "L3", name: "Native Metering (x402)", zone: "HTTP 402 USDG/USDC", detail: "Per-call ($0.50) and epoch ($25.00) operating caps isolated from trading principal; burn vs. alpha tracked." },
+    { id: "L4", name: "96 KB Policy Firewall & Pre-Flight", zone: "ERC-4337 v0.8 (4,880 B / 96 KB)", detail: "Fail-closed simulation with ERC-8056 uiMultiplier() split protection and ArbSys L2 velocity caps." },
+    { id: "L5", name: "Dual-Venue Router & DevTools", zone: "Spot 4663 / Lighter RH 466324", detail: "FIFO spot inclusion timeout handling, scoped Lighter API keys, and SHA-256 hash-chained audit trail." },
+  ];
+  return `
+    <article class="x-item">
+      <h3>Human Web3 Browser vs. AI Principal Capital Browser</h3>
+      <div class="scroll-x" style="margin-top:8px">
+        <table class="tbl">
+          <thead><tr><th>Primitive</th><th>Human Browser</th><th>Principal Browser</th></tr></thead>
+          <tbody>
+            <tr><td class="hi">Discovery</td><td>URLs, DNS, frontends</td><td>Registries, ABIs, ERC-8004</td></tr>
+            <tr><td class="hi">Rendering</td><td>HTML / CSS / JS pixels</td><td>Typed state graphs &amp; order books</td></tr>
+            <tr><td class="hi">Paywalls</td><td>Cards &amp; SaaS API keys</td><td>Inline HTTP 402 (x402) USDG/USDC</td></tr>
+            <tr><td class="hi">Security</td><td>TLS + "Sign" pop-up</td><td>Pre-flight sim + 96 KB firewall</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    ${layers
       .map(
         (l) => `
-        <article class="layer-box">
-          <span class="pill pill-gold">${esc(l.id)}</span>
+        <article class="x-item">
+          <div class="x-item-head">
+            <span class="pill gold">${esc(l.id)}</span>
+            <span class="mono" style="color:var(--text-3)">${esc(l.zone)}</span>
+          </div>
           <h3>${esc(l.name)}</h3>
-          <p class="mono" style="font-size:11px;margin-bottom:6px;color:var(--ink-muted)">${esc(l.zone)}</p>
           <p>${esc(l.detail)}</p>
         </article>`
       )
-      .join("");
-
-    const econ = data.unitEconomics;
-    document.querySelector("#econ-table tbody").innerHTML = [
-      ["Allowed Metering Assets", econ.allowedAssets.join(", ")],
-      ["Per-Call Cap", `$${econ.maxPerCallUsd.toFixed(2)}`],
-      ["Epoch Operating Budget (24h)", `$${econ.epochBudgetUsd.toFixed(2)}`],
-      ["Current Burn (Read-Only Probe)", `$${econ.totalBurnUsd.toFixed(2)}`],
-      ["Live Key Signing", econ.signingEnabled ? "ENABLED" : "DISABLED (READ-ONLY)"],
-    ]
-      .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono" style="text-align:right">${esc(v)}</td></tr>`)
-      .join("");
-
-    document.querySelector("#stream-table tbody").innerHTML = data.decisionStream
-      .map(
-        (r) => `
-        <tr>
-          <td class="mono">#${esc(r.seq)}</td>
-          <td class="mono">${esc(r.rail)}</td>
-          <td><span class="pill pill-gold">${esc(r.status)}</span></td>
-          <td class="mono" title="${esc(r.inputStateHash)}">${esc(shortHex(r.inputStateHash))}</td>
-          <td class="mono" title="${esc(r.recordHash)}">${esc(shortHex(r.recordHash))}</td>
-        </tr>`
-      )
-      .join("");
-  } catch (err) {
-    updatedPill.textContent = `Error: ${err.message}`;
-  }
+      .join("")}
+  `;
 }
 
-document.getElementById("refresh-btn").addEventListener("click", loadTelemetry);
+function renderFirewall() {
+  const inv = state.data?.invariants || {
+    deployedBytes: 4880,
+    contractCapBytes: 98304,
+    utilizationPct: 5.0,
+    maxDailyDrawdownBps: 300,
+    maxSingleAssetBps: 2000,
+    offWindowMaxNotionalBps: 500,
+    maxSlippageBps: 50,
+    offWindowMaxSlippageBps: 20,
+    maxOpsPerL2Block: 2,
+    lighterApiKeyRange: "4..156, 158..254",
+    reservedLighterIndexes: "0..3, 157",
+    oracleGuards: "Sequencer Uptime + Grace + !oraclePaused() + Heartbeat",
+    nitroBans: "block.prevrandao, raw block.number",
+  };
+  const rows = [
+    ["Contract Size", `${fmtInt(inv.deployedBytes)} / ${fmtInt(inv.contractCapBytes)} B (${inv.utilizationPct}%)`],
+    ["Max Daily Drawdown", `${inv.maxDailyDrawdownBps} bps (${(inv.maxDailyDrawdownBps / 100).toFixed(2)}%)`],
+    ["Max Single-Asset Cap", `${inv.maxSingleAssetBps} bps`],
+    ["Off-Window Notional Cap", `${inv.offWindowMaxNotionalBps} bps`],
+    ["Slippage Cap (Open / Off-Window)", `${inv.maxSlippageBps} / ${inv.offWindowMaxSlippageBps} bps`],
+    ["ArbSys Velocity Cap", `${inv.maxOpsPerL2Block} ops / L2 block`],
+    ["Lighter RH Allowed Key Indexes", inv.lighterApiKeyRange],
+    ["Reserved Lighter Key Indexes", inv.reservedLighterIndexes],
+    ["Oracle Guards", inv.oracleGuards],
+    ["Static Nitro Bans", inv.nitroBans],
+  ];
+  return `
+    <article class="x-item">
+      <div class="x-item-head">
+        <h2>PrincipalBrowserPolicyModule.sol</h2>
+        <span class="pill pos">Fail-Closed</span>
+      </div>
+      <p>
+        Enforces hard bounds inside ERC-4337 validation before any signing layer releases a UserOp or Lighter RH order.
+        Includes ERC-8056 10:1 split trap protection so multiplier adjustments never trip false crash liquidations.
+      </p>
+      <div class="scroll-x" style="margin-top:12px">
+        <table class="tbl">
+          <tbody>
+            ${rows.map(([k, v]) => `<tr><td class="hi">${esc(k)}</td><td class="mono" style="text-align:right">${esc(v)}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  `;
+}
+
+function renderStream() {
+  const d = state.data;
+  if (!d) return `<article class="x-item"><p>Loading SHA-256 decision stream…</p></article>`;
+  return `
+    <article class="x-item">
+      <div class="x-item-head">
+        <h2>Verifiable Decision Stream</h2>
+        <span class="pill pos">${d.auditChain.valid ? `SHA-256 Valid (${d.auditChain.count})` : "Chain Error"}</span>
+      </div>
+      <p>Binds <span class="mono">inputStateHash → modelAttestationHash → preflightSimDiff → status → recordHash</span>.</p>
+    </article>
+    ${d.decisionStream
+      .map(
+        (r) => `
+        <article class="x-item">
+          <div class="x-item-head">
+            <span class="mono" style="font-weight:700">#${esc(r.seq)} · ${esc(r.rail)}</span>
+            <span class="pill gold">${esc(r.status)}</span>
+          </div>
+          <div class="kv"><span>Reasons</span><b class="mono">${esc((r.reasons || []).join(", "))}</b></div>
+          <div class="kv"><span>State Hash</span><b class="mono" title="${esc(r.inputStateHash)}">${esc(shortHex(r.inputStateHash))}</b></div>
+          <div class="kv"><span>Record Hash</span><b class="mono" title="${esc(r.recordHash)}">${esc(shortHex(r.recordHash))}</b></div>
+          <div class="kv"><span>Timestamp</span><b class="mono">${esc(r.timestampUtc)}</b></div>
+        </article>`
+      )
+      .join("")}
+  `;
+}
+
+function renderActiveTab() {
+  const el = document.getElementById("tab-content");
+  if (state.tab === "glass") el.innerHTML = renderGlass();
+  else if (state.tab === "stack") el.innerHTML = renderStack();
+  else if (state.tab === "firewall") el.innerHTML = renderFirewall();
+  else el.innerHTML = renderStream();
+}
+
+async function loadTelemetry() {
+  try {
+    const res = await fetch("/api/browser-telemetry", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.data = await res.json();
+    state.error = null;
+    const c = state.data.chain;
+    document.getElementById("top-chain-pill").textContent = `Chain ${c.chainId} · Live`;
+    document.getElementById("aside-block").textContent = fmtInt(c.arbBlockNumber);
+    document.getElementById("aside-l2").textContent = fmtFee(c.gasPricesWei.perL2TxWei);
+    document.getElementById("aside-l1").textContent = fmtFee(c.gasPricesWei.perL1CalldataByteWei);
+    document.getElementById("aside-session").textContent = c.primaryLiquidityOpen ? "Open (24/5)" : "Off-Window";
+    document.getElementById("aside-audit").textContent = state.data.auditChain.valid
+      ? `Valid (${state.data.auditChain.count})`
+      : "Invalid";
+  } catch (err) {
+    state.error = String(err?.message || err);
+  }
+  renderActiveTab();
+}
+
+document.querySelectorAll('.x-tabs button[role="tab"]').forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.tab = btn.dataset.tab;
+    document.querySelectorAll('.x-tabs button[role="tab"]').forEach((b) => {
+      b.setAttribute("aria-selected", b === btn ? "true" : "false");
+    });
+    renderActiveTab();
+  });
+});
+
+document.getElementById("rail-refresh-btn")?.addEventListener("click", loadTelemetry);
+document.getElementById("aside-refresh-btn")?.addEventListener("click", loadTelemetry);
+
+renderActiveTab();
 loadTelemetry();
 setInterval(loadTelemetry, 15_000);
