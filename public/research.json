@@ -1,9 +1,9 @@
 {
   "site": {
     "name": "Autonomous Principal",
-    "domain": "https://autonomousprincipal.com",
+    "domain": "https://www.autonomousprincipal.com",
     "tagline": "The research layer for sovereign AI.",
-    "updated_utc": "2026-12-20T03:50:00Z",
+    "updated_utc": "2026-12-22T11:08:00Z",
     "sister_platform": "https://www.autonomousowner.com"
   },
   "guardrails": [
@@ -81,6 +81,36 @@
     }
   ],
   "publications": [
+    {
+      "slug": "ai-principal-os-robinhood-chain-4663",
+      "date": "2026-12-22",
+      "track": "economic-rails",
+      "track_label": "Economic Rails",
+      "kind": "Architecture & Implementation",
+      "status": "Verified (8/8 EVM)",
+      "title": "AI Principal OS on Robinhood Chain (4663): 6-Layer Sovereign Financial Runtime",
+      "summary": "A monolithic Risk & Solvency Kernel (9.8% of the 96 KB cap) paired with ERC-8056 Stock Token normalization, post-PGA dual-lane gas routing, EIP-7623 32-byte Merkle audit commits, x402 closed-loop OpEx, and strict pull-over-push settlement.",
+      "metrics": [
+        { "label": "Kernel Size", "value": "9,590 / 98,304 B" },
+        { "label": "EVM + Runtime Tests", "value": "8 / 8 Pass" },
+        { "label": "Oracle Guard", "value": "3-Condition Dual" },
+        { "label": "Settlement", "value": "Pull-Over-Push" }
+      ],
+      "sections": [
+        {
+          "heading": "From AI Agent to AI Principal",
+          "body": "In agency markets theory, a standard AI agent is judgment-proof and acts on an owner's balance sheet. An AI principal controls its own equity, bears residual risk, delegates downward to sub-agents, and replaces punitive legal deterrence with structural, ex ante cryptographic invariants."
+        },
+        {
+          "heading": "Robinhood Chain (4663) Protocol Alignment",
+          "body": "PrincipalRiskKernel.sol enforces a 3-condition Dual Oracle Guard (L2 Sequencer Uptime + grace period, !oraclePaused(), heartbeat), ERC-8056 uiMultiplier() NAV normalization, 24/5 CET/CEST primary liquidity vs. weekend off-session notional caps, ArbGasInfo ETH runway ring-fencing, ArbSys.arbBlockNumber() rate limits (banning block.prevrandao and raw block.number), L1-to-L2 address aliasing, timelocked strategy swaps, and algorithmic insolvency wind-downs using strict pull-over-push claim escrows."
+        },
+        {
+          "heading": "Post-PGA Execution & EIP-7623 Hygiene",
+          "body": "The offchain runtime pairs a Post-PGA Dual-Lane Router (zero-tip baseline lane plus dynamic defense lane with 12-second drop escalation) with EIP-7623 32-byte Merkle root commits onchain and an x402 closed-loop OpEx client that freezes automatically on insolvency."
+        }
+      ]
+    },
     {
       "slug": "regime-conditioned-ssm-market-stack",
       "date": "2026-12-18",
