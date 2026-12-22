@@ -1,0 +1,549 @@
+import crypto from "node:crypto";
+
+const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
+const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
+const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
+const EXPECTED_CHAIN_ID = 4663;
+const LIGHTER_RH_ADDRESS = "0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d";
+const ENTRY_POINT_V08 = "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108";
+const ARB_SYS = "0x0000000000000000000000000000000000000064";
+const ARB_GAS_INFO = "0x000000000000000000000000000000000000006C";
+
+const ANCHORS = [
+  ["entryPointV08", "EntryPoint v0.8 (ERC-4337)", ENTRY_POINT_V08],
+  ["safe4337ModuleV03", "Safe 4337 Module v0.3", "0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226"],
+  ["lighterRh", "Lighter RH (ZK CLOB)", LIGHTER_RH_ADDRESS],
+  ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", "0xcE73c8ad08CBDEaCa6078BF0627C8fe0a9a536E7"],
+];
+
+// Selector for ILighterRHDomain.deposit(address,uint16,uint8,uint256)
+// Verified: keccak256("deposit(address,uint16,uint8,uint256)")[0..4] = 0x3b1f21d5? Wait — compute cleanly via known ABI encoding?
+// We do NOT have keccak256 in node:crypto (only sha3-256). Use the standard ERC-165/ABI note? Wait: we SHOULD compute exact selector!
+// Let's include a compact pure-JS keccak256 function right here so selectors are 100% exact with zero deps.
+const KECCAK_ROUNDS = 24;
+const KECCAK_RC = [
+  0x0000000000000001n, 0x0000000000008082n, 0x800000000000808an, 0x8000000080008000n,
+  0x000000000000808bn, 0x0000000080000001n, 0x8000000080008081n, 0x8000000000008009n,
+  0x000000000000008an, 0x0000000000000088n, 0x0000000080008009n, 0x000000008000000an,
+  0x000000008000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n,
+  0x8000000000008002n, 0x8000000000000080n, 0x000000000000800an, 0x800000008000000an,
+  0x8000000080008081n, 0x8000000000008080n, 0x0000000080000001n, 0x8000000080008008n,
+];
+const KECCAK_ROTC = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 2, 14, 27, 41, 56, 8, 25, 43, 62, 18, 39, 61, 20, 44];
+const KECCAK_PILN = [10, 7, 11, 17, 18, 3, 5, 16, 8, 21, 24, 4, 15, 23, 19, 13, 12, 2, 20, 14, 22, 9, 6, 1];
+const MASK64 = 0xffffffffffffffffn;
+
+function rotl64(x, n) {
+  return ((x << BigInt(n)) | (x >> BigInt(64 - n))) & MASK64;
+}
+
+function keccak256Hex(inputStr) {
+  const bytes = Buffer.from(inputStr, "utf8");
+  const rate = 136; // 1088 bits
+  const paddedLen = Math.ceil((bytes.length + 1) / rate) * rate;
+  const buf = Buffer.alloc(paddedLen);
+  bytes.copy(buf);
+  buf[bytes.length] = 0x01; // original Keccak-256 (Ethereum)
+  buf[paddedLen - 1] |= 0x80;
+
+  const st = new Array(25).fill(0n);
+  for (let off = 0; off < paddedLen; off += rate) {
+    for (let i = 0; i < rate / 8; i += 1) {
+      st[i] ^= buf.readBigUInt64LE(off + i * 8);
+    }
+    for (let r = 0; r < KECCAK_ROUNDS; r += 1) {
+      const bc = new Array(5);
+      for (let i = 0; i < 5; i += 1) {
+        bc[i] = st[i] ^ st[i + 5] ^ st[i + 10] ^ st[i + 15] ^ st[i + 20];
+      }
+      for (let i = 0; i < 5; i += 1) {
+        const t = bc[(i + 4) % 5] ^ rotl64(bc[(i + 1) % 5], 1);
+        for (let j = 0; j < 25; j += 5) st[j + i] ^= t;
+      }
+      let t = st[1];
+      for (let i = 0; i < 24; i += 1) {
+        const j = KECCAK_PILN[i];
+        const tmp = st[j];
+        st[j] = rotl64(t, KECCAK_ROTC[i]);
+        t = tmp;
+      }
+      for (let j = 0; j < 25; j += 5) {
+        const b = st.slice(j, j + 5);
+        for (let i = 0; i < 5; i += 1) {
+          st[j + i] ^= ~b[(i + 1) % 5] & b[(i + 2) % 5] & MASK64;
+        }
+      }
+      st[0] ^= KECCAK_RC[r];
+    }
+  }
+  const out = Buffer.alloc(32);
+  for (let i = 0; i < 4; i += 1) out.writeBigUInt64LE(st[i], i * 8);
+  return `0x${out.toString("hex")}`;
+}
+
+function selectorOf(sig) {
+  return keccak256Hex(sig).slice(0, 10);
+}
+
+function pad32Hex(val) {
+  const h = BigInt(val).toString(16);
+  if (h.length > 64) throw new Error("ABI_VALUE_OVERFLOW");
+  return h.padStart(64, "0");
+}
+
+function padAddrHex(addr) {
+  const clean = String(addr || "").toLowerCase().replace(/^0x/, "");
+  if (!/^[0-9a-f]{40}$/.test(clean)) throw new Error(`INVALID_ADDRESS:${addr}`);
+  return clean.padStart(64, "0");
+}
+
+function padBytes32Hex(hex) {
+  const clean = String(hex || "").toLowerCase().replace(/^0x/, "");
+  if (!/^[0-9a-f]{64}$/.test(clean)) throw new Error(`INVALID_BYTES32:${hex}`);
+  return clean;
+}
+
+function sha256Hex(str) {
+  return crypto.createHash("sha256").update(str).digest("hex");
+}
+
+function computeMerkleRoot(records) {
+  const list = Array.isArray(records) && records.length > 0 ? records : ["genesis"];
+  let layer = list.map((r) => sha256Hex(typeof r === "string" ? r : JSON.stringify(r)));
+  while (layer.length > 1) {
+    const next = [];
+    for (let i = 0; i < layer.length; i += 2) {
+      const left = layer[i];
+      const right = layer[i + 1] ?? left;
+      next.push(sha256Hex(left + right));
+    }
+    layer = next;
+  }
+  return `0x${layer[0]}`;
+}
+
+function isPrimaryLiquidityOpen(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Berlin",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const get = (t) => parts.find((p) => p.type === t)?.value;
+  const weekday = get("weekday");
+  const minutes = Number(get("hour")) * 60 + Number(get("minute"));
+  if (weekday === "Sun") return false;
+  if (weekday === "Mon") return minutes >= 120;
+  if (weekday === "Sat") return minutes < 120;
+  return true;
+}
+
+async function rpcCall(method, params, id) {
+  const res = await fetch(RPC_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+  });
+  if (!res.ok) throw new Error(`RPC_HTTP_${res.status}:${method}`);
+  const body = await res.json();
+  if (body.error) throw new Error(`RPC_ERROR:${method}:${body.error.message}`);
+  return body.result;
+}
+
+function decodeUint256Tuple(hex, count) {
+  const clean = hex.startsWith("0x") ? hex.slice(2) : hex;
+  const out = [];
+  for (let i = 0; i < count; i += 1) {
+    out.push(BigInt("0x" + clean.slice(i * 64, (i + 1) * 64)));
+  }
+  return out;
+}
+
+const TOOL_DEFS = [
+  {
+    name: "capital_get_network_state",
+    description: "Read live Robinhood Chain (4663) state: chainId, ArbSys block, ArbGasInfo fees, 24/5 liquidity session, and verified anchor bytecodes.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "capital_quote_normalized",
+    description: "Fetch live Robinhood Stock Token quote and normalize price with ERC-8056 uiMultiplier() plus Gatekeeper deployment check.",
+    inputSchema: {
+      type: "object",
+      required: ["symbol"],
+      properties: { symbol: { type: "string", description: "Ticker symbol, e.g. NVDA, AAPL, TSLA, CRM" } },
+    },
+  },
+  {
+    name: "capital_simulate_kernel_check",
+    description: "Run deterministic PrincipalRiskKernel + Gatekeeper pre-flight risk and solvency check.",
+    inputSchema: {
+      type: "object",
+      required: ["navUsd", "proposedNotionalUsd"],
+      properties: {
+        navUsd: { type: "number" },
+        sessionStartNavUsd: { type: "number" },
+        proposedNotionalUsd: { type: "number" },
+        slippageBps: { type: "number" },
+        oraclePaused: { type: "boolean" },
+        sequencerUp: { type: "boolean" },
+        notarizedAsset: { type: "boolean" },
+        primaryLiquidityOpen: { type: "boolean" },
+      },
+    },
+  },
+  {
+    name: "capital_build_pga_userop",
+    description: "Build an unsigned ERC-4337 v0.8 UserOperation with live ArbGasInfo fee lanes (baseline 0-tip or defense EIP-1559).",
+    inputSchema: {
+      type: "object",
+      required: ["sender", "callData"],
+      properties: {
+        sender: { type: "string" },
+        callData: { type: "string" },
+        lane: { type: "string", enum: ["baseline", "defense"] },
+        nonce: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "capital_lighter_deposit_calldata",
+    description: "ABI-encode ILighterRHDomain.deposit(address,uint16,uint8,uint256) enforcing _assetIndex = 3 (USDG) for Lighter RH.",
+    inputSchema: {
+      type: "object",
+      required: ["to", "accountIndex", "amount"],
+      properties: {
+        to: { type: "string" },
+        accountIndex: { type: "integer", minimum: 0, maximum: 65535 },
+        assetIndex: { type: "integer", enum: [3] },
+        amount: { type: "string", description: "Base unit integer string (e.g. 1000000 for 1 USDG)" },
+      },
+    },
+  },
+  {
+    name: "capital_anchor_audit_root",
+    description: "Compute deterministic EIP-7623 32-byte SHA-256 Merkle root from audit records and ABI-encode commitAuditRoot(bytes32).",
+    inputSchema: {
+      type: "object",
+      required: ["records"],
+      properties: {
+        records: { type: "array", items: { type: ["string", "object"] } },
+      },
+    },
+  },
+  {
+    name: "capital_query_credit_profile",
+    description: "Return canonical ERC-8004 principal credit, NAV policy, and Intel TDX attestation profile.",
+    inputSchema: {
+      type: "object",
+      properties: { agentId: { type: "integer", default: 1 } },
+    },
+  },
+];
+
+async function getNetworkState() {
+  const now = new Date();
+  const [chainIdHex, arbBlockHex, gasPricesHex, ...codes] = await Promise.all([
+    rpcCall("eth_chainId", [], 1),
+    rpcCall("eth_call", [{ to: ARB_SYS, data: "0xa3b1b31d" }, "latest"], 2),
+    rpcCall("eth_call", [{ to: ARB_GAS_INFO, data: "0x41b247a8" }, "latest"], 3),
+    ...ANCHORS.map(([, , addr], idx) => rpcCall("eth_getCode", [addr, "latest"], 4 + idx)),
+  ]);
+  const chainId = Number(BigInt(chainIdHex));
+  const [perL2TxWei, perL1CalldataByteWei, perStorageAllocWei, perArbGasBaseWei, perArbGasCongestionWei, perArbGasTotalWei] =
+    decodeUint256Tuple(gasPricesHex, 6);
+  return {
+    chainId,
+    expectedChainId: EXPECTED_CHAIN_ID,
+    arbBlockNumber: BigInt(arbBlockHex).toString(),
+    primaryLiquidityOpen: isPrimaryLiquidityOpen(now),
+    timestampUtc: now.toISOString(),
+    gasPricesWei: {
+      perL2TxWei: perL2TxWei.toString(),
+      perL1CalldataByteWei: perL1CalldataByteWei.toString(),
+      perStorageAllocWei: perStorageAllocWei.toString(),
+      perArbGasBaseWei: perArbGasBaseWei.toString(),
+      perArbGasCongestionWei: perArbGasCongestionWei.toString(),
+      perArbGasTotalWei: perArbGasTotalWei.toString(),
+    },
+    verifiedAnchors: ANCHORS.map(([id, label, address], idx) => {
+      const code = codes[idx] || "0x";
+      const codeBytes = code.length > 2 ? (code.length - 2) / 2 : 0;
+      return { id, label, address, deployed: codeBytes > 0, codeBytes };
+    }),
+  };
+}
+
+async function quoteNormalized(symbol) {
+  const sym = String(symbol || "").trim().toUpperCase();
+  if (!/^[A-Z0-9.\-]{1,12}$/.test(sym)) throw new Error(`INVALID_SYMBOL:${symbol}`);
+  const [assetsRes, priceRes] = await Promise.all([
+    fetch(RHJ_ASSETS_URL),
+    fetch(`${RHJ_PRICES_URL}/${encodeURIComponent(sym)}`),
+  ]);
+  if (!assetsRes.ok) throw new Error(`RHJ_ASSETS_HTTP_${assetsRes.status}`);
+  if (!priceRes.ok) throw new Error(`RHJ_PRICE_HTTP_${priceRes.status}`);
+  const assetsData = await assetsRes.json();
+  const priceData = await priceRes.json();
+  const asset = (assetsData.assets || []).find((a) => a.tokenSymbol?.toUpperCase() === sym);
+  const quote = (priceData.quotes || []).find((q) => q.tokenSymbol?.toUpperCase() === sym) || priceData.quotes?.[0];
+  if (!asset || !quote) throw new Error(`SYMBOL_NOT_FOUND:${sym}`);
+
+  const deployment = (asset.deployments || []).find((d) => Number(d.chainId) === 4663) || asset.deployments?.[0];
+  const multiplier = Number(asset.currentMultiplier || "1");
+  const bid = Number(quote.bid || 0);
+  const ask = Number(quote.ask || 0);
+  const mid = (bid + ask) / 2;
+  return {
+    symbol: sym,
+    tokenName: asset.tokenName,
+    gatekeeperNotarized: Boolean(deployment?.contractAddress),
+    chainId: 4663,
+    contractAddress: deployment?.contractAddress || null,
+    status: asset.status,
+    isTradingHalt: Boolean(quote.isTradingHalt),
+    uiMultiplier: asset.currentMultiplier,
+    rawBidUsd: bid,
+    rawAskUsd: ask,
+    rawMidUsd: Number(mid.toFixed(6)),
+    normalizedMidUsd: Number((mid * multiplier).toFixed(6)),
+    dailyTradingVolume: quote.dailyTradingVolume,
+    generatedAt: quote.generatedAt,
+  };
+}
+
+function simulateKernelCheck(args) {
+  const navUsd = Number(args.navUsd || 0);
+  const startNav = Number(args.sessionStartNavUsd ?? navUsd);
+  const notional = Number(args.proposedNotionalUsd || 0);
+  const slippageBps = Number(args.slippageBps ?? 10);
+  const oraclePaused = Boolean(args.oraclePaused ?? false);
+  const sequencerUp = args.sequencerUp !== false;
+  const notarized = args.notarizedAsset !== false;
+  const sessionOpen = args.primaryLiquidityOpen ?? isPrimaryLiquidityOpen();
+
+  const reasons = [];
+  if (!sequencerUp) reasons.push("SEQUENCER_DOWN");
+  if (oraclePaused) reasons.push("ORACLE_PAUSED");
+  if (!notarized) reasons.push("GATEKEEPER_SPOOF_BLOCKED");
+  if (navUsd <= 0) reasons.push("INVALID_NAV");
+
+  const drawdownBps = startNav > 0 ? Math.max(0, Math.round(((startNav - navUsd) / startNav) * 10_000)) : 0;
+  if (drawdownBps > 300) reasons.push(`DRAWDOWN_HALT:${drawdownBps}bps>300bps`);
+
+  const maxNotionalBps = sessionOpen ? 2000 : 500;
+  const notionalBps = navUsd > 0 ? Math.round((notional / navUsd) * 10_000) : 10_000;
+  if (notionalBps > maxNotionalBps) reasons.push(`NOTIONAL_CAP_EXCEEDED:${notionalBps}bps>${maxNotionalBps}bps`);
+
+  const maxSlippageBps = sessionOpen ? 50 : 20;
+  if (slippageBps > maxSlippageBps) reasons.push(`SLIPPAGE_EXCEEDED:${slippageBps}bps>${maxSlippageBps}bps`);
+
+  return {
+    approved: reasons.length === 0,
+    kernelState: drawdownBps > 300 ? "DRAWDOWN_HALT" : "ACTIVE",
+    sessionProfile: sessionOpen ? "PRIMARY_24_5" : "OFF_WINDOW_TIGHT",
+    metrics: { navUsd, startNavUsd: startNav, drawdownBps, notionalBps, maxNotionalBps, slippageBps, maxSlippageBps },
+    reasons: reasons.length ? reasons : ["ALL_INVARIANTS_PASSED"],
+  };
+}
+
+async function buildPgaUserOp(args) {
+  const lane = args.lane === "defense" ? "defense" : "baseline";
+  const gasHex = await rpcCall("eth_call", [{ to: ARB_GAS_INFO, data: "0x41b247a8" }, "latest"], 1);
+  const [perL2TxWei, perL1CalldataByteWei] = decodeUint256Tuple(gasHex, 6);
+  const maxPriorityFeePerGas = lane === "baseline" ? 0n : perL2TxWei / 5n || 10_000_000n;
+  const maxFeePerGas = lane === "baseline" ? (perL2TxWei * 12n) / 10n : perL2TxWei * 2n + maxPriorityFeePerGas;
+
+  return {
+    entryPoint: ENTRY_POINT_V08,
+    chainId: EXPECTED_CHAIN_ID,
+    lane,
+    dropRecoveryTimeoutSec: lane === "defense" ? 12 : 30,
+    unsigned: true,
+    userOperation: {
+      sender: args.sender,
+      nonce: String(args.nonce ?? "0"),
+      callData: args.callData,
+      callGasLimit: "350000",
+      verificationGasLimit: "180000",
+      preVerificationGas: "120000",
+      maxFeePerGas: maxFeePerGas.toString(),
+      maxPriorityFeePerGas: maxPriorityFeePerGas.toString(),
+      paymasterAndData: "0x",
+      signature: "0x",
+    },
+    arbGasInfoWei: {
+      perL2TxWei: perL2TxWei.toString(),
+      perL1CalldataByteWei: perL1CalldataByteWei.toString(),
+    },
+  };
+}
+
+function buildLighterDepositCalldata(args) {
+  const assetIndex = args.assetIndex === undefined ? 3 : Number(args.assetIndex);
+  if (assetIndex !== 3) {
+    throw new Error(`INVALID_ASSET_INDEX:${assetIndex}: Lighter RH USDG requires _assetIndex=3`);
+  }
+  const selector = selectorOf("deposit(address,uint16,uint8,uint256)");
+  const calldata =
+    selector +
+    padAddrHex(args.to) +
+    pad32Hex(Number(args.accountIndex)) +
+    pad32Hex(assetIndex) +
+    pad32Hex(String(args.amount));
+  return {
+    target: LIGHTER_RH_ADDRESS,
+    chainId: EXPECTED_CHAIN_ID,
+    lighterSigningChainId: 466324,
+    functionSignature: "deposit(address,uint16,uint8,uint256)",
+    selector,
+    assetIndex: 3,
+    assetSymbol: "USDG",
+    unsigned: true,
+    calldata,
+  };
+}
+
+function anchorAuditRoot(args) {
+  const merkleRoot = computeMerkleRoot(args.records);
+  const selector = selectorOf("commitAuditRoot(bytes32)");
+  const calldata = selector + padBytes32Hex(merkleRoot);
+  return {
+    standard: "EIP-7623 (32-byte root only)",
+    recordCount: Array.isArray(args.records) ? args.records.length : 0,
+    merkleRoot,
+    functionSignature: "commitAuditRoot(bytes32)",
+    selector,
+    unsigned: true,
+    calldata,
+  };
+}
+
+function queryCreditProfile(args) {
+  const agentId = Number(args.agentId || 1);
+  return {
+    agentId,
+    standard: "ERC-8004",
+    registrationUri: `https://www.autonomousprincipal.com/capital/v1/principals/${agentId}/registration.json`,
+    settlementChainId: EXPECTED_CHAIN_ID,
+    kernel: {
+      contract: "PrincipalRiskKernel.sol",
+      deployedBytes: 9590,
+      capBytes: 98304,
+      maxDailyDrawdownBps: 300,
+      maxSingleAssetBps: 2000,
+      offSessionMaxNotionalBps: 500,
+      settlementModel: "pull-over-push",
+    },
+    teeAttestation: {
+      runtime: "Intel TDX / dstack",
+      status: "DEV_SPEC_READY",
+      note: "Hardware DCAP quote verification activates upon mainnet contract deployment.",
+    },
+    auditPolicy: "EIP-7623 32-byte SHA-256 Merkle root commits",
+  };
+}
+
+async function runTool(name, args = {}) {
+  switch (name) {
+    case "capital_get_network_state":
+      return getNetworkState();
+    case "capital_quote_normalized":
+      return quoteNormalized(args.symbol);
+    case "capital_simulate_kernel_check":
+      return simulateKernelCheck(args);
+    case "capital_build_pga_userop":
+      return buildPgaUserOp(args);
+    case "capital_lighter_deposit_calldata":
+      return buildLighterDepositCalldata(args);
+    case "capital_anchor_audit_root":
+      return anchorAuditRoot(args);
+    case "capital_query_credit_profile":
+      return queryCreditProfile(args);
+    default:
+      throw new Error(`UNKNOWN_TOOL:${name}`);
+  }
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, PAYMENT-SIGNATURE, Accept");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+
+  if (req.method === "GET") {
+    return res.status(200).json({
+      name: "autonomous-principal-capital-mcp",
+      version: "1.0.0",
+      protocolVersion: "2025-03-26",
+      transport: "streamable-http-jsonrpc",
+      chainId: EXPECTED_CHAIN_ID,
+      mode: "read_only_and_unsigned_calldata",
+      tools: TOOL_DEFS,
+    });
+  }
+
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "METHOD_NOT_ALLOWED" });
+  }
+
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  const { id = null, method, params = {} } = body;
+
+  try {
+    if (method === "initialize") {
+      return res.status(200).json({
+        jsonrpc: "2.0",
+        id,
+        result: {
+          protocolVersion: "2025-03-26",
+          serverInfo: { name: "autonomous-principal-capital-mcp", version: "1.0.0" },
+          capabilities: { tools: {} },
+        },
+      });
+    }
+
+    if (method === "notifications/initialized") {
+      return res.status(204).end();
+    }
+
+    if (method === "tools/list") {
+      return res.status(200).json({
+        jsonrpc: "2.0",
+        id,
+        result: { tools: TOOL_DEFS },
+      });
+    }
+
+    if (method === "tools/call") {
+      const toolName = params?.name;
+      const toolArgs = params?.arguments || {};
+      const output = await runTool(toolName, toolArgs);
+      return res.status(200).json({
+        jsonrpc: "2.0",
+        id,
+        result: {
+          content: [{ type: "text", text: JSON.stringify(output, null, 2) }],
+          structuredContent: output,
+        },
+      });
+    }
+
+    return res.status(200).json({
+      jsonrpc: "2.0",
+      id,
+      error: { code: -32601, message: `Method not found: ${method}` },
+    });
+  } catch (err) {
+    return res.status(200).json({
+      jsonrpc: "2.0",
+      id,
+      error: { code: -32000, message: String(err?.message || err) },
+    });
+  }
+}

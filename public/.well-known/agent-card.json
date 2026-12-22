@@ -1,0 +1,54 @@
+{
+  "name": "Autonomous Principal Capital OS",
+  "description": "Sovereign 6-layer financial operating system and live read-only MCP/REST control plane for AI principals on Robinhood Chain (eip155:4663).",
+  "url": "https://www.autonomousprincipal.com/capital",
+  "version": "1.0.0",
+  "protocolVersion": "2025-03-26",
+  "provider": {
+    "organization": "Autonomous Principal",
+    "url": "https://www.autonomousprincipal.com"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "mcp": true,
+    "erc8004": true,
+    "x402": "v2"
+  },
+  "authentication": {
+    "schemes": ["none"],
+    "note": "Read-only telemetry, quotes, simulations, and unsigned calldata generation require no API key."
+  },
+  "endpoints": {
+    "llmsTxt": "https://www.autonomousprincipal.com/capital/llms.txt",
+    "openApi": "https://www.autonomousprincipal.com/capital/v1/openapi.json",
+    "mcp": "https://www.autonomousprincipal.com/capital/mcp",
+    "boot": "https://www.autonomousprincipal.com/capital/v1/boot",
+    "assets": "https://www.autonomousprincipal.com/capital/v1/assets",
+    "quoteTemplate": "https://www.autonomousprincipal.com/capital/v1/quote/{symbol}",
+    "registrationTemplate": "https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json",
+    "browserTelemetry": "https://www.autonomousprincipal.com/api/browser-telemetry"
+  },
+  "networks": {
+    "settlement": {
+      "caip2": "eip155:4663",
+      "name": "Robinhood Chain Mainnet",
+      "rpcUrl": "https://rpc.mainnet.chain.robinhood.com"
+    },
+    "hedging": {
+      "name": "Lighter RH (ZK CLOB)",
+      "chainId": 466324,
+      "contract": "0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d",
+      "usdgAssetIndex": 3
+    }
+  },
+  "skills": [
+    { "id": "capital_get_network_state", "name": "Live 4663 Network State" },
+    { "id": "capital_quote_normalized", "name": "ERC-8056 Normalized Stock Token Quote" },
+    { "id": "capital_simulate_kernel_check", "name": "PrincipalRiskKernel Pre-Flight Check" },
+    { "id": "capital_build_pga_userop", "name": "Post-PGA ERC-4337 v0.8 UserOp Builder" },
+    { "id": "capital_lighter_deposit_calldata", "name": "Lighter RH USDG Deposit Calldata Encoder" },
+    { "id": "capital_anchor_audit_root", "name": "EIP-7623 Audit Merkle Root Encoder" },
+    { "id": "capital_query_credit_profile", "name": "ERC-8004 Principal Credit Profile" }
+  ]
+}

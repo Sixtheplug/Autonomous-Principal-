@@ -5,9 +5,49 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#01201A" />
   <title>AI Principal Capital OS · Autonomous Principal</title>
-  <meta name="description" content="The 6-layer sovereign financial operating system for AI principals on Robinhood Chain (4663): PrincipalRiskKernel.sol, Dual Oracle Guard, ERC-8056 NAV normalization, Post-PGA dual-lane router, EIP-7623 Merkle audits, and pull-over-push settlement." />
+  <meta name="description" content="Live sovereign financial operating system for AI principals on Robinhood Chain (4663): Activity Monitor, 216 live ERC-8056 stock tokens, Gatekeeper anti-spoofing verifier, and live MCP JSON-RPC playground." />
   <link rel="canonical" href="https://www.autonomousprincipal.com/capital" />
   <link rel="stylesheet" href="/shared/ap-system.css" />
+  <style>
+    .ap-input, .ap-select, .ap-textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-control);
+      padding: 10px 12px;
+      font: 14px/1.4 var(--sys-font);
+      min-height: 44px;
+    }
+    .ap-textarea {
+      font-family: var(--sys-mono);
+      font-size: 12.5px;
+      min-height: 120px;
+      resize: vertical;
+    }
+    .ap-pre {
+      margin: 12px 0 0;
+      padding: 14px;
+      border-radius: var(--radius-control);
+      background: #011713;
+      border: 1px solid var(--line);
+      color: var(--pos);
+      font: 12px/1.5 var(--sys-mono);
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ap-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ap-endpoint-list { display: grid; gap: 10px; margin-top: 12px; }
+    .ap-endpoint {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: var(--radius-control);
+      background: var(--surface-2); border: 1px solid var(--line);
+    }
+    .ap-endpoint code { font-family: var(--sys-mono); font-size: 12px; color: var(--text); word-break: break-all; }
+    .ap-endpoint:hover { border-color: var(--line-2); background: var(--surface-hover); }
+  </style>
 </head>
 <body>
   <div class="x-shell">
@@ -37,7 +77,7 @@
         <a href="/browser" class="btn gold" style="width:100%">Open Browser</a>
       </div>
       <div class="x-rail-foot">
-        Read-only telemetry &middot; <a href="/api/browser-telemetry">JSON</a>
+        Live MCP &middot; <a href="/capital/llms.txt">llms.txt</a>
       </div>
     </aside>
 
@@ -48,10 +88,11 @@
           <span class="pill pos" id="top-chain-pill">Chain 4663</span>
         </div>
         <div class="x-tabs" role="tablist" aria-label="AI Principal Capital OS sections">
-          <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
-          <button type="button" role="tab" data-tab="layers" aria-selected="false">6-Layer OS</button>
-          <button type="button" role="tab" data-tab="invariants" aria-selected="false">Kernel Invariants</button>
-          <button type="button" role="tab" data-tab="live" aria-selected="false">Live 4663</button>
+          <button type="button" role="tab" data-tab="monitor" aria-selected="true">Activity Monitor</button>
+          <button type="button" role="tab" data-tab="tokens" aria-selected="false">Stock Tokens (4663)</button>
+          <button type="button" role="tab" data-tab="mcp" aria-selected="false">MCP Playground</button>
+          <button type="button" role="tab" data-tab="architecture" aria-selected="false">macOS Architecture</button>
+          <button type="button" role="tab" data-tab="invariants" aria-selected="false">Invariants</button>
         </div>
       </header>
 
@@ -65,14 +106,17 @@
         <div class="kv"><span>L2 Gas</span><b class="mono" id="aside-l2">—</b></div>
         <div class="kv"><span>L1 Byte Fee</span><b class="mono" id="aside-l1">—</b></div>
         <div class="kv"><span>Primary Liquidity</span><b id="aside-session">Checking…</b></div>
+        <div class="kv"><span>Stock Tokens</span><b class="mono" id="aside-assets">—</b></div>
       </section>
 
       <section class="tile">
-        <h3>PrincipalRiskKernel.sol</h3>
-        <div class="kv"><span>Deployed Size</span><b class="mono">9,590 B</b></div>
-        <div class="kv"><span>96 KB Cap Used</span><b class="mono">9.8%</b></div>
-        <div class="kv"><span>EVM + Runtime</span><b><span class="pill pos">8/8 Pass</span></b></div>
-        <div class="kv"><span>Settlement</span><b>Pull-Over-Push</b></div>
+        <h3>Machine Discovery</h3>
+        <div class="ap-endpoint-list">
+          <a class="ap-endpoint" href="/capital/llms.txt" target="_blank" rel="noopener"><code>/capital/llms.txt</code><span class="pill pos">Live</span></a>
+          <a class="ap-endpoint" href="/.well-known/agent-card.json" target="_blank" rel="noopener"><code>/.well-known/agent-card.json</code><span class="pill pos">JSON</span></a>
+          <a class="ap-endpoint" href="/capital/v1/openapi.json" target="_blank" rel="noopener"><code>/capital/v1/openapi.json</code><span class="pill pos">3.1</span></a>
+          <a class="ap-endpoint" href="/capital/v1/boot" target="_blank" rel="noopener"><code>/capital/v1/boot</code><span class="pill gold">SDK</span></a>
+        </div>
       </section>
 
       <section class="tile">

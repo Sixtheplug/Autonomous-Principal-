@@ -1,11 +1,39 @@
 {
   "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/capital/mcp", "destination": "/api/capital-mcp" },
+    { "source": "/capital/v1/assets", "destination": "/api/capital-v1?route=assets" },
+    { "source": "/capital/v1/boot", "destination": "/api/capital-v1?route=boot" },
+    { "source": "/capital/v1/quote/:symbol", "destination": "/api/capital-v1?route=quote&symbol=:symbol" },
+    { "source": "/capital/v1/principals/:agentId/registration.json", "destination": "/api/capital-v1?route=registration&agentId=:agentId" }
+  ],
   "headers": [
     {
       "source": "/api/browser-telemetry",
       "headers": [
         { "key": "Content-Type", "value": "application/json; charset=utf-8" },
         { "key": "Cache-Control", "value": "s-maxage=10, stale-while-revalidate=30" }
+      ]
+    },
+    {
+      "source": "/capital/llms.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/.well-known/agent-card.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/capital/v1/openapi.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     }
   ]

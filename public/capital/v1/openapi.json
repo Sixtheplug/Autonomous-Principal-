@@ -1,0 +1,84 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Autonomous Principal Capital OS API",
+    "version": "1.0.0",
+    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized stock token quotes, Gatekeeper anti-spoofing verification, ERC-8004 identity registration, and MCP JSON-RPC endpoint."
+  },
+  "servers": [
+    { "url": "https://www.autonomousprincipal.com" }
+  ],
+  "paths": {
+    "/capital/mcp": {
+      "get": {
+        "summary": "Get MCP server metadata and tool list",
+        "responses": { "200": { "description": "MCP server metadata" } }
+      },
+      "post": {
+        "summary": "MCP Streamable HTTP JSON-RPC 2.0 endpoint",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["jsonrpc", "method"],
+                "properties": {
+                  "jsonrpc": { "type": "string", "enum": ["2.0"] },
+                  "id": { "type": ["string", "number", "null"] },
+                  "method": { "type": "string" },
+                  "params": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "JSON-RPC 2.0 response" } }
+      }
+    },
+    "/capital/v1/assets": {
+      "get": {
+        "summary": "List notarized Robinhood Chain (4663) stock tokens or verify a contract address",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Filter by symbol or name" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 250 } },
+          { "name": "verifyAddress", "in": "query", "schema": { "type": "string" }, "description": "Check if a 0x contract address is notarized" }
+        ],
+        "responses": { "200": { "description": "Asset list or Gatekeeper verification result" } }
+      }
+    },
+    "/capital/v1/quote/{symbol}": {
+      "get": {
+        "summary": "Live ERC-8056 normalized stock token quote",
+        "parameters": [
+          { "name": "symbol", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Normalized quote with uiMultiplier" },
+          "404": { "description": "Unknown stock token symbol" }
+        }
+      }
+    },
+    "/capital/v1/principals/{agentId}/registration.json": {
+      "get": {
+        "summary": "Canonical ERC-8004 principal registration JSON",
+        "parameters": [
+          { "name": "agentId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "ERC-8004 registration metadata" } }
+      }
+    },
+    "/capital/v1/boot": {
+      "get": {
+        "summary": "PrincipalOS Bootloader configuration JSON",
+        "responses": { "200": { "description": "Bootloader configuration" } }
+      }
+    },
+    "/api/browser-telemetry": {
+      "get": {
+        "summary": "Live read-only Robinhood Chain (4663) browser telemetry snapshot",
+        "responses": { "200": { "description": "Live chain snapshot and verified anchors" } }
+      }
+    }
+  }
+}
