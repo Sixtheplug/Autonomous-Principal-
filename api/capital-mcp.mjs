@@ -1257,7 +1257,7 @@ function buildCapitalTx(args = {}) {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver, data: sel + head + encodeAbiBytesDynamic(args.swapCalldata || "0x"), method: "sellStockToken(address,address,bytes,uint256,uint256)", notes: "Atomically routes 300 bps (3%) of realized USDG profit to OSTreasuryRouter; 0% on break-even/loss." });
   }
   if (action === "weth_withdraw") {
-    return txEnvelope({ to: EXTERNAL_ANCHORS_4663.weth, data: selectorOf("withdraw(uint256)") + pad32Hex(String(args.amount || "0")), method: "withdraw(uint256)", notes: "Unwraps canonical WETH to native ETH for autonomous gas self-refill." });
+    return txEnvelope({ to: EXTERNAL_ANCHORS_4663.weth, data: selectorOf("withdraw(uint256)") + pad32Hex(String(args.amount || "0")), method: "withdraw(uint256)", notes: "Unwraps canonical WETH to native ETH for autonomous gas self-refill. KERNEL_NATIVE_ETH_RECEIVER=HAS_RECEIVE (PrincipalRiskKernel implements receive() external payable {})." });
   }
   if (action === "morpho_deposit") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.MorphoYieldDriver, data: selectorOf("depositUsdg(uint256)") + pad32Hex(String(args.amount || "0")), method: "depositUsdg(uint256)", notes: "Deposits USDG into steakUSDGv2; 100% vault shares held directly by Principal." });
@@ -1278,7 +1278,7 @@ function buildCapitalTx(args = {}) {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("buy(uint256)") + pad32Hex(String(args.minOut || "0")), value: String(args.ethValueWei || "0"), method: "buy(uint256)", notes: "Routes 300 bps ETH fee to OSTreasuryRouter bucket 1." });
   }
   if (action === "pos_sell") {
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("sell(uint256,uint256)") + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0")), method: "sell(uint256,uint256)", notes: "Contract sellers must implement receive() external payable {} or sell() reverts TransferFailed() (0x90b8ec18)." });
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("sell(uint256,uint256)") + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0")), method: "sell(uint256,uint256)", notes: "KERNEL_NATIVE_ETH_RECEIVER=HAS_RECEIVE (PrincipalRiskKernel accepts native ETH). Custom third-party contracts without receive() external payable {} revert TransferFailed() (0x90b8ec18)." });
   }
   throw new Error(`UNKNOWN_CAPITAL_ACTION:${action}`);
 }

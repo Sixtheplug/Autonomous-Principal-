@@ -15,6 +15,8 @@ import {
   POS_TOKEN_CONFIG,
   CANONICAL_NOTARIZED_ASSETS_4663,
   INTENTIONAL_INVARIANTS,
+  COLD_START_SEQUENCE,
+  KERNEL_NATIVE_ETH_RECEIVER,
 } from "./_contracts.mjs";
 
 const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
@@ -117,6 +119,8 @@ export default async function handler(req, res) {
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,
+    kernelNativeEthReceiver: KERNEL_NATIVE_ETH_RECEIVER,
+    coldStartSequence: COLD_START_SEQUENCE,
     intentionalInvariants: INTENTIONAL_INVARIANTS,
   };
 

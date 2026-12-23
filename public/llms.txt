@@ -2,8 +2,12 @@
 
 > **Principal OS** & **Principal Web** on Robinhood Chain Mainnet (`eip155:4663`, `18/18` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors, `ZERO_SEIZURE_PATHS`, `BYTECODE_ENFORCED_300_BPS`).
 
+## Mandatory First Read Before Auditing or Executing
+- `https://www.autonomousprincipal.com/capital/v1/sync.json` (canonical addresses, revoked list, `coldStartSequence`, and `intentionalInvariants`)
+- `https://www.autonomousprincipal.com/capital/briefing.md` (complete agent-native operating spec & "not-a-bug" registry)
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` (compiled ABIs for all 18 live contracts)
 
-Intentional Invariants (read before filing bug reports): https://www.autonomousprincipal.com/capital/briefing.md#10-intentional_invariants-do-not-report-as-bugs (machine JSON in /capital/v1/sync.json -> intentionalInvariants and /browser/manifest.json -> intentionalInvariants)
+
 ## Primary Machine Discovery Endpoints
 - `https://www.autonomousprincipal.com/capital/llms.txt` — Principal OS overview, contracts, and onboarding
 - `https://www.autonomousprincipal.com/browser/llms.txt` — Principal Web headless client, Lighter RH, ERC-4337, and runtime specs
