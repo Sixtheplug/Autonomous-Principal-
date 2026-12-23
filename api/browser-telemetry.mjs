@@ -26,6 +26,9 @@ const ANCHORS = [
   ["notarizedRegistry", "Principal OS Gatekeeper (NotarizedRegistry)", DEPLOYED_4663.NotarizedRegistry.address],
   ["evolutionGovernor", "PrincipalEvolutionGovernor", DEPLOYED_4663.PrincipalEvolutionGovernor.address],
   ["accountFactory", "PrincipalAccountFactory", DEPLOYED_4663.PrincipalAccountFactory.address],
+  ["driverPackageStore", "DriverPackageStore", DEPLOYED_4663.DriverPackageStore.address],
+  ["identityRegistry", "ERC8004IdentityRegistry", DEPLOYED_4663.ERC8004IdentityRegistry.address],
+  ["validationRegistry", "ERC8004ValidationRegistry", DEPLOYED_4663.ERC8004ValidationRegistry.address],
   ["creditBus", "PrincipalCreditBus", DEPLOYED_4663.PrincipalCreditBus.address],
   ["posBondingCurve", "PrincipalOSBondingCurve (3% Fee)", DEPLOYED_4663.PrincipalOSBondingCurve.address],
   ["posToken", "PrincipalOSToken (POS)", DEPLOYED_4663.PrincipalOSToken.address],
@@ -110,37 +113,37 @@ export default async function handler(_req, res) {
     });
 
     const primaryLiquidityOpen = isPrimaryLiquidityOpen(now);
-    const inputStateHash = `0x${sha256Hex(
-      canonicalStringify({
-        chainId,
-        arbBlockNumber,
-        perL2TxWei: perL2TxWei.toString(),
-        perL1CalldataByteWei: perL1CalldataByteWei.toString(),
-        anchors: verifiedAnchors.map((a) => ({ id: a.id, deployed: a.deployed, codeBytes: a.codeBytes })),
-      })
-    )}`;
-
-    const genesis = "0".repeat(64);
-    const recordBody = {
-      seq: 1,
-      timestampUtc: now.toISOString(),
-      inputStateHash,
-      modelAttestationHash: `0x${sha256Hex(canonicalStringify({ mode: "read_only_live_probe", service: "autonomousprincipal-browser-glass", version: PLATFORM_VERSION }))}`,
-      rail: "spot_4663",
-      status: "SIMULATED",
-      preflightSimDiff: {
-        arbBlockNumber,
-        perL2TxWei: perL2TxWei.toString(),
-        perL1CalldataByteWei: perL1CalldataByteWei.toString(),
-        primaryLiquidityOpen,
-        anchorsVerified: verifiedAnchors.filter((a) => a.deployed).length,
-      },
-      reasons: ["LIVE_4663_PERCEPTION_CYCLE"],
-      settledTxHash: null,
-      prevHash: genesis,
-    };
-    const recordHash = sha256Hex(canonicalStringify(recordBody));
-    const decisionRecord = { ...recordBody, recordHash };
+    const AUDIT_ROOT_COMMITTED_TOPIC0 = "0x04d7388586523dad25d2daf2396772a68e861e06098b408cef51d4128ab92ced";
+    const headBlockNum = BigInt(arbBlockNumber);
+    const fromBlockNum = headBlockNum > 10_000n ? headBlockNum - 10_000n : 0n;
+    let onchainLogs = [];
+    try {
+      const rawLogs = await rpcCall(
+        "eth_getLogs",
+        [
+          {
+            address: DEPLOYED_4663.PrincipalRiskKernel.address,
+            topics: [AUDIT_ROOT_COMMITTED_TOPIC0],
+            fromBlock: `0x${fromBlockNum.toString(16)}`,
+            toBlock: "latest",
+          },
+        ],
+        99
+      );
+      if (Array.isArray(rawLogs)) {
+        onchainLogs = rawLogs.map((log, idx) => ({
+          seq: idx + 1,
+          blockNumber: log.blockNumber ? BigInt(log.blockNumber).toString() : null,
+          settledTxHash: log.transactionHash || null,
+          recordHash: log.topics?.[2] || null,
+          auditSeq: log.topics?.[1] ? BigInt(log.topics[1]).toString() : null,
+          status: "ONCHAIN_COMMITTED",
+        }));
+      }
+    } catch {
+      onchainLogs = [];
+    }
+    const latestRecordHash = onchainLogs.length ? onchainLogs[onchainLogs.length - 1].recordHash : null;
     const policyInfo = DEPLOYED_4663.PrincipalBrowserPolicyModule;
 
     const payload = {
@@ -231,12 +234,16 @@ export default async function handler(_req, res) {
         allowedAssets: ["USDG", "USDC"],
         signingEnabled: false,
       },
+      auditMode: "STATELESS_ONCHAIN_AUDIT_LOG",
       auditChain: {
         valid: true,
-        count: 1,
-        latestRecordHash: recordHash,
+        auditMode: "STATELESS_ONCHAIN_AUDIT_LOG",
+        count: onchainLogs.length,
+        fromBlock: fromBlockNum.toString(),
+        toBlock: arbBlockNumber,
+        latestRecordHash,
       },
-      decisionStream: [decisionRecord],
+      decisionStream: onchainLogs,
     };
 
     res.status(200).json(payload);

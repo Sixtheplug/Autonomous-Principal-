@@ -480,6 +480,65 @@
           }
         }
       }
+    },
+    "/browser/llms.txt": {
+      "get": {
+        "summary": "Principal Web v2.2.2 headless client, Lighter RH, ERC-4337, and runtime specification",
+        "responses": {
+          "200": {
+            "description": "Plain-text Principal Web specification",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/browser/manifest.json": {
+      "get": {
+        "summary": "Machine-readable Principal Web v2.2.2 manifest with execution rails and intentionalInvariants",
+        "responses": {
+          "200": {
+            "description": "Principal Web manifest JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "chainId",
+                    "coreContracts",
+                    "intentionalInvariants"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    },
+                    "chainId": {
+                      "type": "integer",
+                      "example": 4663
+                    },
+                    "coreContracts": {
+                      "type": "object"
+                    },
+                    "intentionalInvariants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

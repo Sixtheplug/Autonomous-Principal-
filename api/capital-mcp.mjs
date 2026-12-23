@@ -450,6 +450,17 @@ const TOOL_DEFS = [
       },
     },
   },
+  {
+    name: "browser_get_driver_package",
+    description: "Read live DriverPackageStore.getPackage(pkgId) status, author, driverImpl, bondUsdg, and stage on Robinhood Chain (4663).",
+    inputSchema: {
+      type: "object",
+      required: ["pkgId"],
+      properties: {
+        pkgId: { type: "integer", minimum: 1, description: "1-based DriverPackageStore package ID" },
+      },
+    },
+  },
 ];
 
 async function getNetworkState() {
@@ -1453,6 +1464,48 @@ async function queryPrincipalAndOsState(args = {}) {
   };
 }
 
+async function getDriverPackage(args = {}) {
+  const pkgId = Number(args.pkgId);
+  if (!Number.isInteger(pkgId) || pkgId < 1) {
+    throw new Error(`INVALID_PKG_ID: expected integer >= 1 for field "pkgId" (received ${JSON.stringify(args.pkgId)})`);
+  }
+  const [nextHex, pkgHex] = await Promise.all([
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: "0x986114ce" }, "latest"], 401).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: `0xb99dfe18${pad32Hex(pkgId)}` }, "latest"], 402).catch(() => null),
+  ]);
+  const nextPkgId = nextHex && nextHex !== "0x" ? Number(BigInt(nextHex)) : null;
+  const packagesSubmitted = nextPkgId !== null ? Math.max(0, nextPkgId - 1) : null;
+  if (nextPkgId === null || pkgId >= nextPkgId || !pkgHex || pkgHex === "0x") {
+    return { chainId: EXPECTED_CHAIN_ID, contract: LIVE_DEPLOYED_4663.DriverPackageStore, pkgId, found: false, packagesSubmitted };
+  }
+  const clean = pkgHex.replace(/^0x/i, "");
+  const w = (idx) => (clean.length >= (idx + 1) * 64 ? clean.slice(idx * 64, (idx + 1) * 64) : null);
+  const ZERO = "0x0000000000000000000000000000000000000000";
+  const author = w(1) ? `0x${w(1).slice(24)}` : ZERO;
+  const driverImpl = w(2) ? `0x${w(2).slice(24)}` : ZERO;
+  if (driverImpl.toLowerCase() === ZERO) {
+    return { chainId: EXPECTED_CHAIN_ID, contract: LIVE_DEPLOYED_4663.DriverPackageStore, pkgId, found: false, packagesSubmitted };
+  }
+  const stageNum = w(9) ? Number(BigInt(`0x${w(9)}`)) : 0;
+  const stages = ["NONE", "SUBMITTED", "CANARY", "CANONICAL", "SLASHED"];
+  return {
+    chainId: EXPECTED_CHAIN_ID,
+    contract: LIVE_DEPLOYED_4663.DriverPackageStore,
+    pkgId,
+    found: true,
+    packagesSubmitted,
+    author,
+    driverImpl,
+    codeHash: w(3) ? `0x${w(3)}` : null,
+    bondUsdg: w(5) ? BigInt(`0x${w(5)}`).toString() : "0",
+    submittedAt: w(6) ? Number(BigInt(`0x${w(6)}`)) : 0,
+    canaryStartedAt: w(7) ? Number(BigInt(`0x${w(7)}`)) : 0,
+    maxAllocationBps: w(8) ? Number(BigInt(`0x${w(8)}`)) : 0,
+    stage: stages[stageNum] || `UNKNOWN_${stageNum}`,
+    totalRoyalties: w(10) ? BigInt(`0x${w(10)}`).toString() : "0",
+  };
+}
+
 async function runTool(name, args = {}) {
   switch (name) {
     case "capital_get_network_state":
@@ -1491,6 +1544,8 @@ async function runTool(name, args = {}) {
       return buildCapitalTx(args);
     case "capital_query_principal_and_os_state":
       return queryPrincipalAndOsState(args);
+    case "browser_get_driver_package":
+      return getDriverPackage(args);
     default:
       throw new Error(`UNKNOWN_TOOL:${name}`);
   }
