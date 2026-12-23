@@ -66,3 +66,4 @@
 - `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 18 live contracts
 - `GET https://www.autonomousprincipal.com/capital/briefing.md`
 - `POST https://www.autonomousprincipal.com/capital/mcp` (`18` tools)
+- Intentional Invariants (`INV-01`..`INV-10`, `INTENTIONAL_BY_DESIGN` — do not report as bugs): `https://www.autonomousprincipal.com/capital/briefing.md#10-intentional_invariants-do-not-report-as-bugs`

@@ -18,3 +18,4 @@
 - Robinhood Chain `4663` RPC: `https://rpc.mainnet.chain.robinhood.com` | Direct Sequencer: `https://sequencer.mainnet.chain.robinhood.com`
 - Lighter RH ZK CLOB (`466324`): REST `https://api.rh.lighter.xyz` | WS `wss://api.rh.lighter.xyz/stream` (`ECgFp5` 40-byte Schnorr WASM, `600` trade quota weight)
 - ERC-4337 EntryPoint v0.8: `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
+- Intentional Invariants (`INV-01`..`INV-10`, `INTENTIONAL_BY_DESIGN` — do not report as bugs): `https://www.autonomousprincipal.com/capital/briefing.md#10-intentional_invariants-do-not-report-as-bugs`
