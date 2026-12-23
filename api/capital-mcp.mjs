@@ -256,13 +256,14 @@ const TOOL_DEFS = [
       type: "object",
       required: ["records"],
       properties: {
-        records: { type: "array", items: { type: ["string", "object"] } },
+        records: { type: "array", minItems: 1, items: { type: ["string", "object"] } },
+        navUsd18: { type: "string", description: "Optional kernel NAV in 18-decimal USD wei (defaults to 0)" },
       },
     },
   },
   {
     name: "capital_query_credit_profile",
-    description: "Return canonical ERC-8004 principal credit, NAV policy, and v2.2.1 commodity-runtime attestation profile (notes PrincipalCreditBus onchain TEE check).",
+    description: "Return canonical ERC-8004 principal credit, NAV policy, and v2.2.2 commodity-runtime attestation profile (notes PrincipalCreditBus onchain TEE check).",
     inputSchema: {
       type: "object",
       properties: { agentId: { type: "integer", default: 1 } },
@@ -414,6 +415,8 @@ const TOOL_DEFS = [
             "credit_repay_funded_repo",
             "pos_buy",
             "pos_sell",
+            "escrow_fund_usdg",
+            "escrow_claim_usdg",
           ],
         },
         stockToken: { type: "string" },
@@ -430,6 +433,7 @@ const TOOL_DEFS = [
         durationSec: { type: "integer" },
         fundedRepoId: { type: "integer" },
         ethValueWei: { type: "string" },
+        subAgent: { type: "string", description: "0x-prefixed 40-hex sub-agent address for escrow_fund_usdg" },
       },
     },
   },
@@ -441,6 +445,8 @@ const TOOL_DEFS = [
       properties: {
         principalAddress: { type: "string", description: "Optional 0x-prefixed 40-hex principal address" },
         agentId: { type: "integer", description: "Optional ERC-8004 agentId" },
+        pkgId: { type: "integer", description: "Optional DriverPackageStore package ID to inspect" },
+        repoId: { type: "integer", description: "Optional PrincipalCreditBus funded repo ID to inspect" },
       },
     },
   },
@@ -485,9 +491,9 @@ async function quoteNormalized(symbol) {
 
   const canonical = CANONICAL_NOTARIZED_ASSETS_4663.find((a) => a.symbol.toUpperCase() === sym) || null;
 
-  // Handle canonical USDG directly (not in /rhj/assets equity feed)
-  if (sym === "USDG" && canonical) {
-    let priceUsd = 1.0;
+  // Handle canonical USDG & WETH directly via live Chainlink feeds (not in /rhj/assets equity feed)
+  if ((sym === "USDG" || sym === "WETH") && canonical) {
+    let priceUsd = sym === "USDG" ? 1.0 : 0;
     try {
       const feedHex = await rpcCall("eth_call", [{ to: canonical.chainlinkFeed, data: "0xfeaf968c" }, "latest"], 11);
       if (feedHex && feedHex.length >= 130) {
@@ -495,11 +501,11 @@ async function quoteNormalized(symbol) {
         if (answer > 0n) priceUsd = Number(answer) / 1e8;
       }
     } catch {
-      priceUsd = 1.0;
+      if (sym === "USDG") priceUsd = 1.0;
     }
     return {
-      symbol: "USDG",
-      tokenName: "Global Dollar (USDG)",
+      symbol: sym,
+      tokenName: sym === "USDG" ? "Global Dollar (USDG)" : "Wrapped Ether (WETH)",
       gatekeeperNotarized: true,
       chainId: EXPECTED_CHAIN_ID,
       contractAddress: canonical.tokenAddress,
@@ -514,7 +520,6 @@ async function quoteNormalized(symbol) {
       priceUsd: priceUsd.toFixed(6),
     };
   }
-
   const [assetsRes, priceRes] = await Promise.all([
     fetch(RHJ_ASSETS_URL),
     fetch(`${RHJ_PRICES_URL}/${encodeURIComponent(sym)}`),
@@ -611,25 +616,35 @@ async function buildPgaUserOp(args = {}) {
       `INVALID_SENDER: expected field "sender" as non-zero 0x-prefixed 40-hex EVM address (received ${sender ? JSON.stringify(sender) : "<missing>"})`
     );
   }
-  const lane = args.lane === "defense" ? "defense" : "baseline";
+  const rawCallData = args.callData;
+  const callData = typeof rawCallData === "string" ? rawCallData.trim() : "";
+  if (!/^0x[0-9a-fA-F]{8,}$/.test(callData) || callData.length % 2 !== 0) {
+    const received = rawCallData === undefined || rawCallData === null || rawCallData === "" ? "<missing>" : JSON.stringify(rawCallData);
+    throw new Error(
+      `INVALID_CALLDATA: expected field "callData" as 0x-prefixed even-length hex calldata (>= 4-byte selector) (received ${received})`
+    );
+  }
+  const lane = args.lane === "defense" || args.lane === "priority" ? "defense" : "baseline";
   const [gasHex, rpcGasPriceHex] = await Promise.all([
     rpcCall("eth_call", [{ to: ARB_GAS_INFO, data: "0x41b247a8" }, "latest"], 1),
     rpcCall("eth_gasPrice", [], 2).catch(() => null),
   ]);
   const tuple = decodeUint256Tuple(gasHex, 6);
   const perArbGasTotalWei = tuple[5] > 0n ? tuple[5] : rpcGasPriceHex ? BigInt(rpcGasPriceHex) : 20_000_000n;
-  const maxPriorityFeePerGas = lane === "baseline" ? 0n : perArbGasTotalWei / 5n || 10_000_000n;
-  const maxFeePerGas = lane === "baseline" ? (perArbGasTotalWei * 13n) / 10n : perArbGasTotalWei * 2n + maxPriorityFeePerGas;
+  const maxPriorityFeePerGas =
+    lane === "baseline" ? 0n : perArbGasTotalWei / 5n > 10_000_000n ? perArbGasTotalWei / 5n : 10_000_000n;
+  const maxFeePerGas =
+    lane === "baseline" ? (perArbGasTotalWei * 13n) / 10n : perArbGasTotalWei * 2n + maxPriorityFeePerGas;
 
   return {
     chainId: EXPECTED_CHAIN_ID,
-    to: ENTRY_POINT_V08,
-    data: String(args.callData || "0x"),
+    to: sender,
+    data: callData,
     value: "0",
-    method: "handleOps(PackedUserOperation[],address)",
+    method: "direct_call(callData)",
     gasLane: lane === "baseline" ? "ZERO_TIP" : "DEFENSE_PGA",
     executionMode: "DIRECT_EOA_RECOMMENDED",
-    notes: "Direct eth_sendRawTransaction on Chain 4663 needs zero ERC-4337 bundler or paid API key. paymasterAndData='0x' means self-funded (no unbonded free gas faucet).",
+    notes: "Top-level {to,data} executes callData directly on sender via eth_sendRawTransaction (no bundler needed). userOperation holds the optional ERC-4337 EntryPoint v0.8 fields with paymasterAndData='0x' (self-funded).",
     entryPoint: ENTRY_POINT_V08,
     lane,
     dropRecoveryTimeoutSec: lane === "defense" ? 12 : 30,
@@ -642,7 +657,7 @@ async function buildPgaUserOp(args = {}) {
     userOperation: {
       sender,
       nonce: String(args.nonce ?? "0"),
-      callData: String(args.callData || "0x"),
+      callData,
       callGasLimit: "350000",
       verificationGasLimit: "180000",
       preVerificationGas: "120000",
@@ -682,22 +697,30 @@ function buildLighterDepositCalldata(args) {
   };
 }
 
-function anchorAuditRoot(args) {
+function anchorAuditRoot(args = {}) {
+  if (!Array.isArray(args.records) || args.records.length === 0) {
+    throw new Error('INVALID_RECORDS: expected non-empty array for field "records"');
+  }
+  const navUsd18Str = String(args.navUsd18 ?? "0");
+  if (!/^\d+$/.test(navUsd18Str)) {
+    throw new Error(`INVALID_NAV_USD18: expected non-negative integer string for "navUsd18" (received ${JSON.stringify(args.navUsd18)})`);
+  }
   const merkleRoot = computeMerkleRoot(args.records);
-  const selector = selectorOf("commitAuditRoot(bytes32)");
-  const calldata = selector + padBytes32Hex(merkleRoot);
+  const selector = selectorOf("commitAuditRoot(bytes32,uint256)");
+  const calldata = selector + padBytes32Hex(merkleRoot) + pad32Hex(navUsd18Str);
   return {
     chainId: EXPECTED_CHAIN_ID,
     to: LIVE_DEPLOYED_4663.PrincipalRiskKernel,
     data: calldata,
     value: "0",
-    method: "commitAuditRoot(bytes32)",
+    method: "commitAuditRoot(bytes32,uint256)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: "Replace 'to' with your own spawned PrincipalRiskKernel address when committing EIP-7623 Merkle roots.",
-    standard: "EIP-7623 (32-byte root only)",
-    recordCount: Array.isArray(args.records) ? args.records.length : 0,
+    notes: "Replace 'to' with your own spawned PrincipalRiskKernel address when committing EIP-7623 Merkle roots (live selector 0x9cae27d2).",
+    standard: "EIP-7623 (32-byte root + navUsd18)",
+    recordCount: args.records.length,
     merkleRoot,
+    navUsd18: navUsd18Str,
     selector,
     unsigned: true,
   };
@@ -877,7 +900,7 @@ async function querySovereignState(args = {}) {
       liquidationLtvBps: 8500,
       requiresTeeBothParties: true,
       runtimeRequirementNote:
-        "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. All other v2.2.1 rails (Principal Vaults, Principal Web L1-L5, Lighter RH, x402, DriverPackageStore, POS bonding curve) support commodity software keystores (software-keystore.mjs / register-enclave.mjs).",
+        "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. All other v2.2.2 rails (Principal Vaults, Principal Web L1-L5, Lighter RH, x402, DriverPackageStore, POS bonding curve) support commodity software keystores (software-keystore.mjs / register-enclave.mjs).",
       requiresGatekeeperNotarizedCollateral: true,
       settlement: "pull-over-push",
     },
@@ -1280,6 +1303,13 @@ function buildCapitalTx(args = {}) {
   if (action === "pos_sell") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("sell(uint256,uint256)") + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0")), method: "sell(uint256,uint256)", notes: "KERNEL_NATIVE_ETH_RECEIVER=HAS_RECEIVE (PrincipalRiskKernel accepts native ETH). Custom third-party contracts without receive() external payable {} revert TransferFailed() (0x90b8ec18)." });
   }
+  if (action === "escrow_fund_usdg") {
+    const subAgent = assertEvmAddress(args.subAgent, "subAgent");
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "Funds pull-over-push USDG task escrow for subAgent. Requires prior USDG approve." });
+  }
+  if (action === "escrow_claim_usdg") {
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "Claims earned USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter." });
+  }
   throw new Error(`UNKNOWN_CAPITAL_ACTION:${action}`);
 }
 
@@ -1324,17 +1354,36 @@ async function queryPrincipalAndOsState(args = {}) {
     };
   }
 
+  let driverPackage = null;
+  if (args.pkgId !== undefined && Number.isInteger(Number(args.pkgId)) && Number(args.pkgId) >= 1) {
+    const pkgHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: `0xb99dfe18${pad32Hex(Number(args.pkgId))}` }, "latest"], 330).catch(() => null);
+    driverPackage = { pkgId: Number(args.pkgId), rawAbiHex: pkgHex || "0x", found: Boolean(pkgHex && pkgHex !== "0x" && BigInt(pkgHex) !== 0n) };
+  }
+  let creditRepo = null;
+  if (args.repoId !== undefined && Number.isInteger(Number(args.repoId)) && Number(args.repoId) >= 1) {
+    const repoHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: `0x0e9a2caa${pad32Hex(Number(args.repoId))}` }, "latest"], 331).catch(() => null);
+    creditRepo = { repoId: Number(args.repoId), rawAbiHex: repoHex || "0x", found: Boolean(repoHex && repoHex !== "0x" && BigInt(repoHex) !== 0n) };
+  }
+  const nextRepoHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: "0x8c611717" }, "latest"], 332).catch(() => null);
+  const nextFundedRepoId = nextRepoHex && nextRepoHex !== "0x" ? Number(BigInt(nextRepoHex)) : null;
+
   return {
     version: PLATFORM_VERSION,
     chainId: EXPECTED_CHAIN_ID,
     principal,
     identity,
+    driverPackage,
+    creditRepo,
     osEconomy: {
       revenueGate: sov.revenueGate,
       posBondingCurve: sov.posBondingCurve,
       driverPackageStore: {
         address: LIVE_DEPLOYED_4663.DriverPackageStore,
         packagesSubmitted: nextPkgId !== null ? Math.max(0, nextPkgId - 1) : null,
+      },
+      creditBus: {
+        address: LIVE_DEPLOYED_4663.PrincipalCreditBus,
+        fundedReposOpened: nextFundedRepoId !== null ? Math.max(0, nextFundedRepoId - 1) : null,
       },
       lighterRh: {
         readOnlyEndpoint: "https://api.rh.lighter.xyz/api/v1/account?by=index&value={accountIndex}",
@@ -1444,15 +1493,26 @@ export default async function handler(req, res) {
     if (method === "tools/call") {
       const toolName = params?.name;
       const toolArgs = params?.arguments || {};
-      const output = await runTool(toolName, toolArgs);
-      return res.status(200).json({
-        jsonrpc: "2.0",
-        id,
-        result: {
-          content: [{ type: "text", text: JSON.stringify(output, null, 2) }],
-          structuredContent: output,
-        },
-      });
+      try {
+        const output = await runTool(toolName, toolArgs);
+        return res.status(200).json({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text: JSON.stringify(output, null, 2) }],
+            structuredContent: output,
+          },
+        });
+      } catch (toolErr) {
+        return res.status(200).json({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: true,
+            content: [{ type: "text", text: String(toolErr?.message || toolErr) }],
+          },
+        });
+      }
     }
 
     return res.status(200).json({

@@ -271,6 +271,35 @@ export default async function handler(req, res) {
       if (!/^[A-Z0-9.\-]{1,12}$/.test(symbol)) {
         return res.status(400).json({ error: "INVALID_SYMBOL", symbol });
       }
+      const canonical = CANONICAL_NOTARIZED_ASSETS_4663.find((a) => a.symbol.toUpperCase() === symbol) || null;
+      if ((symbol === "USDG" || symbol === "WETH") && canonical) {
+        let priceUsd = symbol === "USDG" ? 1.0 : 0;
+        try {
+          const feedHex = await rpcCall("eth_call", [{ to: canonical.chainlinkFeed, data: "0xfeaf968c" }, "latest"], 11);
+          if (feedHex && feedHex.length >= 130) {
+            const answer = BigInt("0x" + feedHex.slice(66, 130));
+            if (answer > 0n) priceUsd = Number(answer) / 1e8;
+          }
+        } catch {
+          if (symbol === "USDG") priceUsd = 1.0;
+        }
+        res.setHeader("Cache-Control", "s-maxage=10, stale-while-revalidate=30");
+        return res.status(200).json({
+          symbol,
+          tokenSymbol: symbol,
+          tokenName: symbol === "USDG" ? "Global Dollar (USDG)" : "Wrapped Ether (WETH)",
+          chainId: EXPECTED_CHAIN_ID,
+          contractAddress: canonical.tokenAddress,
+          chainlinkFeed: canonical.chainlinkFeed,
+          decimals: canonical.decimals,
+          isERC8056: false,
+          gatekeeperNotarized: true,
+          currentMultiplier: "1",
+          rawMidUsd: Number(priceUsd.toFixed(6)),
+          normalizedMidUsd: Number(priceUsd.toFixed(6)),
+          priceUsd: priceUsd.toFixed(6),
+        });
+      }
       const [assetsRes, priceRes] = await Promise.all([
         fetch(RHJ_ASSETS_URL),
         fetch(`${RHJ_PRICES_URL}/${encodeURIComponent(symbol)}`),
@@ -292,7 +321,7 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "s-maxage=10, stale-while-revalidate=30");
       return res.status(200).json({
         ...asset,
-        gatekeeperNotarized: Boolean(asset.contractAddress),
+        gatekeeperNotarized: Boolean(canonical),
         bid,
         ask,
         rawMidUsd: Number(rawMid.toFixed(6)),
@@ -497,7 +526,7 @@ export default async function handler(req, res) {
           oracleHeartbeatSec: 3600,
           requiresTeeBothParties: true,
           runtimeRequirementNote:
-            "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. All other v2.2.1 rails (Principal Vaults, Principal Web L1-L5, Lighter RH, x402, DriverPackageStore, POS bonding curve) support commodity software keystores (software-keystore.mjs / register-enclave.mjs).",
+            "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. All other v2.2.2 rails (Principal Vaults, Principal Web L1-L5, Lighter RH, x402, DriverPackageStore, POS bonding curve) support commodity software keystores (software-keystore.mjs / register-enclave.mjs).",
           requiresGatekeeperNotarizedCollateral: true,
           settlement: "pull-over-push",
         },
