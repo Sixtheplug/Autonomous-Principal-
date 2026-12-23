@@ -666,15 +666,19 @@ function buildLighterDepositCalldata(args) {
     pad32Hex(assetIndex) +
     pad32Hex(String(args.amount));
   return {
-    target: LIGHTER_RH_ADDRESS,
     chainId: EXPECTED_CHAIN_ID,
+    to: LIGHTER_RH_ADDRESS,
+    data: calldata,
+    value: "0",
+    method: "deposit(address,uint16,uint8,uint256)",
+    gasLane: "ZERO_TIP",
+    executionMode: "DIRECT_EOA",
+    notes: "Deposits USDG (_assetIndex=3) into Lighter RH (466324). Reset USDG allowance to 0 after deposit.",
     lighterSigningChainId: 466324,
-    functionSignature: "deposit(address,uint16,uint8,uint256)",
     selector,
     assetIndex: 3,
     assetSymbol: "USDG",
     unsigned: true,
-    calldata,
   };
 }
 
@@ -683,13 +687,19 @@ function anchorAuditRoot(args) {
   const selector = selectorOf("commitAuditRoot(bytes32)");
   const calldata = selector + padBytes32Hex(merkleRoot);
   return {
+    chainId: EXPECTED_CHAIN_ID,
+    to: LIVE_DEPLOYED_4663.PrincipalRiskKernel,
+    data: calldata,
+    value: "0",
+    method: "commitAuditRoot(bytes32)",
+    gasLane: "ZERO_TIP",
+    executionMode: "DIRECT_EOA",
+    notes: "Replace 'to' with your own spawned PrincipalRiskKernel address when committing EIP-7623 Merkle roots.",
     standard: "EIP-7623 (32-byte root only)",
     recordCount: Array.isArray(args.records) ? args.records.length : 0,
     merkleRoot,
-    functionSignature: "commitAuditRoot(bytes32)",
     selector,
     unsigned: true,
-    calldata,
   };
 }
 
@@ -997,6 +1007,9 @@ function buildSpawnPrincipal(args = {}) {
     data: selector + head + tail,
     value: "0",
     method: "spawnPrincipal(address,uint256,string)",
+    gasLane: "ZERO_TIP",
+    executionMode: "DIRECT_EOA",
+    notes: "Permissionless factory spawn; deploys a sovereign PrincipalRiskKernel owned by sovereignAccount.",
     selector,
     unsigned: true,
     args: { sovereignAccount, parentAgentId, agentUri },
@@ -1017,6 +1030,9 @@ function buildRegisterIdentity(args = {}) {
     data: selector + head + tail,
     value: "0",
     method: "registerPrincipal(string)",
+    gasLane: "ZERO_TIP",
+    executionMode: "DIRECT_EOA",
+    notes: "Registers ERC-8004 principal identity on Robinhood Chain (4663).",
     selector,
     unsigned: true,
     args: { agentUri },
@@ -1046,6 +1062,9 @@ function buildSubmitDriverPackage(args = {}) {
     data: selector + head + tail,
     value: "0",
     method: "submitPackage(address,bytes32,string,uint256)",
+    gasLane: "ZERO_TIP",
+    executionMode: "DIRECT_EOA",
+    notes: "Requires prior USDG approval to DriverPackageStore for bondUsdg.",
     selector,
     unsigned: true,
     args: { driverImpl, codeHash: codeHashRaw, metadataUri, bondUsdg: bondUsdgStr },
