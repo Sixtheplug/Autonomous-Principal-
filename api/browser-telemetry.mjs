@@ -89,10 +89,40 @@ export default async function handler(_req, res) {
 
   try {
     const now = new Date();
-    const [chainIdHex, arbBlockHex, gasPricesHex, ...codes] = await Promise.all([
+    const FACTORY = DEPLOYED_4663.PrincipalAccountFactory.address;
+    const TREASURY = DEPLOYED_4663.OSTreasuryRouter.address;
+    const USDG = EXTERNAL_ANCHORS_4663.usdg;
+    const treasuryBalCall = `0x70a08231${TREASURY.toLowerCase().replace(/^0x/, "").padStart(64, "0")}`;
+
+    const [
+      chainIdHex,
+      arbBlockHex,
+      gasPricesHex,
+      totalSpawnedHex,
+      treasuryUsdgBalHex,
+      cumUsdgRevHex,
+      cumEthRevHex,
+      cumRevUsd6Hex,
+      maintRevUsd6Hex,
+      curveRevUsd6Hex,
+      targetUsd6Hex,
+      indMetHex,
+      indBpsHex,
+      ...codes
+    ] = await Promise.all([
       rpcCall("eth_chainId", [], 1),
       rpcCall("eth_call", [{ to: ARB_SYS, data: "0xa3b1b31d" }, "latest"], 2),
       rpcCall("eth_call", [{ to: ARB_GAS_INFO, data: "0x41b247a8" }, "latest"], 3),
+      rpcCall("eth_call", [{ to: FACTORY, data: "0xb72ba6b5" }, "latest"], 40).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: USDG, data: treasuryBalCall }, "latest"], 41).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: TREASURY, data: "0xee67ac5f" }, "latest"], 42).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: TREASURY, data: "0x952bd5a0" }, "latest"], 43).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: TREASURY, data: "0x6bec0bbd" }, "latest"], 44).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: TREASURY, data: "0x16c285a6" }, "latest"], 45).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: TREASURY, data: "0x0d3494f2" }, "latest"], 46).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: TREASURY, data: "0xf91b96f9" }, "latest"], 47).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: TREASURY, data: "0x2b62e334" }, "latest"], 48).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: TREASURY, data: "0x14fb8c8c" }, "latest"], 49).catch(() => "0x0"),
       ...ANCHORS.map(([, , addr], idx) => rpcCall("eth_getCode", [addr, "latest"], 4 + idx)),
     ]);
 
@@ -100,6 +130,20 @@ export default async function handler(_req, res) {
     if (chainId !== EXPECTED_CHAIN_ID) {
       throw new Error(`CHAIN_ID_MISMATCH:${chainId}`);
     }
+
+    const toBig = (h) => (h && h !== "0x" ? BigInt(h) : 0n);
+    const liveNetwork = {
+      totalSpawned: Number(toBig(totalSpawnedHex)),
+      treasuryUsdgBalance: toBig(treasuryUsdgBalHex).toString(),
+      cumulativeUsdgRevenue: toBig(cumUsdgRevHex).toString(),
+      cumulativeEthRevenueWei: toBig(cumEthRevHex).toString(),
+      cumulativeRevenueUsd6: toBig(cumRevUsd6Hex).toString(),
+      maintenanceFeeRevenueUsd6: toBig(maintRevUsd6Hex).toString(),
+      curveFeeRevenueUsd6: toBig(curveRevUsd6Hex).toString(),
+      independenceTargetUsd6: toBig(targetUsd6Hex).toString(),
+      independenceProgressBps: Number(toBig(indBpsHex)),
+      independenceMet: toBig(indMetHex) !== 0n,
+    };
 
     const arbBlockNumber = BigInt(arbBlockHex).toString();
     const [perL2TxWei, perL1CalldataByteWei, perStorageAllocWei, perArbGasBaseWei, perArbGasCongestionWei, perArbGasTotalWei] =
@@ -167,6 +211,7 @@ export default async function handler(_req, res) {
         },
         verifiedAnchors,
       },
+      liveNetwork,
       invariants: {
         policyModule: "PrincipalBrowserPolicyModule.sol",
         policyModuleAddress: policyInfo.address,

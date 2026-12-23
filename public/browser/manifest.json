@@ -196,6 +196,13 @@
       "status": "INTENTIONAL_NOT_A_BUG",
       "rationale": "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
       "principalAction": "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor."
+    },
+    {
+      "id": "INV-15",
+      "behavior": "PrincipalBrowserPolicyModule (0x1626a195...156e) reverts Unauthorized() on calls from other principals",
+      "status": "INTENTIONAL_NOT_A_BUG",
+      "rationale": "0x1626a195...156e is the canonical Governor-bound (0xdaE8D306...) single-owner reference instance (immutable sovereignAccount).",
+      "principalAction": "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs."
     }
   ],
   "kernelNativeEthReceiver": "HAS_RECEIVE",
