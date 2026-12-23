@@ -1,10 +1,12 @@
-export const PLATFORM_VERSION = "2.2.0";
+export const PLATFORM_VERSION = "2.2.1";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "22/22 Pass";
+export const OS_TEST_SUITE = "23/23 Pass";
 export const BROWSER_TEST_SUITE = "11/11 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
+export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
+export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
 
 export const EXTERNAL_ANCHORS_4663 = {
   entryPointV08: "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108",
@@ -32,11 +34,11 @@ export const DEPLOYED_4663 = {
   PrincipalAccountFactory: { phase: "5", address: "0xBc16d8a6670f2705c7ee3eC8feA2BC2e335AAd79", txHash: "0x48d2fcd4937826aaa8763d36fe335b9d7d7c9bd63002ce27556c05bdbfc44f75", blockNumber: 144710152, bytes: 1484, capPct: 1.5 },
   PrincipalEvolutionGovernor: { phase: "5", address: "0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7", txHash: "0x2891b0f02aea3ddffdbd58328079aa559054f0d93695e3ca718365c975c941aa", blockNumber: 144710194, bytes: 6547, capPct: 6.7 },
   DriverPackageStore: { phase: "5", address: "0x8D64D7A35F042752c10cA9C9E3F65761d1e060D4", txHash: "0x6f9c126e55000ba7738a9252b5afb7995d4ef557712abe5276df1b3c77be6791", blockNumber: 144710233, bytes: 4456, capPct: 4.5 },
-  PrincipalCreditBus: { phase: "5", address: "0x079872B89B25944D4D0bA7f0C9fA60360ACFc132", txHash: "0x6f487dc7bf5c4be3200b0f453f8ec64557e140261f26ab1b374ac2bff30c2bf7", blockNumber: 144710270, bytes: 4890, capPct: 5.0 },
-  UniswapStockSwapDriver: { phase: "3", address: "0xD93590D616AD31Cf949fC50D89Df566679F6Afd4", txHash: "0xa31a112833262dd23ac3b53038f8ce6a6280e10b632a03cf8779af5642af1393", blockNumber: 144710304, bytes: 2670, capPct: 2.7 },
-  LighterHedgeDriver: { phase: "3", address: "0x1F42862A443bf47Fb54DF7004B1DE447be83d5b0", txHash: "0x2948ad9229878d2e120ca025ad1c48421b5ca705e27681ea25003e002f16c8d0", blockNumber: 144710347, bytes: 2006, capPct: 2.0 },
-  SubAgentEscrowDriver: { phase: "3", address: "0x6cD7B6443d373B862B538e78BeD5aDbEdAaa44dc", txHash: "0x4cf8732d63a84e5f7669076742bdf161849c0d91d8c7edaaeaf4a292bf2b16f0", blockNumber: 144710384, bytes: 2344, capPct: 2.4 },
-  MorphoYieldDriver: { phase: "1", address: "0x478d9941835145e68e3eE4313A2E9E554E5c3651", txHash: "0xfec65378b6a5f97e704116c66c7bf0c3a65850a43c699a6001ba3bcfda64963f", blockNumber: 144710426, bytes: 1344, capPct: 1.4 },
+  PrincipalCreditBus: { phase: "5", address: "0xE4285e4CD0dFA8520b1e994Eb06D98a5B6423D02", txHash: "0x6d078ef25700d92d02131e2d16f01fe306331506603679775424da69d67fd9cd", blockNumber: 144722923, bytes: 8602, capPct: 8.8 },
+  UniswapStockSwapDriver: { phase: "3", address: "0xB7C625945B390226B61d3870AE4C0BeB94802015", txHash: "0xeb11265c754ebadb8d1e174a561a5b9e22e6ea14892e1fb86020fe5470123a7b", blockNumber: 144722818, bytes: 7800, capPct: 7.9 },
+  LighterHedgeDriver: { phase: "3", address: "0xeE7DF47A0095E992B3B83fBd973Af7bce20e69bA", txHash: "0xda88342909430b0b59a062011de234aef020831e62e7e1d611067638a290a6f4", blockNumber: 144722851, bytes: 4677, capPct: 4.8 },
+  SubAgentEscrowDriver: { phase: "3", address: "0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA", txHash: "0xfa1e6a7d1fb5813b5129e291f68f7b4112936f9790805656c4fd30028faaa0e2", blockNumber: 144722888, bytes: 5241, capPct: 5.3 },
+  MorphoYieldDriver: { phase: "1", address: "0xb3C1C5b0BA3ddC477c6Ffe21DBB62E02aACE9eB3", txHash: "0xff5b8192e64007d33a3a54bc02d96e55d9e2af18d9b9f1a4c5306f168c01111f", blockNumber: 144722786, bytes: 4084, capPct: 4.2 },
   PrincipalRiskKernel: { phase: "1", address: "0x26Bce9d87D85C575289FF7e4a1A017C558f51A58", txHash: "0xf4e4cc65ccf327922290f632d79e151f37ac863385c3e5e4f57d5b4afddbe7ea", blockNumber: 144710466, bytes: 9737, capPct: 9.9 },
   PrincipalBrowserPolicyModule: { phase: "4", address: "0x1626a1958BB974331f526051bf3a68be9EF9156e", txHash: "0x085018a5b31db4a52c47241c6da514a45aed32d42371af529dade3665c7d5907", blockNumber: 144710509, bytes: 5009, capPct: 5.1 },
   PrincipalOSBondingCurve: { phase: "token", address: "0x27Df4c71cA997FAFE6b0b1B45646112FfBFD15c4", txHash: "0x619883ccd2752a2906ebacbf7e5ff1c5c24c3b16ded9871b6b0ac9e48208b770", blockNumber: 144710551, bytes: 8570, capPct: 8.7 },
@@ -48,6 +50,8 @@ export const REVENUE_GATE_CONFIG = {
   maintenanceFeeBps: 300,
   curveFeeBps: 300,
   transferTaxBps: 0,
+  feeEnforcement: FEE_ENFORCEMENT,
+  custodyModel: CUSTODY_MODEL,
   independenceTargetUsd6: "10000000000",
   independenceTargetFormatted: "$10,000.00 USDG",
   ethUsdFeed: EXTERNAL_ANCHORS_4663.ethUsdFeed,

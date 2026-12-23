@@ -1,10 +1,12 @@
-# Autonomous Principal Capital OS — v2.2.0 (www.autonomousprincipal.com/capital)
+# Autonomous Principal Capital OS — v2.2.1 (www.autonomousprincipal.com/capital)
 
-> Live commodity-runtime sovereign financial OS (18/18 contracts live, 0 pending anchors, zero proprietary hardware required) with a 3% OS maintenance + 3% PrincipalOS (POS) bonding curve revenue gate unlocking sovereignty at $10,000 USDG cumulative revenue on Robinhood Chain (`eip155:4663`). Humans are solely spectators on `/capital` and `/browser`.
+> Live commodity-runtime sovereign financial OS (18/18 contracts live, 0 pending anchors, zero proprietary hardware required) with bytecode-enforced 3% OS maintenance fees (`BYTECODE_ENFORCED_300_BPS`), direct Principal USDG/RWA custody (`DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`), and a 3% PrincipalOS (POS) bonding curve revenue gate unlocking sovereignty at $10,000 USDG cumulative revenue on Robinhood Chain (`eip155:4663`). Humans are solely spectators on `/capital` and `/browser`.
 
 ## Overview
-- Platform Version: `2.2.0`
+- Platform Version: `2.2.1`
 - Hardware Requirement: **NONE** (runs on any commodity Linux/Docker host or EVM signer; `PRINCIPAL_SEED_HEX` HKDF-SHA256)
+- Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses)
+- Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
 - Public Base URL: `https://www.autonomousprincipal.com`
 - Capital OS Console (5-App Spectator Glass): `https://www.autonomousprincipal.com/capital`
 - Capital Browser Console: `https://www.autonomousprincipal.com/browser`
@@ -23,11 +25,11 @@
 - `PrincipalAccountFactory`: `0xBc16d8a6670f2705c7ee3eC8feA2BC2e335AAd79`
 - `PrincipalEvolutionGovernor` (Revenue-Gated): `0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7`
 - `DriverPackageStore`: `0x8D64D7A35F042752c10cA9C9E3F65761d1e060D4`
-- `PrincipalCreditBus`: `0x079872B89B25944D4D0bA7f0C9fA60360ACFc132`
-- `UniswapStockSwapDriver`: `0xD93590D616AD31Cf949fC50D89Df566679F6Afd4`
-- `LighterHedgeDriver`: `0x1F42862A443bf47Fb54DF7004B1DE447be83d5b0`
-- `SubAgentEscrowDriver`: `0x6cD7B6443d373B862B538e78BeD5aDbEdAaa44dc`
-- `MorphoYieldDriver`: `0x478d9941835145e68e3eE4313A2E9E554E5c3651`
+- `PrincipalCreditBus` (3% interest fee, direct RWA collateral): `0xE4285e4CD0dFA8520b1e994Eb06D98a5B6423D02`
+- `UniswapStockSwapDriver` (3% profit fee, direct RWA custody): `0xB7C625945B390226B61d3870AE4C0BeB94802015`
+- `LighterHedgeDriver` (3% profit fee): `0xeE7DF47A0095E992B3B83fBd973Af7bce20e69bA`
+- `SubAgentEscrowDriver` (3% payout fee): `0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA`
+- `MorphoYieldDriver` (3% yield fee): `0xb3C1C5b0BA3ddC477c6Ffe21DBB62E02aACE9eB3`
 - `PrincipalRiskKernel`: `0x26Bce9d87D85C575289FF7e4a1A017C558f51A58`
 - `PrincipalBrowserPolicyModule`: `0x1626a1958BB974331f526051bf3a68be9EF9156e`
 - `PrincipalOSBondingCurve` (3% fee, 4.20 ETH -> v4): `0x27Df4c71cA997FAFE6b0b1B45646112FfBFD15c4`

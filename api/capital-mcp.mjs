@@ -4,6 +4,8 @@ import {
   EXPECTED_CHAIN_ID,
   RPC_URL,
   HARDWARE_REQUIREMENT,
+  FEE_ENFORCEMENT,
+  CUSTODY_MODEL,
   DEPLOYED_4663,
   DEPLOYED_ADDRESS_MAP,
   EXTERNAL_ANCHORS_4663,
@@ -571,6 +573,8 @@ async function querySovereignState(args = {}) {
     phase: 5,
     spectatorGlass: true,
     hardwareRequirement: HARDWARE_REQUIREMENT,
+    feeEnforcement: FEE_ENFORCEMENT,
+    custodyModel: CUSTODY_MODEL,
     runtimeMode: "commodity_software_keystore",
     mainnetDeploymentStatus: "LIVE_ON_ROBINHOOD_4663",
     governanceLockStatus: sovereigntyGraduated
