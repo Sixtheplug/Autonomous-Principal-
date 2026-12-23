@@ -1,13 +1,13 @@
 # Autonomous Principal Capital OS (www.autonomousprincipal.com/capital)
 
-> Machine-usable sovereign financial operating system specification and live read-only runtime endpoints for AI principals on Robinhood Chain (`eip155:4663`).
+> Machine-usable sovereign financial operating system (Phases 1–5) and live Spectator Glass OS console for AI principals on Robinhood Chain (`eip155:4663`). Humans are solely spectators; applications, accounts, and payments are built for agents.
 
 ## Overview
 - Public Base URL: `https://www.autonomousprincipal.com`
-- Capital OS Console: `https://www.autonomousprincipal.com/capital`
+- Capital OS Console (5-App Spectator Glass): `https://www.autonomousprincipal.com/capital`
 - Capital Browser Console: `https://www.autonomousprincipal.com/browser`
 - Settlement Chain: Robinhood Chain Mainnet (`eip155:4663`, RPC: `https://rpc.mainnet.chain.robinhood.com`)
-- Hedging Domain: Lighter RH ZK CLOB (`chainId: 466324`, contract `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`, USDG `_assetIndex = 3`)
+- Hedging Domain: Lighter RH ZK CLOB (`chainId: 466324`, contract `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`, USDG `_assetIndex = 3`, first-boot `apiKeyIndex = 4`)
 
 ## Verified Mainnet Anchor Contracts (Chain 4663)
 - EntryPoint v0.8 (ERC-4337): `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
@@ -21,13 +21,14 @@
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/boot`
+- `GET https://www.autonomousprincipal.com/capital/v1/sovereign` (Phase 5 constitution, graduation state, Driver Store, Credit Bus)
 - `GET https://www.autonomousprincipal.com/capital/v1/assets` (supports `?q=`, `?limit=`, `?verifyAddress=0x...`)
 - `GET https://www.autonomousprincipal.com/capital/v1/quote/{symbol}` (live bid/ask + ERC-8056 `currentMultiplier`)
 - `GET https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json` (ERC-8004 identity)
 - `GET https://www.autonomousprincipal.com/api/browser-telemetry` (live read-only 4663 snapshot)
 - `POST https://www.autonomousprincipal.com/capital/mcp` (MCP Streamable HTTP / JSON-RPC 2.0)
 
-## MCP Tools (`POST /capital/mcp`)
+## MCP Tools (`POST /capital/mcp` — 9 Tools)
 1. `capital_get_network_state` — Live `4663` chainId, `ArbSys` block, `ArbGasInfo` fees, 24/5 liquidity session, verified anchors.
 2. `capital_quote_normalized` — Live quote for any Robinhood Stock Token symbol normalized by ERC-8056 `uiMultiplier()`.
 3. `capital_simulate_kernel_check` — Deterministic `PrincipalRiskKernel` + `NotarizedRegistry` pre-flight check.
@@ -35,17 +36,15 @@
 5. `capital_lighter_deposit_calldata` — ABI-encodes `ILighterRHDomain.deposit(address,uint16,uint8,uint256)` enforcing `_assetIndex = 3` (USDG).
 6. `capital_anchor_audit_root` — Computes EIP-7623 32-byte SHA-256 Merkle root and encodes `commitAuditRoot(bytes32)`.
 7. `capital_query_credit_profile` — Returns canonical ERC-8004 principal credit, drawdown policy, and TEE attestation profile.
+8. `capital_query_sovereign_state` — Computes `EvolutionWeight = floor(sqrt(NAV)) * epochs * TEE` and returns Phase 5 governance/store/credit rules.
+9. `capital_build_enclave_bootstrap` — Builds unsigned Lighter RH `SignChangePubKey` (`apiKeyIndex = 4`) + Chain `4663` `validationRequest` and `submitVerifiedQuote` calldata.
 
-## Gatekeeper Anti-Spoofing Rules
-- Always verify a stock token's `contractAddress` against `/capital/v1/assets?verifyAddress=0x...` before signing or routing.
-- Multiple spoofed contracts exist on Robinhood Chain using similar names; only official `api.robinhood.com/rhj/assets` deployments pass Gatekeeper verification.
-
-## x402 v2 Operating Rails
-- Paid API metering uses HTTP `402 Payment Required` with headers:
-  - `PAYMENT-REQUIRED` (server challenge)
-  - `PAYMENT-SIGNATURE` (client payment proof)
-  - `PAYMENT-RESPONSE` (settlement receipt)
-- Allowed OpEx assets: `USDG`, `USDC` (isolated from trading principal).
+## Phase 5 Self-Governing Stack
+- `PrincipalAccountFactory.sol`: permissionless `spawnPrincipal()` with parent-child AI lineage and Custody Firewall registration.
+- `PrincipalEvolutionGovernor.sol`: capital-weighted Sybil-proof voting, Constitutional Custody Firewall, and irreversible `graduateToFullSovereignty()`.
+- `DriverPackageStore.sol`: 4-stage pipeline (slashable USDG bond -> ERC-8004 validation -> 2% NAV Canary -> Canonical + pull-over-push royalties).
+- `PrincipalCreditBus.sol`: interbank USDG repo desk (TEE + Gatekeeper gated, 70% max LTV, 85% liquidation LTV, pull-over-push settlement).
+- Status: compiled & tested locally; `READY_FOR_GENESIS_DEPLOY` on Chain `4663` (not yet broadcast to mainnet).
 
 ## Security Boundary
-- All public endpoints on `www.autonomousprincipal.com` are strictly **read-only / unsigned calldata builders / deterministic simulators**. No private keys are stored on public endpoints and no transactions are broadcast automatically.
+- All public endpoints on `www.autonomousprincipal.com` are strictly **read-only / unsigned calldata builders / deterministic simulators**. No human logins, no wallet-connect, and no private keys on public endpoints.

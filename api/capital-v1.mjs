@@ -162,6 +162,96 @@ export default async function handler(req, res) {
       });
     }
 
+    if (route === "sovereign") {
+      const rpcUrl = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
+      const [rpcRes, assetsRes] = await Promise.all([
+        fetch(rpcUrl, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "eth_call",
+            params: [{ to: "0x0000000000000000000000000000000000000064", data: "0xa3b1b31d" }, "latest"],
+          }),
+        }).catch(() => null),
+        fetch(RHJ_ASSETS_URL).catch(() => null),
+      ]);
+      const rpcJson = rpcRes?.ok ? await rpcRes.json() : null;
+      const assetsJson = assetsRes?.ok ? await assetsRes.json() : null;
+      const arbBlockNumber = rpcJson?.result ? BigInt(rpcJson.result).toString() : null;
+      const notarizedAssetsCount = Array.isArray(assetsJson?.assets) ? assetsJson.assets.length : null;
+
+      res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=60");
+      return res.status(200).json({
+        phase: 5,
+        name: "PrincipalOS Sovereign Stack",
+        spectatorGlass: true,
+        humanWriteControls: false,
+        mainnetDeploymentStatus: "READY_FOR_GENESIS_DEPLOY",
+        chainId: 4663,
+        liveArbBlockNumber: arbBlockNumber,
+        liveNotarizedAssetsCount: notarizedAssetsCount,
+        generatedAtUtc: new Date().toISOString(),
+        evolutionFormula: "EvolutionWeight = floor(sqrt(VerifiedKernelNAV_USD)) * ActiveSolvencyEpochs * TeeAttestationValid",
+        custodyFirewall: {
+          enforced: true,
+          rule: "PrincipalEvolutionGovernor.propose/execute reverts CustodyFirewallViolation if target is a spawned PrincipalKernel in PrincipalAccountFactory.",
+        },
+        graduation: {
+          status: "PRE_GENESIS_STAGED",
+          function: "graduateToFullSovereignty()",
+          burns: "bootstrapGuardian -> 0x0000000000000000000000000000000000000000",
+          handoverTargets: [
+            { contract: "NotarizedRegistry.sol", method: "transferGovernance / acceptGovernance", stagedAtBlock0: true },
+            { contract: "TEEAttestationValidator.sol", method: "transferGovernance / acceptGovernance", stagedAtBlock0: true },
+          ],
+        },
+        driverPackageStore: {
+          stages: ["SUBMITTED", "CANARY", "CANONICAL", "SLASHED"],
+          canaryMaxAllocationBps: 200,
+          royaltySettlement: "pull-over-push",
+          drivers: [
+            { name: "MorphoYieldDriver", phase: 1, bytes: 1344, capPct: 1.4, role: "Idle USDG ERC-4626 yield with deposit caps & emergencyUnwind()" },
+            { name: "UniswapStockSwapDriver", phase: 3, bytes: 2670, capPct: 2.7, role: "Gatekeeper + oraclePaused() + uiMultiplier() + slippage bounds" },
+            { name: "LighterHedgeDriver", phase: 3, bytes: 2006, capPct: 2.0, role: "USDG _assetIndex=3 Lighter deposits + staleness haircuts" },
+            { name: "SubAgentEscrowDriver", phase: 3, bytes: 2344, capPct: 2.4, role: "ERC-8004 gated sub-agent escrows + pull-over-push claims" },
+          ],
+        },
+        creditBus: {
+          maxLtvBps: 7000,
+          liquidationLtvBps: 8500,
+          oracleHeartbeatSec: 3600,
+          requiresTeeBothParties: true,
+          requiresGatekeeperNotarizedCollateral: true,
+          settlement: "pull-over-push",
+        },
+        compiledContracts: [
+          { name: "PrincipalRiskKernel", phase: "1", bytes: 9590, capPct: 9.8 },
+          { name: "PrincipalEvolutionGovernor", phase: "5", bytes: 6026, capPct: 6.1 },
+          { name: "PrincipalCreditBus", phase: "5", bytes: 4890, capPct: 5.0 },
+          { name: "DriverPackageStore", phase: "5", bytes: 3944, capPct: 4.0 },
+          { name: "NotarizedRegistry", phase: "1/5", bytes: 2913, capPct: 3.0 },
+          { name: "UniswapStockSwapDriver", phase: "3", bytes: 2670, capPct: 2.7 },
+          { name: "ERC8004IdentityRegistry", phase: "3/5", bytes: 2572, capPct: 2.6 },
+          { name: "SubAgentEscrowDriver", phase: "3", bytes: 2344, capPct: 2.4 },
+          { name: "TEEAttestationValidator", phase: "3/5", bytes: 2053, capPct: 2.1 },
+          { name: "LighterHedgeDriver", phase: "3", bytes: 2006, capPct: 2.0 },
+          { name: "ERC8004ValidationRegistry", phase: "5", bytes: 1565, capPct: 1.6 },
+          { name: "PrincipalAccountFactory", phase: "5", bytes: 1484, capPct: 1.5 },
+          { name: "MorphoYieldDriver", phase: "1", bytes: 1344, capPct: 1.4 },
+          { name: "ERC8004ReputationRegistry", phase: "3", bytes: 1163, capPct: 1.2 },
+        ],
+        enclaveBootstrap: {
+          script: "src/bootstrap/register-enclave.mjs",
+          lighterSigningChainId: 466324,
+          bootstrapApiKeyIndex: 4,
+          chain4663Calls: ["validationRequest(uint256,bytes32,bytes32)", "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)"],
+        },
+        note: "Live Arbitrum block height and asset count come from Robinhood Chain (4663) RPC / RHJ API. Phase 5 sovereign contracts are compiled and verified locally; mainnet genesis deployment has not yet been broadcast.",
+      });
+    }
+
     return res.status(404).json({ error: "UNKNOWN_ROUTE", route });
   } catch (err) {
     return res.status(502).json({

@@ -74,6 +74,12 @@
         "responses": { "200": { "description": "Bootloader configuration" } }
       }
     },
+    "/capital/v1/sovereign": {
+      "get": {
+        "summary": "Phase 5 Zero-Human Sovereign Stack status, compiled contract registry, Driver Store, and Credit Bus parameters",
+        "responses": { "200": { "description": "Sovereign stack preview combined with live 4663 chain height and asset count" } }
+      }
+    },
     "/api/browser-telemetry": {
       "get": {
         "summary": "Live read-only Robinhood Chain (4663) browser telemetry snapshot",

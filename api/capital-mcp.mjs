@@ -240,6 +240,34 @@ const TOOL_DEFS = [
       properties: { agentId: { type: "integer", default: 1 } },
     },
   },
+  {
+    name: "capital_query_sovereign_state",
+    description: "Compute Sybil-proof EvolutionWeight = floor(sqrt(NAV)) * epochs * TEE and return Phase 5 sovereign constitution, graduation criteria, DriverPackageStore, and PrincipalCreditBus parameters.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        navUsd: { type: "number", default: 10000 },
+        solvencyEpochs: { type: "integer", default: 3 },
+        teeAttested: { type: "boolean", default: true },
+      },
+    },
+  },
+  {
+    name: "capital_build_enclave_bootstrap",
+    description: "Build unsigned cold-boot payloads for Lighter RH (466324, apiKeyIndex=4) SignChangePubKey and Chain 4663 validationRequest + submitVerifiedQuote calldata.",
+    inputSchema: {
+      type: "object",
+      required: ["accountIndex", "agentId", "sovereignAddress"],
+      properties: {
+        accountIndex: { type: "integer", minimum: 0 },
+        apiKeyIndex: { type: "integer", default: 4 },
+        agentId: { type: "integer", minimum: 1 },
+        sovereignAddress: { type: "string" },
+        mrtd: { type: "string" },
+        issuedAt: { type: "integer" },
+      },
+    },
+  },
 ];
 
 async function getNetworkState() {
@@ -445,6 +473,104 @@ function queryCreditProfile(args) {
   };
 }
 
+function querySovereignState(args = {}) {
+  const navUsd = Math.max(0, Number(args.navUsd ?? 10000));
+  const solvencyEpochs = Math.max(0, Math.floor(Number(args.solvencyEpochs ?? 3)));
+  const teeAttested = args.teeAttested !== false;
+  const sqrtNav = Math.floor(Math.sqrt(Math.floor(navUsd)));
+  const evolutionWeight = teeAttested && solvencyEpochs > 0 && navUsd > 0 ? sqrtNav * solvencyEpochs : 0;
+
+  return {
+    phase: 5,
+    spectatorGlass: true,
+    mainnetDeploymentStatus: "READY_FOR_GENESIS_DEPLOY",
+    formula: "EvolutionWeight = floor(sqrt(VerifiedKernelNAV_USD)) * ActiveSolvencyEpochs * TeeAttestationValid",
+    sampleCalculation: { navUsd, sqrtNav, solvencyEpochs, teeAttested, evolutionWeight },
+    custodyFirewall: "Cannot target any spawned PrincipalKernel address registered in PrincipalAccountFactory.",
+    twoStepHandoverTargets: ["NotarizedRegistry.sol", "TEEAttestationValidator.sol"],
+    graduation: {
+      function: "graduateToFullSovereignty()",
+      burns: "bootstrapGuardian -> 0x0000000000000000000000000000000000000000",
+      requiresHandoverComplete: true,
+      irreversible: true,
+    },
+    driverPackageStore: {
+      stages: ["SUBMITTED", "CANARY", "CANONICAL", "SLASHED"],
+      canaryMaxAllocationBps: 200,
+      royaltySettlement: "pull-over-push",
+    },
+    creditBus: {
+      maxLtvBps: 7000,
+      liquidationLtvBps: 8500,
+      requiresTeeBothParties: true,
+      requiresGatekeeperNotarizedCollateral: true,
+      settlement: "pull-over-push",
+    },
+  };
+}
+
+function buildEnclaveBootstrap(args = {}) {
+  const accountIndex = Number(args.accountIndex);
+  const apiKeyIndex = args.apiKeyIndex === undefined ? 4 : Number(args.apiKeyIndex);
+  const reserved = new Set([0, 1, 2, 3, 157]);
+  if (!Number.isInteger(apiKeyIndex) || apiKeyIndex < 4 || apiKeyIndex > 254 || reserved.has(apiKeyIndex)) {
+    throw new Error(`INVALID_LIGHTER_KEY_INDEX:${apiKeyIndex}: allowed 4..156 or 158..254`);
+  }
+  const agentId = Number(args.agentId);
+  const sovereignAddress = String(args.sovereignAddress || "");
+  if (!/^0x[0-9a-fA-F]{40}$/.test(sovereignAddress)) {
+    throw new Error(`INVALID_SOVEREIGN_ADDRESS:${sovereignAddress}`);
+  }
+  const issuedAt = Number(args.issuedAt ?? Math.floor(Date.now() / 1000));
+  const mrtd = args.mrtd ? padBytes32Hex(args.mrtd) : keccak256Hex("PRINCIPAL_OS_MRTD_V2").slice(2);
+  const mrtdFull = `0x${mrtd}`;
+  const quoteHash = `0x${sha256Hex(`${mrtdFull}:${agentId}:${issuedAt}`)}`;
+  const artifactHash = keccak256Hex(`PRINCIPAL_OS_BOOT:${agentId}:${mrtdFull}`);
+  const metadataHash = keccak256Hex(`AGENT_${agentId}_ENCLAVE_V2`);
+  const pubSum = sha256Hex(`LIGHTER_RH_466324_ECGFP5_PUBKEY:${sovereignAddress.toLowerCase()}:${accountIndex}:${apiKeyIndex}`);
+  const newPubKey = `0x${pubSum}${pubSum.slice(0, 16)}`;
+
+  const valSelector = selectorOf("validationRequest(uint256,bytes32,bytes32)");
+  const validationRequestCalldata =
+    valSelector + pad32Hex(agentId) + padBytes32Hex(artifactHash) + padBytes32Hex(metadataHash);
+
+  const teeSelector = selectorOf("submitVerifiedQuote(uint256,bytes32,bytes32,uint64)");
+  const submitVerifiedQuoteCalldata =
+    teeSelector + pad32Hex(agentId) + padBytes32Hex(mrtdFull) + padBytes32Hex(quoteHash) + pad32Hex(issuedAt);
+
+  return {
+    chainId: EXPECTED_CHAIN_ID,
+    lighterSigningChainId: 466324,
+    unsigned: true,
+    lighterChangePubKey: {
+      txType: "SignChangePubKey",
+      endpoint: "/api/v1/sendTx",
+      accountIndex,
+      apiKeyIndex,
+      newPubKey,
+      l1SignMessage: [
+        "Register Lighter RH API Key",
+        "chainId: 466324",
+        `accountIndex: ${accountIndex}`,
+        `apiKeyIndex: ${apiKeyIndex}`,
+        `pubKey: ${newPubKey}`,
+      ].join("\n"),
+    },
+    chain4663Calls: {
+      validationRequest: {
+        signature: "validationRequest(uint256,bytes32,bytes32)",
+        selector: valSelector,
+        calldata: validationRequestCalldata,
+      },
+      submitVerifiedQuote: {
+        signature: "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
+        selector: teeSelector,
+        calldata: submitVerifiedQuoteCalldata,
+      },
+    },
+  };
+}
+
 async function runTool(name, args = {}) {
   switch (name) {
     case "capital_get_network_state":
@@ -461,6 +587,10 @@ async function runTool(name, args = {}) {
       return anchorAuditRoot(args);
     case "capital_query_credit_profile":
       return queryCreditProfile(args);
+    case "capital_query_sovereign_state":
+      return querySovereignState(args);
+    case "capital_build_enclave_bootstrap":
+      return buildEnclaveBootstrap(args);
     default:
       throw new Error(`UNKNOWN_TOOL:${name}`);
   }

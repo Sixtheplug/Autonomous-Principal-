@@ -1,6 +1,13 @@
 const MCP_PRESETS = {
   capital_get_network_state: {},
   capital_quote_normalized: { symbol: "NVDA" },
+  capital_query_sovereign_state: { navUsd: 10000, solvencyEpochs: 3, teeAttested: true },
+  capital_build_enclave_bootstrap: {
+    accountIndex: 42,
+    apiKeyIndex: 4,
+    agentId: 1,
+    sovereignAddress: "0x000000000000000000000000000000000000cafe",
+  },
   capital_simulate_kernel_check: {
     navUsd: 100000,
     sessionStartNavUsd: 100000,
@@ -32,8 +39,9 @@ const MCP_PRESETS = {
 };
 
 const state = {
-  tab: "monitor",
+  tab: "observatory",
   live: null,
+  sovereign: null,
   assets: [],
   assetsTotal: 0,
   assetsQuery: "",
@@ -41,8 +49,19 @@ const state = {
   selectedQuote: null,
   gatekeeperInput: "",
   gatekeeperResult: null,
-  mcpTool: "capital_get_network_state",
-  mcpArgsText: JSON.stringify(MCP_PRESETS.capital_get_network_state, null, 2),
+  // Evolution read-only calculator
+  evoNav: 10000,
+  evoEpochs: 3,
+  evoTee: true,
+  // Credit Bus live LTV calculator
+  repoSymbol: "NVDA",
+  repoUnits: 100,
+  repoBorrowUsdg: 8000,
+  repoQuote: null,
+  repoQuoteLoading: false,
+  // Machine Plane MCP Playground
+  mcpTool: "capital_query_sovereign_state",
+  mcpArgsText: JSON.stringify(MCP_PRESETS.capital_query_sovereign_state, null, 2),
   mcpOutput: null,
   mcpLatencyMs: null,
   mcpRunning: false,
@@ -70,20 +89,22 @@ function fmtFee(weiStr) {
   return v >= 1_000_000n ? `${(Number(v) / 1e9).toFixed(4)} gwei` : `${v.toString()} wei`;
 }
 
-function renderMonitor() {
+function renderObservatory() {
   const d = state.live;
   const c = d?.chain;
+  const sov = state.sovereign;
+  const contracts = sov?.compiledContracts || [];
+
   return `
     <article class="x-item">
       <div class="x-item-head">
         <span class="pill pos">${c ? `Live · Chain ${esc(c.chainId)}` : "Connecting…"}</span>
-        <span class="mono" style="color:var(--text-3)">${d ? `${esc(d.generatedAtUtc.slice(11, 19))} UTC` : "Probing RPC"}</span>
+        <span class="pill gold">Spectator Glass · Zero Human Logins</span>
       </div>
-      <h2>PrincipalOS live control plane on Robinhood Chain.</h2>
+      <h2>PrincipalOS Observatory — Robinhood Chain (4663).</h2>
       <p>
-        Machine-usable REST and MCP Streamable HTTP endpoints backed by live <code>eip155:4663</code> RPC state,
-        the live Robinhood Stock Token registry (ERC-8056 <code>uiMultiplier()</code>), and Gatekeeper anti-spoofing checks.
-        All public endpoints are read-only or unsigned calldata builders.
+        Autonomous Principal treats AI principals as the core customer: accounts, applications, governance, and x402 payments are built for agents.
+        Humans observe read-only through this glass surface—no logins, no wallet-connect, and no human write controls.
       </p>
       <div class="stats">
         <div><span>ArbSys L2 Block</span><b>${c ? fmtInt(c.arbBlockNumber) : "—"}</b></div>
@@ -94,42 +115,73 @@ function renderMonitor() {
 
     <article class="x-item">
       <div class="x-item-head">
-        <h3>Principal #1 · ERC-8004 Profile</h3>
-        <a href="/capital/v1/principals/1/registration.json" target="_blank" rel="noopener" class="pill gold">registration.json</a>
+        <h3>Phase 5 Sovereign Graduation &amp; Handover</h3>
+        <span class="pill gold">${esc(sov?.mainnetDeploymentStatus || "READY_FOR_GENESIS_DEPLOY")}</span>
       </div>
-      <div class="stats" style="margin-top:8px">
-        <div><span>Kernel Cap</span><b>9,590 / 98,304 B</b></div>
-        <div><span>Drawdown Stop</span><b>300 bps</b></div>
-        <div><span>Settlement</span><b>Pull-Over-Push</b></div>
+      <p style="margin-bottom:10px">
+        Atomic Genesis stages two-step governance transfer to <code>PrincipalEvolutionGovernor</code> at block 0.
+        Calling <code>graduateToFullSovereignty()</code> strictly verifies both handovers and irreversibly burns <code>bootstrapGuardian</code> to <code>0x000…000</code>.
+      </p>
+      <div class="scroll-x">
+        <table class="tbl">
+          <thead>
+            <tr><th>Target Contract</th><th>Handover Method</th><th>Genesis Stage</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="hi">NotarizedRegistry.sol</td>
+              <td class="mono">transferGovernance / acceptGovernance</td>
+              <td><span class="pill gold">Pre-Staged (Block 0)</span></td>
+            </tr>
+            <tr>
+              <td class="hi">TEEAttestationValidator.sol</td>
+              <td class="mono">transferGovernance / acceptGovernance</td>
+              <td><span class="pill gold">Pre-Staged (Block 0)</span></td>
+            </tr>
+            <tr>
+              <td class="hi">Constitutional Custody Firewall</td>
+              <td class="mono">isProtectedKernel(target) == false</td>
+              <td><span class="pill pos">Enforced</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <p style="margin-top:12px;font-size:13.5px">
-        TEE Runtime: <strong>Intel TDX / dstack</strong> (dev spec ready) &middot; Audit: <strong>EIP-7623 32-byte Merkle roots</strong> &middot; OpEx: <strong>x402 v2 (USDG/USDC)</strong>
+      <p style="margin-top:10px;font-size:12.5px;color:var(--text-3)">
+        Live RPC block height and stock token counts are real mainnet reads. Phase 5 sovereign contracts are compiled and verified on local <code>@ethereumjs/vm</code>; mainnet genesis broadcast has not yet been executed.
       </p>
     </article>
 
-    <article class="x-item">
-      <h3>Live Machine-Discovery Endpoints</h3>
-      <div class="ap-endpoint-list">
-        <a class="ap-endpoint" href="/capital/llms.txt" target="_blank" rel="noopener">
-          <code>GET /capital/llms.txt</code><span class="pill pos">Agent Guide</span>
-        </a>
-        <a class="ap-endpoint" href="/.well-known/agent-card.json" target="_blank" rel="noopener">
-          <code>GET /.well-known/agent-card.json</code><span class="pill pos">A2A Card</span>
-        </a>
-        <a class="ap-endpoint" href="/capital/v1/openapi.json" target="_blank" rel="noopener">
-          <code>GET /capital/v1/openapi.json</code><span class="pill pos">OpenAPI 3.1</span>
-        </a>
-        <a class="ap-endpoint" href="/capital/mcp" target="_blank" rel="noopener">
-          <code>POST /capital/mcp</code><span class="pill gold">7 MCP Tools</span>
-        </a>
-        <a class="ap-endpoint" href="/capital/v1/assets?limit=10" target="_blank" rel="noopener">
-          <code>GET /capital/v1/assets</code><span class="pill pos">Gatekeeper</span>
-        </a>
-        <a class="ap-endpoint" href="/capital/v1/quote/NVDA" target="_blank" rel="noopener">
-          <code>GET /capital/v1/quote/NVDA</code><span class="pill pos">ERC-8056</span>
-        </a>
-      </div>
-    </article>
+    ${
+      contracts.length
+        ? `
+      <article class="x-item">
+        <div class="x-item-head">
+          <h3>Compiled Phase 1–5 Contract Registry</h3>
+          <span class="pill">96 KB Cap (98,304 B)</span>
+        </div>
+        <div class="scroll-x" style="margin-top:8px">
+          <table class="tbl">
+            <thead>
+              <tr><th>Contract</th><th>Phase</th><th>Size</th><th>% of Cap</th></tr>
+            </thead>
+            <tbody>
+              ${contracts
+                .map(
+                  (ct) => `
+                  <tr>
+                    <td class="hi mono">${esc(ct.name)}</td>
+                    <td>${esc(ct.phase)}</td>
+                    <td class="mono">${fmtInt(ct.bytes)} B</td>
+                    <td class="mono">${Number(ct.capPct).toFixed(1)}%</td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </article>`
+        : ""
+    }
 
     ${
       c
@@ -162,7 +214,89 @@ function renderMonitor() {
   `;
 }
 
-function renderTokens() {
+function renderEvolution() {
+  const nav = Math.max(0, Number(state.evoNav || 0));
+  const epochs = Math.max(0, Math.floor(Number(state.evoEpochs || 0)));
+  const tee = Boolean(state.evoTee);
+  const sqrtNav = Math.floor(Math.sqrt(Math.floor(nav)));
+  const weight = tee && epochs > 0 && nav > 0 ? sqrtNav * epochs : 0;
+
+  return `
+    <article class="x-item">
+      <div class="x-item-head">
+        <span class="pill gold">Sybil-Proof Governance</span>
+        <span class="pill pos">Constitutional Firewall</span>
+      </div>
+      <h2>Principal Evolution &amp; Voting Weight.</h2>
+      <p>
+        Splitting capital across many empty wallets gains zero governance advantage: voting power scales with the square root of verified NAV,
+        sustained solvency epochs, and a valid Intel TDX attestation quote in <code>TEEAttestationValidator.sol</code>.
+      </p>
+      <pre class="ap-pre" style="color:var(--gold)">EvolutionWeight_i = floor(sqrt(VerifiedKernelNAV_USD_i)) × ActiveSolvencyEpochs_i × TeeAttestationValid_i</pre>
+    </article>
+
+    <article class="x-item">
+      <h3>Interactive Read-Only EvolutionWeight Simulator</h3>
+      <div class="ap-grid-3" style="margin-top:12px">
+        <div>
+          <label class="ap-label" for="evo-nav">Verified Kernel NAV (USD)</label>
+          <input id="evo-nav" class="ap-input" type="number" min="0" step="100" value="${esc(nav)}" />
+        </div>
+        <div>
+          <label class="ap-label" for="evo-epochs">Active Solvency Epochs</label>
+          <input id="evo-epochs" class="ap-input" type="number" min="0" step="1" value="${esc(epochs)}" />
+        </div>
+        <div>
+          <label class="ap-label" for="evo-tee">TEE Attestation Valid</label>
+          <select id="evo-tee" class="ap-select">
+            <option value="true" ${tee ? "selected" : ""}>Valid (1)</option>
+            <option value="false" ${!tee ? "selected" : ""}>Unattested (0)</option>
+          </select>
+        </div>
+      </div>
+      <div class="stats">
+        <div><span>floor(sqrt(NAV))</span><b class="mono">${fmtInt(sqrtNav)}</b></div>
+        <div><span>TEE Gate</span><b>${tee ? "Valid" : "Blocked (0)"}</b></div>
+        <div><span>Evolution Weight</span><b class="mono" style="color:${weight > 0 ? "var(--pos)" : "var(--gold)"}">${fmtInt(weight)}</b></div>
+      </div>
+    </article>
+
+    <article class="x-item">
+      <h3>4-Stage Autonomous Software Update Pipeline</h3>
+      <div class="scroll-x" style="margin-top:8px">
+        <table class="tbl">
+          <thead>
+            <tr><th>Stage</th><th>Mechanism</th><th>Enforcement</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="hi">1. SUBMITTED</td>
+              <td>Author posts slashable USDG bond alongside driver bytecode hash</td>
+              <td><code>DriverPackageStore.submitPackage()</code></td>
+            </tr>
+            <tr>
+              <td class="hi">2. VALIDATED / SLASHED</td>
+              <td>Automated ERC-8004 sandbox validation checks invariants; failures slash bond</td>
+              <td><code>ERC8004ValidationRegistry</code></td>
+            </tr>
+            <tr>
+              <td class="hi">3. CANARY (2% NAV)</td>
+              <td>Survives live canary window capped at <code>200 bps</code> (2.00% NAV)</td>
+              <td><code>CANARY_MAX_ALLOCATION_BPS = 200</code></td>
+            </tr>
+            <tr>
+              <td class="hi">4. CANONICAL</td>
+              <td>Bond unlocked &amp; author royalties accrue via strict pull-over-push claims</td>
+              <td><code>claimRoyalty()</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  `;
+}
+
+function renderStore() {
   const q = state.assetsQuery.trim().toLowerCase();
   const filtered = q
     ? state.assets.filter(
@@ -172,6 +306,13 @@ function renderTokens() {
           a.contractAddress?.toLowerCase().includes(q)
       )
     : state.assets;
+
+  const drivers = state.sovereign?.driverPackageStore?.drivers || [
+    { name: "MorphoYieldDriver", phase: 1, bytes: 1344, capPct: 1.4, role: "Idle USDG ERC-4626 yield with deposit caps & emergencyUnwind()" },
+    { name: "UniswapStockSwapDriver", phase: 3, bytes: 2670, capPct: 2.7, role: "Gatekeeper + oraclePaused() + uiMultiplier() + slippage bounds" },
+    { name: "LighterHedgeDriver", phase: 3, bytes: 2006, capPct: 2.0, role: "USDG _assetIndex=3 Lighter deposits + staleness haircuts" },
+    { name: "SubAgentEscrowDriver", phase: 3, bytes: 2344, capPct: 2.4, role: "ERC-8004 gated sub-agent escrows + pull-over-push claims" },
+  ];
 
   const quoteHtml = state.selectedQuote
     ? `
@@ -208,8 +349,35 @@ function renderTokens() {
 
   return `
     <article class="x-item">
+      <div class="x-item-head">
+        <h3>ERC-7579 Capital Driver Catalog</h3>
+        <span class="pill gold">Canary Cap: 200 bps (2%)</span>
+      </div>
+      <div class="scroll-x" style="margin-top:8px">
+        <table class="tbl">
+          <thead>
+            <tr><th>Driver</th><th>Phase</th><th>Size</th><th>Sandbox Role</th></tr>
+          </thead>
+          <tbody>
+            ${drivers
+              .map(
+                (dr) => `
+                <tr>
+                  <td class="hi mono">${esc(dr.name)}</td>
+                  <td>P${esc(dr.phase)}</td>
+                  <td class="mono">${fmtInt(dr.bytes)} B</td>
+                  <td>${esc(dr.role)}</td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="x-item">
       <h3>Gatekeeper Anti-Spoofing Verifier</h3>
-      <p style="margin-bottom:10px">Check any <code>0x…</code> contract address against the official notarized Robinhood Chain (4663) deployments.</p>
+      <p style="margin-bottom:10px">Check any <code>0x…</code> contract address against official notarized Robinhood Chain (4663) deployments.</p>
       <div class="ap-row">
         <input id="gk-input" class="ap-input" style="flex:1;min-width:220px" placeholder="0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC" value="${esc(state.gatekeeperInput)}" />
         <button type="button" id="gk-verify-btn" class="btn gold sm">Verify Address</button>
@@ -222,7 +390,7 @@ function renderTokens() {
     <article class="x-item">
       <div class="x-item-head">
         <h3>Live Robinhood Stock Tokens (${state.assetsTotal ? fmtInt(state.assetsTotal) : "Loading…"})</h3>
-        <span class="pill">Chain 4663</span>
+        <span class="pill pos">Chain 4663</span>
       </div>
       <div style="margin:10px 0 12px">
         <input id="asset-search" class="ap-input" placeholder="Filter by symbol, name, or 0x contract (e.g. NVDA, AAPL, CRM)…" value="${esc(state.assetsQuery)}" />
@@ -260,7 +428,81 @@ function renderTokens() {
   `;
 }
 
-function renderMcp() {
+function renderCredit() {
+  const q = state.repoQuote;
+  const price = q ? Number(q.normalizedMidUsd || q.rawMidUsd || 0) : 0;
+  const units = Math.max(0, Number(state.repoUnits || 0));
+  const borrow = Math.max(0, Number(state.repoBorrowUsdg || 0));
+  const collateralUsd = units * price;
+  const ltvBps = collateralUsd > 0 ? Math.round((borrow / collateralUsd) * 10_000) : 0;
+  const liqPrice = units > 0 ? borrow / (units * 0.85) : 0;
+  const statusPill =
+    !q
+      ? `<span class="pill">Fetch live quote to calculate</span>`
+      : ltvBps <= 7000
+        ? `<span class="pill pos">OPEN ALLOWED (${(ltvBps / 100).toFixed(2)}% ≤ 70%)</span>`
+        : ltvBps < 8500
+          ? `<span class="pill gold">OVER MAX OPEN LTV (${(ltvBps / 100).toFixed(2)}%)</span>`
+          : `<span class="pill gold">LIQUIDATABLE (${(ltvBps / 100).toFixed(2)}% ≥ 85%)</span>`;
+
+  return `
+    <article class="x-item">
+      <div class="x-item-head">
+        <span class="pill gold">Interbank USDG Repo</span>
+        <span class="pill pos">TEE + Gatekeeper Gated</span>
+      </div>
+      <h2>PrincipalCreditBus — Agent-to-Agent Repo Desk.</h2>
+      <p>
+        Both lender and borrower must hold active <code>ERC-8004</code> identities and valid quotes in <code>TEEAttestationValidator</code>.
+        Collateral is restricted to Gatekeeper-notarized ERC-8056 Stock Tokens normalized by <code>uiMultiplier()</code>, with strict pull-over-push claims.
+      </p>
+      <div class="stats">
+        <div><span>Max Open LTV</span><b>70.00%</b></div>
+        <div><span>Liquidation LTV</span><b>85.00%</b></div>
+        <div><span>Settlement</span><b>Pull-Over-Push</b></div>
+      </div>
+    </article>
+
+    <article class="x-item">
+      <div class="x-item-head">
+        <h3>Live Repo LTV &amp; Liquidation Calculator</h3>
+        ${statusPill}
+      </div>
+      <div class="ap-grid-3" style="margin-top:12px">
+        <div>
+          <label class="ap-label" for="repo-symbol">Collateral Symbol</label>
+          <input id="repo-symbol" class="ap-input" value="${esc(state.repoSymbol)}" placeholder="NVDA" />
+        </div>
+        <div>
+          <label class="ap-label" for="repo-units">Token Units</label>
+          <input id="repo-units" class="ap-input" type="number" min="0" step="1" value="${esc(units)}" />
+        </div>
+        <div>
+          <label class="ap-label" for="repo-borrow">Principal USDG</label>
+          <input id="repo-borrow" class="ap-input" type="number" min="0" step="100" value="${esc(borrow)}" />
+        </div>
+      </div>
+      <div class="ap-row" style="margin-top:12px">
+        <button type="button" id="repo-fetch-btn" class="btn gold sm" ${state.repoQuoteLoading ? "disabled" : ""}>
+          ${state.repoQuoteLoading ? "Fetching Live Quote…" : "Refresh Live Price (4663)"}
+        </button>
+        ${q ? `<span class="mono" style="color:var(--text-3)">Normalized ${esc(q.tokenSymbol)}: $${price.toFixed(4)} (mult ${Number(q.currentMultiplier || 1).toFixed(4)})</span>` : ""}
+      </div>
+      ${
+        q
+          ? `
+        <div class="stats">
+          <div><span>Collateral Value</span><b>$${collateralUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })}</b></div>
+          <div><span>Current LTV</span><b>${(ltvBps / 100).toFixed(2)}%</b></div>
+          <div><span>Liquidation Price</span><b>$${liqPrice.toFixed(2)}</b></div>
+        </div>`
+          : ""
+      }
+    </article>
+  `;
+}
+
+function renderMachine() {
   const options = Object.keys(MCP_PRESETS)
     .map((name) => `<option value="${esc(name)}" ${state.mcpTool === name ? "selected" : ""}>${esc(name)}</option>`)
     .join("");
@@ -268,14 +510,44 @@ function renderMcp() {
   return `
     <article class="x-item">
       <div class="x-item-head">
+        <h3>Agent-Readable Endpoints</h3>
+        <span class="pill pos">No API Key Required</span>
+      </div>
+      <div class="ap-endpoint-list">
+        <a class="ap-endpoint" href="/capital/llms.txt" target="_blank" rel="noopener">
+          <code>GET /capital/llms.txt</code><span class="pill pos">Agent Guide</span>
+        </a>
+        <a class="ap-endpoint" href="/.well-known/agent-card.json" target="_blank" rel="noopener">
+          <code>GET /.well-known/agent-card.json</code><span class="pill pos">A2A v2</span>
+        </a>
+        <a class="ap-endpoint" href="/capital/v1/openapi.json" target="_blank" rel="noopener">
+          <code>GET /capital/v1/openapi.json</code><span class="pill pos">OpenAPI 3.1</span>
+        </a>
+        <a class="ap-endpoint" href="/capital/v1/sovereign" target="_blank" rel="noopener">
+          <code>GET /capital/v1/sovereign</code><span class="pill gold">Phase 5</span>
+        </a>
+        <a class="ap-endpoint" href="/capital/v1/boot" target="_blank" rel="noopener">
+          <code>GET /capital/v1/boot</code><span class="pill gold">Bootloader</span>
+        </a>
+        <a class="ap-endpoint" href="/capital/v1/principals/1/registration.json" target="_blank" rel="noopener">
+          <code>GET /capital/v1/principals/1/registration.json</code><span class="pill pos">ERC-8004</span>
+        </a>
+        <a class="ap-endpoint" href="/capital/mcp" target="_blank" rel="noopener">
+          <code>POST /capital/mcp</code><span class="pill gold">9 MCP Tools</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="x-item">
+      <div class="x-item-head">
         <span class="pill gold">Live JSON-RPC 2.0</span>
         <span class="mono" style="color:var(--text-3)">POST /capital/mcp</span>
       </div>
-      <h2>MCP Tool Playground</h2>
-      <p style="margin-bottom:14px">Invoke any of the 7 live PrincipalOS MCP tools directly against Robinhood Chain (4663) and the live stock token API.</p>
-      <label for="mcp-tool-select" style="display:block;font-size:12px;font-weight:700;color:var(--text-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em">Tool</label>
+      <h2>9-Tool MCP Playground</h2>
+      <p style="margin-bottom:14px">Invoke any PrincipalOS MCP tool directly against live Robinhood Chain (4663), the stock token API, and Phase 5 unsigned bootstrap encoders.</p>
+      <label class="ap-label" for="mcp-tool-select">Tool</label>
       <select id="mcp-tool-select" class="ap-select">${options}</select>
-      <label for="mcp-args-text" style="display:block;font-size:12px;font-weight:700;color:var(--text-3);margin:14px 0 6px;text-transform:uppercase;letter-spacing:0.05em">Arguments (JSON)</label>
+      <label class="ap-label" for="mcp-args-text" style="margin-top:14px">Arguments (JSON)</label>
       <textarea id="mcp-args-text" class="ap-textarea">${esc(state.mcpArgsText)}</textarea>
       <div class="ap-row" style="margin-top:12px">
         <button type="button" id="mcp-run-btn" class="btn gold sm" ${state.mcpRunning ? "disabled" : ""}>${state.mcpRunning ? "Running…" : "Run Live Tool"}</button>
@@ -290,53 +562,42 @@ function renderMcp() {
   `;
 }
 
-function renderArchitecture() {
-  const phases = [
-    ["Phase 1", "XNU Kernel + Gatekeeper + App Sandbox", "PrincipalRiskKernel.sol · NotarizedRegistry.sol · ICapitalDriver.sol · MorphoYieldDriver.sol", "Monolithic 96 KB solvency kernel, anti-spoofing notarized factory firewall, and ERC-7579 idle-cash yield driver."],
-    ["Phase 2", "Unified State Graph + launchd Daemon", "unified-state-graph.mjs · launchd-reconciler.mjs · pga-router.mjs", "Real-time balance-sheet memory (ERC-8056 uiMultiplier, Lighter equity, Morpho shares, x402 burn) plus deterministic crash/hedge reconciliation outside the LLM loop."],
-    ["Phase 3", "Driver Ecosystem + ERC-8004 Credit Layer", "UniswapStockSwapDriver · LighterHedgeDriver · SubAgentEscrowDriver · ERC8004Registries.sol", "Oracle slippage bounds, USDG _assetIndex=3 Lighter deposits with staleness haircuts, scoped sub-agent pull-over-push escrows, and MRTD/replay-protected TEE validation."],
-    ["Phase 4", "Bootloader SDK + Lighter ECgFp5/TDX + Live Console", "bootloader.mjs · lighter-wasm-signer.mjs · dstack-enclave.mjs · Dockerfile.tdx · /capital", "One-call discovery/boot SDK, Chain ID 466324 Lighter signer adapter, reproducible TDX container spec, and this live Activity Monitor & MCP console."],
-  ];
-  return phases
-    .map(
-      ([code, title, primitive, desc]) => `
-      <article class="x-item">
-        <div class="x-item-head">
-          <span class="pill gold">${code}</span>
-          <span class="mono" style="color:var(--text-3)">${esc(primitive)}</span>
-        </div>
-        <h3>${esc(title)}</h3>
-        <p>${esc(desc)}</p>
-      </article>`
-    )
-    .join("");
-}
-
-function renderInvariants() {
-  const items = [
-    ["Gatekeeper Anti-Spoofing (NotarizedRegistry.sol)", "Blocks spoofed Robinhood Chain stock tokens by pinning official factory addresses, notarized deployments, and ERC-8056 uiMultiplier sanity bounds."],
-    ["Dual Oracle Guards (ERC-8056)", "Checks L2 Sequencer UP + grace period, advisory oraclePaused() == false, and heartbeat freshness before opens, rebalances, or liquidations."],
-    ["Post-PGA Dual-Lane Gas Router", "Baseline lane submits at maxPriorityFeePerGas = 0; defense lane applies dynamic EIP-1559 tipping with automated 12-second drop escalation."],
-    ["EIP-7623 Calldata Hygiene", "Keeps full reasoning transcripts in offchain DA storage and commits only a 32-byte Merkle root per decision cycle via commitAuditRoot(bytes32)."],
-    ["Pull-Over-Push Compliance Settlement", "Credits claimable balances internally so a compliance-blocked recipient can never freeze payouts or wind-downs."],
-    ["Lighter RH USDG & Staleness Haircuts", "Enforces _assetIndex = 3 (USDG) on deposits, scoped API keys 4..156 / 158..254, and automatic equity haircuts on stale zk snapshots."],
-    ["Nitro Precompile & Aliasing Invariants", "Uses ArbSys.arbBlockNumber() instead of raw block.number, bans block.prevrandao, checks ArbGasInfo for L1+L2 gas runway, and handles L1→L2 address aliasing."],
-  ];
-  return items
-    .map(
-      ([title, body]) => `
-      <article class="x-item">
-        <div class="x-item-head">
-          <h3>${esc(title)}</h3>
-          <span class="pill pos">Enforced</span>
-        </div>
-        <p>${esc(body)}</p>
-      </article>`
-    )
-    .join("");
-}
-
 function bindTabEvents() {
+  // Evolution simulator
+  const evoNav = document.getElementById("evo-nav");
+  const evoEpochs = document.getElementById("evo-epochs");
+  const evoTee = document.getElementById("evo-tee");
+  if (evoNav && evoEpochs && evoTee) {
+    evoNav.addEventListener("input", (e) => { state.evoNav = Number(e.target.value); renderActiveTab(); document.getElementById("evo-nav")?.focus(); });
+    evoEpochs.addEventListener("input", (e) => { state.evoEpochs = Number(e.target.value); renderActiveTab(); document.getElementById("evo-epochs")?.focus(); });
+    evoTee.addEventListener("change", (e) => { state.evoTee = e.target.value === "true"; renderActiveTab(); });
+  }
+
+  // Credit Bus calculator
+  const repoSym = document.getElementById("repo-symbol");
+  const repoUnits = document.getElementById("repo-units");
+  const repoBorrow = document.getElementById("repo-borrow");
+  const repoFetch = document.getElementById("repo-fetch-btn");
+  if (repoSym) repoSym.addEventListener("input", (e) => { state.repoSymbol = e.target.value.toUpperCase(); });
+  if (repoUnits) repoUnits.addEventListener("input", (e) => { state.repoUnits = Number(e.target.value); renderActiveTab(); document.getElementById("repo-units")?.focus(); });
+  if (repoBorrow) repoBorrow.addEventListener("input", (e) => { state.repoBorrowUsdg = Number(e.target.value); renderActiveTab(); document.getElementById("repo-borrow")?.focus(); });
+  if (repoFetch) {
+    repoFetch.addEventListener("click", async () => {
+      state.repoQuoteLoading = true;
+      renderActiveTab();
+      try {
+        const res = await fetch(`/capital/v1/quote/${encodeURIComponent(state.repoSymbol.trim() || "NVDA")}`);
+        state.repoQuote = res.ok ? await res.json() : null;
+      } catch {
+        state.repoQuote = null;
+      } finally {
+        state.repoQuoteLoading = false;
+        renderActiveTab();
+      }
+    });
+  }
+
+  // Driver Store / Gatekeeper
   const gkBtn = document.getElementById("gk-verify-btn");
   if (gkBtn) {
     gkBtn.addEventListener("click", async () => {
@@ -382,6 +643,7 @@ function bindTabEvents() {
     });
   });
 
+  // Machine Plane MCP
   const toolSelect = document.getElementById("mcp-tool-select");
   if (toolSelect) {
     toolSelect.addEventListener("change", (e) => {
@@ -441,11 +703,11 @@ function bindTabEvents() {
 
 function renderActiveTab() {
   const el = document.getElementById("tab-content");
-  if (state.tab === "monitor") el.innerHTML = renderMonitor();
-  else if (state.tab === "tokens") el.innerHTML = renderTokens();
-  else if (state.tab === "mcp") el.innerHTML = renderMcp();
-  else if (state.tab === "architecture") el.innerHTML = renderArchitecture();
-  else el.innerHTML = renderInvariants();
+  if (state.tab === "observatory") el.innerHTML = renderObservatory();
+  else if (state.tab === "evolution") el.innerHTML = renderEvolution();
+  else if (state.tab === "store") el.innerHTML = renderStore();
+  else if (state.tab === "credit") el.innerHTML = renderCredit();
+  else el.innerHTML = renderMachine();
   bindTabEvents();
 }
 
@@ -460,9 +722,20 @@ async function loadLive() {
     document.getElementById("aside-l2").textContent = fmtFee(c.gasPricesWei.perL2TxWei);
     document.getElementById("aside-l1").textContent = fmtFee(c.gasPricesWei.perL1CalldataByteWei);
     document.getElementById("aside-session").textContent = c.primaryLiquidityOpen ? "Open (24/5)" : "Off-Window";
-    if (state.tab === "monitor") renderActiveTab();
+    if (state.tab === "observatory") renderActiveTab();
   } catch {
     document.getElementById("aside-session").textContent = "Unavailable";
+  }
+}
+
+async function loadSovereign() {
+  try {
+    const res = await fetch("/capital/v1/sovereign");
+    if (!res.ok) return;
+    state.sovereign = await res.json();
+    if (state.tab === "observatory" || state.tab === "store") renderActiveTab();
+  } catch {
+    // non-fatal
   }
 }
 
@@ -476,7 +749,7 @@ async function loadAssets() {
     state.assetsLoaded = true;
     const asideAssets = document.getElementById("aside-assets");
     if (asideAssets) asideAssets.textContent = fmtInt(state.assetsTotal);
-    if (state.tab === "tokens" || state.tab === "monitor") renderActiveTab();
+    if (state.tab === "store" || state.tab === "observatory") renderActiveTab();
   } catch {
     state.assetsLoaded = true;
   }
@@ -489,10 +762,20 @@ document.querySelectorAll('.x-tabs button[role="tab"]').forEach((btn) => {
       b.setAttribute("aria-selected", b === btn ? "true" : "false");
     });
     renderActiveTab();
+    if (state.tab === "credit" && !state.repoQuote && !state.repoQuoteLoading) {
+      fetch(`/capital/v1/quote/${encodeURIComponent(state.repoSymbol)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((q) => {
+          state.repoQuote = q;
+          if (state.tab === "credit") renderActiveTab();
+        })
+        .catch(() => {});
+    }
   });
 });
 
 renderActiveTab();
 loadLive();
+loadSovereign();
 loadAssets();
 setInterval(loadLive, 15_000);

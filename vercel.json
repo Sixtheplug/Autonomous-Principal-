@@ -4,6 +4,7 @@
     { "source": "/capital/mcp", "destination": "/api/capital-mcp" },
     { "source": "/capital/v1/assets", "destination": "/api/capital-v1?route=assets" },
     { "source": "/capital/v1/boot", "destination": "/api/capital-v1?route=boot" },
+    { "source": "/capital/v1/sovereign", "destination": "/api/capital-v1?route=sovereign" },
     { "source": "/capital/v1/quote/:symbol", "destination": "/api/capital-v1?route=quote&symbol=:symbol" },
     { "source": "/capital/v1/principals/:agentId/registration.json", "destination": "/api/capital-v1?route=registration&agentId=:agentId" }
   ],
