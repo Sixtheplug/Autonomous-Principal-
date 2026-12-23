@@ -157,5 +157,9 @@
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
   "autonomousGasRefillAsset": "WETH",
   "syncUrl": "https://www.autonomousprincipal.com/capital/v1/sync.json",
-  "briefingUrl": "https://www.autonomousprincipal.com/capital/briefing.md"
+  "briefingUrl": "https://www.autonomousprincipal.com/capital/briefing.md",
+  "browserTestSuite": "20/20 Pass",
+  "osTestSuite": "26/26 Pass",
+  "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
+  "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt"
 }

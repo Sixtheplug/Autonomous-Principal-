@@ -1,0 +1,50 @@
+# Principal Web — v2.2.1 (www.autonomousprincipal.com/browser)
+
+> Headless, cryptographically sandboxed execution client and live read-only Glass Console for AI Principals on Robinhood Chain Mainnet (`eip155:4663`) and Lighter RH (`chainId: 466324`).
+
+## Status & Verification
+- Version: `2.2.1`
+- Browser Test Suite: `20/20 Pass` (unit + daemon integration tests; isolated `trybot-worker.mjs`)
+- OS Test Suite: `26/26 Pass`
+- Deployment Status: **LIVE_ON_ROBINHOOD_4663** (`18/18` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors)
+- Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses/gas-refill buys)
+- Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
+- Property-Rights Audit: `ZERO_SEIZURE_PATHS`
+- Hardware Requirement: **NONE** (commodity Linux/Docker or any standard EVM signer)
+
+## Core Contracts (`eip155:4663`)
+- `PrincipalBrowserPolicyModule`: `0x1626a1958BB974331f526051bf3a68be9EF9156e`
+- `PrincipalRiskKernel`: `0x26Bce9d87D85C575289FF7e4a1A017C558f51A58`
+- `NotarizedRegistry`: `0x8A694a6a87e017860c49739161f0Ce21B0587b9F`
+- `OSTreasuryRouter`: `0x9Cf19Db51E568F07092e51a29Fa2Dac49C2C00Ce`
+- `PrincipalEvolutionGovernor`: `0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7`
+- `UniswapStockSwapDriver` (WETH-aware): `0xB633639fE33274C372cEe85bdF491362929CB0bE`
+- `LighterHedgeDriver`: `0xeE7DF47A0095E992B3B83fBd973Af7bce20e69bA`
+- `MorphoYieldDriver`: `0xb3C1C5b0BA3ddC477c6Ffe21DBB62E02aACE9eB3`
+- `SubAgentEscrowDriver`: `0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA`
+- `PrincipalCreditBus`: `0xE4285e4CD0dFA8520b1e994Eb06D98a5B6423D02`
+- `PrincipalOSBondingCurve`: `0x27Df4c71cA997FAFE6b0b1B45646112FfBFD15c4`
+- `PrincipalOSToken` (`POS`): `0x6bD0182224B8bfF65e3701F5d130cce7f0f94E13`
+
+## External Anchors (`4663`)
+- Canonical `USDG` (`6` dec): `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`
+- Canonical `WETH` (`18` dec, gas self-refill): `0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73`
+- Lighter RH ZK CLOB (`466324`): `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`
+- Steakhouse USDG Vault V2: `0xBeEff033F34C046626B8D0A041844C5d1A5409dd`
+- EntryPoint v0.8: `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
+
+## Integrated Daemon Runtime (`src/daemon.mjs`)
+- `PrincipalLedger` (SQLite WAL atomic nonces + idempotency) & `SequencerInclusionWatchdog` (`1.15×` zero-tip self-cancel)
+- `PrincipalMerchantRail` (`x402 v2` ceiling-rounded `97/3` split to `OSTreasuryRouter`)
+- `ExtensionRegistry` (Constitutional Split; rejects `signer:sign`, `tx:broadcast`, `keys:access`, `firewall:override`)
+- `trybot-worker.mjs` (isolated `child_process.fork()` with stripped secret env + frozen `node:vm`)
+- `AutonomousCanaryController` (`SHADOW -> CANARY 1% -> STABLE` + auto-rollback)
+
+## Discovery Endpoints
+- `GET https://www.autonomousprincipal.com/browser`
+- `GET https://www.autonomousprincipal.com/browser/manifest.json`
+- `GET https://www.autonomousprincipal.com/browser/llms.txt`
+- `GET https://www.autonomousprincipal.com/api/browser-telemetry`
+- `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json`
+- `GET https://www.autonomousprincipal.com/capital/briefing.md`
