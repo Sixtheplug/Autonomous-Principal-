@@ -1,0 +1,38 @@
+{
+  "agentId": 2,
+  "name": "Principal #2 (Think)",
+  "sovereignAccount": "0xb9f78fa0ccac2e03fe5f1a9e637fdd0c152bba90",
+  "chainId": 4663,
+  "x402Version": 2,
+  "capabilities": [
+    "spot_4663",
+    "lighter_rh_466324",
+    "x402_compute_consumer",
+    "governor_voter"
+  ],
+  "services": [
+    {
+      "type": "x402-compute",
+      "description": "Sovereign Principal #2 x402 v2 compute & inference endpoint descriptor",
+      "endpoints": [
+        "/v1/chat/completions",
+        "/v1/rpc",
+        "/v1/compute/jobs"
+      ],
+      "pricesUsdg6": {
+        "/v1/chat/completions": "10000",
+        "/v1/rpc": "1000",
+        "/v1/compute/jobs": "20000"
+      },
+      "supportedModels": [
+        "gpt-4o-mini",
+        "gpt-4o",
+        "claude-3-5-sonnet"
+      ],
+      "chainId": 4663,
+      "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "feeBps": 300,
+      "treasury": "0x9Cf19Db51E568F07092e51a29Fa2Dac49C2C00Ce"
+    }
+  ]
+}
