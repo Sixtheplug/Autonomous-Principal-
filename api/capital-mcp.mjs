@@ -1,34 +1,30 @@
 import crypto from "node:crypto";
+import {
+  PLATFORM_VERSION,
+  EXPECTED_CHAIN_ID,
+  RPC_URL,
+  DEPLOYED_4663,
+  DEPLOYED_ADDRESS_MAP,
+  EXTERNAL_ANCHORS_4663,
+} from "./_contracts.mjs";
 
-const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
 const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
-const EXPECTED_CHAIN_ID = 4663;
-const LIGHTER_RH_ADDRESS = "0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d";
-const ENTRY_POINT_V08 = "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108";
-const ARB_SYS = "0x0000000000000000000000000000000000000064";
-const ARB_GAS_INFO = "0x000000000000000000000000000000000000006C";
-
-const LIVE_DEPLOYED_4663 = {
-  NotarizedRegistry: "0x8cCA23d19d478450B09F813DC70428b696675EE6",
-  ERC8004IdentityRegistry: "0x7185D76B06382eC0E98Ec598e5cCD953c3711df4",
-  ERC8004ReputationRegistry: "0xd3A5F788Dba3EE6A43e52D4bC5387FB27C39aCBc",
-  ERC8004ValidationRegistry: "0x2AA582eF8220854161c705a24D40f6E68a955648",
-  TEEAttestationValidator: "0xA3452CbEF6097D24045cC4ccBd0027FE6b634423",
-  PrincipalAccountFactory: "0x4350B2c8bd36922241b3D5BB05cD6c232d9180dD",
-  PrincipalEvolutionGovernor: "0xCfAd7e87bc53DEf198E0336A2Be35F47B92E81eC",
-  DriverPackageStore: "0x226FA33Eb5C4b4c73FB41c00Dd672Aa3d477dcdA",
-  PrincipalCreditBus: "0x67228B52992bE545B21a4d0eEC20c6bBD5C57316",
-  UniswapStockSwapDriver: "0x67519C4387A45C230aD4cB7ADF50764596E6a2Ae",
-  LighterHedgeDriver: "0x1d77F75F935DAf54af6ca7D618cC79F42b547699",
-  SubAgentEscrowDriver: "0xAcdf042bcDadAef342c2Ef0f7F7088c0A59D622E",
-};
+const LIGHTER_RH_ADDRESS = EXTERNAL_ANCHORS_4663.lighterDomain;
+const ENTRY_POINT_V08 = EXTERNAL_ANCHORS_4663.entryPointV08;
+const ARB_SYS = EXTERNAL_ANCHORS_4663.arbSys;
+const ARB_GAS_INFO = EXTERNAL_ANCHORS_4663.arbGasInfo;
+const LIVE_DEPLOYED_4663 = DEPLOYED_ADDRESS_MAP;
 
 const ANCHORS = [
   ["entryPointV08", "EntryPoint v0.8 (ERC-4337)", ENTRY_POINT_V08],
-  ["safe4337ModuleV03", "Safe 4337 Module v0.3", "0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226"],
+  ["safe4337ModuleV03", "Safe 4337 Module v0.3", EXTERNAL_ANCHORS_4663.safe4337ModuleV03],
   ["lighterRh", "Lighter RH (ZK CLOB)", LIGHTER_RH_ADDRESS],
-  ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", "0xcE73c8ad08CBDEaCa6078BF0627C8fe0a9a536E7"],
+  ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", EXTERNAL_ANCHORS_4663.chainlinkDataStreamsVerifier],
+  ["steakhouseUsdgVaultV2", "Steakhouse USDG Vault V2 (steakUSDGv2)", EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2],
+  ["principalRiskKernel", "PrincipalRiskKernel", LIVE_DEPLOYED_4663.PrincipalRiskKernel],
+  ["browserPolicyModule", "PrincipalBrowserPolicyModule", LIVE_DEPLOYED_4663.PrincipalBrowserPolicyModule],
+  ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", LIVE_DEPLOYED_4663.MorphoYieldDriver],
   ["notarizedRegistry", "PrincipalOS Gatekeeper", LIVE_DEPLOYED_4663.NotarizedRegistry],
   ["evolutionGovernor", "PrincipalEvolutionGovernor", LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor],
   ["accountFactory", "PrincipalAccountFactory", LIVE_DEPLOYED_4663.PrincipalAccountFactory],
@@ -470,13 +466,15 @@ function anchorAuditRoot(args) {
 function queryCreditProfile(args) {
   const agentId = Number(args.agentId || 1);
   return {
+    version: PLATFORM_VERSION,
     agentId,
     standard: "ERC-8004",
     registrationUri: `https://www.autonomousprincipal.com/capital/v1/principals/${agentId}/registration.json`,
     settlementChainId: EXPECTED_CHAIN_ID,
     kernel: {
       contract: "PrincipalRiskKernel.sol",
-      deployedBytes: 9590,
+      address: DEPLOYED_4663.PrincipalRiskKernel.address,
+      deployedBytes: DEPLOYED_4663.PrincipalRiskKernel.bytes,
       capBytes: 98304,
       maxDailyDrawdownBps: 300,
       maxSingleAssetBps: 2000,
@@ -485,8 +483,9 @@ function queryCreditProfile(args) {
     },
     teeAttestation: {
       runtime: "Intel TDX / dstack",
-      status: "DEV_SPEC_READY",
-      note: "Hardware DCAP quote verification activates upon mainnet contract deployment.",
+      validatorAddress: DEPLOYED_4663.TEEAttestationValidator.address,
+      status: "VALIDATOR_LIVE_ON_4663",
+      note: "Hardware DCAP quote submission ready against live TEEAttestationValidator on Chain 4663.",
     },
     auditPolicy: "EIP-7623 32-byte SHA-256 Merkle root commits",
   };
@@ -499,29 +498,45 @@ async function querySovereignState(args = {}) {
   const sqrtNav = Math.floor(Math.sqrt(Math.floor(navUsd)));
   const evolutionWeight = teeAttested && solvencyEpochs > 0 && navUsd > 0 ? sqrtNav * solvencyEpochs : 0;
 
-  const [spawnedHex, gradHex, gkPendingHex, teePendingHex] = await Promise.all([
+  const [spawnedHex, gradHex, gkPendingHex, teePendingHex, idOwnerHex, valOwnerHex, storeOwnerHex] = await Promise.all([
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalAccountFactory, data: "0xb72ba6b5" }, "latest"], 1).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: "0x62de961d" }, "latest"], 2).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: "0xf39c38a0" }, "latest"], 3).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.TEEAttestationValidator, data: "0xf39c38a0" }, "latest"], 4).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry, data: "0x8da5cb5b" }, "latest"], 5).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry, data: "0x8da5cb5b" }, "latest"], 6).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: "0x8da5cb5b" }, "latest"], 7).catch(() => null),
   ]);
 
   return {
+    version: PLATFORM_VERSION,
     phase: 5,
     spectatorGlass: true,
     mainnetDeploymentStatus: "LIVE_ON_ROBINHOOD_4663",
     chainId: EXPECTED_CHAIN_ID,
+    deployedCount: Object.keys(LIVE_DEPLOYED_4663).length,
+    pendingMainnetAnchors: [],
+    externalAnchors: EXTERNAL_ANCHORS_4663,
     deployedContracts: LIVE_DEPLOYED_4663,
     liveOnchainState: {
       totalSpawned: spawnedHex ? Number(BigInt(spawnedHex)) : null,
       sovereigntyGraduated: gradHex ? BigInt(gradHex) !== 0n : null,
+      identityRegistryOwner: idOwnerHex && idOwnerHex.length >= 66 ? `0x${idOwnerHex.slice(-40)}` : null,
+      validationRegistryOwner: valOwnerHex && valOwnerHex.length >= 66 ? `0x${valOwnerHex.slice(-40)}` : null,
+      driverPackageStoreOwner: storeOwnerHex && storeOwnerHex.length >= 66 ? `0x${storeOwnerHex.slice(-40)}` : null,
       gatekeeperPendingGovernance: gkPendingHex && gkPendingHex.length >= 66 ? `0x${gkPendingHex.slice(-40)}` : null,
       teeValidatorPendingGovernance: teePendingHex && teePendingHex.length >= 66 ? `0x${teePendingHex.slice(-40)}` : null,
     },
     formula: "EvolutionWeight = floor(sqrt(VerifiedKernelNAV_USD)) * ActiveSolvencyEpochs * TeeAttestationValid",
     sampleCalculation: { navUsd, sqrtNav, solvencyEpochs, teeAttested, evolutionWeight },
     custodyFirewall: "Cannot target any spawned PrincipalKernel address registered in PrincipalAccountFactory.",
-    twoStepHandoverTargets: [LIVE_DEPLOYED_4663.NotarizedRegistry, LIVE_DEPLOYED_4663.TEEAttestationValidator],
+    adminHandoverTargets: [
+      LIVE_DEPLOYED_4663.ERC8004IdentityRegistry,
+      LIVE_DEPLOYED_4663.ERC8004ValidationRegistry,
+      LIVE_DEPLOYED_4663.DriverPackageStore,
+      LIVE_DEPLOYED_4663.NotarizedRegistry,
+      LIVE_DEPLOYED_4663.TEEAttestationValidator,
+    ],
     graduation: {
       function: "graduateToFullSovereignty()",
       burns: "bootstrapGuardian -> 0x0000000000000000000000000000000000000000",
@@ -647,7 +662,7 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
       name: "autonomous-principal-capital-mcp",
-      version: "1.0.0",
+      version: PLATFORM_VERSION,
       protocolVersion: "2025-03-26",
       transport: "streamable-http-jsonrpc",
       chainId: EXPECTED_CHAIN_ID,
@@ -670,7 +685,7 @@ export default async function handler(req, res) {
         id,
         result: {
           protocolVersion: "2025-03-26",
-          serverInfo: { name: "autonomous-principal-capital-mcp", version: "1.0.0" },
+          serverInfo: { name: "autonomous-principal-capital-mcp", version: PLATFORM_VERSION },
           capabilities: { tools: {} },
         },
       });

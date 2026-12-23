@@ -1,19 +1,30 @@
 import crypto from "node:crypto";
+import {
+  PLATFORM_VERSION,
+  EXPECTED_CHAIN_ID,
+  RPC_URL,
+  CONTRACT_CAP_BYTES,
+  BROWSER_TEST_SUITE,
+  DEPLOYED_4663,
+  EXTERNAL_ANCHORS_4663,
+} from "./_contracts.mjs";
 
-const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
-const EXPECTED_CHAIN_ID = 4663;
-const ARB_SYS = "0x0000000000000000000000000000000000000064";
-const ARB_GAS_INFO = "0x000000000000000000000000000000000000006C";
+const ARB_SYS = EXTERNAL_ANCHORS_4663.arbSys;
+const ARB_GAS_INFO = EXTERNAL_ANCHORS_4663.arbGasInfo;
 
 const ANCHORS = [
-  ["entryPointV08", "EntryPoint v0.8 (ERC-4337)", "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108"],
-  ["safe4337ModuleV03", "Safe 4337 Module v0.3", "0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226"],
-  ["lighterRh", "Lighter RH (ZK CLOB)", "0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d"],
-  ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", "0xcE73c8ad08CBDEaCa6078BF0627C8fe0a9a536E7"],
-  ["notarizedRegistry", "PrincipalOS Gatekeeper (NotarizedRegistry)", "0x8cCA23d19d478450B09F813DC70428b696675EE6"],
-  ["evolutionGovernor", "PrincipalEvolutionGovernor", "0xCfAd7e87bc53DEf198E0336A2Be35F47B92E81eC"],
-  ["accountFactory", "PrincipalAccountFactory", "0x4350B2c8bd36922241b3D5BB05cD6c232d9180dD"],
-  ["creditBus", "PrincipalCreditBus", "0x67228B52992bE545B21a4d0eEC20c6bBD5C57316"],
+  ["entryPointV08", "EntryPoint v0.8 (ERC-4337)", EXTERNAL_ANCHORS_4663.entryPointV08],
+  ["safe4337ModuleV03", "Safe 4337 Module v0.3", EXTERNAL_ANCHORS_4663.safe4337ModuleV03],
+  ["lighterRh", "Lighter RH (ZK CLOB)", EXTERNAL_ANCHORS_4663.lighterDomain],
+  ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", EXTERNAL_ANCHORS_4663.chainlinkDataStreamsVerifier],
+  ["steakhouseUsdgVaultV2", "Steakhouse USDG Vault V2 (steakUSDGv2)", EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2],
+  ["principalRiskKernel", "PrincipalRiskKernel", DEPLOYED_4663.PrincipalRiskKernel.address],
+  ["browserPolicyModule", "PrincipalBrowserPolicyModule", DEPLOYED_4663.PrincipalBrowserPolicyModule.address],
+  ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", DEPLOYED_4663.MorphoYieldDriver.address],
+  ["notarizedRegistry", "PrincipalOS Gatekeeper (NotarizedRegistry)", DEPLOYED_4663.NotarizedRegistry.address],
+  ["evolutionGovernor", "PrincipalEvolutionGovernor", DEPLOYED_4663.PrincipalEvolutionGovernor.address],
+  ["accountFactory", "PrincipalAccountFactory", DEPLOYED_4663.PrincipalAccountFactory.address],
+  ["creditBus", "PrincipalCreditBus", DEPLOYED_4663.PrincipalCreditBus.address],
 ];
 
 function isPrimaryLiquidityOpen(date = new Date()) {
@@ -91,14 +102,7 @@ export default async function handler(_req, res) {
       const code = codes[idx] || "0x";
       const codeBytes = code.length > 2 ? (code.length - 2) / 2 : 0;
       const deployed = codeBytes > 0;
-      return {
-        id,
-        label,
-        address,
-        deployed,
-        codeBytes,
-        sha256: deployed ? `0x${sha256Hex(code)}` : null,
-      };
+      return { id, label, address, deployed, codeBytes, sha256: deployed ? `0x${sha256Hex(code)}` : null };
     });
 
     const primaryLiquidityOpen = isPrimaryLiquidityOpen(now);
@@ -117,7 +121,7 @@ export default async function handler(_req, res) {
       seq: 1,
       timestampUtc: now.toISOString(),
       inputStateHash,
-      modelAttestationHash: `0x${sha256Hex(canonicalStringify({ mode: "read_only_live_probe", service: "autonomousprincipal-browser-glass" }))}`,
+      modelAttestationHash: `0x${sha256Hex(canonicalStringify({ mode: "read_only_live_probe", service: "autonomousprincipal-browser-glass", version: PLATFORM_VERSION }))}`,
       rail: "spot_4663",
       status: "SIMULATED",
       preflightSimDiff: {
@@ -133,8 +137,10 @@ export default async function handler(_req, res) {
     };
     const recordHash = sha256Hex(canonicalStringify(recordBody));
     const decisionRecord = { ...recordBody, recordHash };
+    const policyInfo = DEPLOYED_4663.PrincipalBrowserPolicyModule;
 
     const payload = {
+      version: PLATFORM_VERSION,
       generatedAtUtc: now.toISOString(),
       mode: "read_only_live_chain_telemetry",
       chain: {
@@ -156,9 +162,11 @@ export default async function handler(_req, res) {
       },
       invariants: {
         policyModule: "PrincipalBrowserPolicyModule.sol",
-        deployedBytes: 4880,
-        contractCapBytes: 98304,
-        utilizationPct: 5.0,
+        policyModuleAddress: policyInfo.address,
+        deployedBytes: policyInfo.bytes,
+        contractCapBytes: CONTRACT_CAP_BYTES,
+        utilizationPct: policyInfo.capPct,
+        testSuite: BROWSER_TEST_SUITE,
         maxDailyDrawdownBps: 300,
         maxSingleAssetBps: 2000,
         offWindowMaxNotionalBps: 500,
@@ -169,7 +177,7 @@ export default async function handler(_req, res) {
         reservedLighterIndexes: "0..3, 157",
         x402EpochBudgetUsd: 25.0,
         x402MaxPerCallUsd: 0.5,
-        oracleGuards: "Sequencer Uptime + Grace + !oraclePaused() + Heartbeat",
+        oracleGuards: "!oraclePaused() + Heartbeat + optional Sequencer Uptime Feed (address(0) fallback)",
         nitroBans: "block.prevrandao, raw block.number",
       },
       layers: [
@@ -197,9 +205,9 @@ export default async function handler(_req, res) {
         {
           id: "L4",
           name: "96 KB Policy Firewall & Pre-Flight",
-          zone: "ERC-4337 v0.8 (4,880 B / 96 KB)",
-          status: "Verified (9/9 Tests)",
-          detail: "Fail-closed simulation with ERC-8056 uiMultiplier() split protection and ArbSys L2 velocity caps.",
+          zone: `ERC-4337 v0.8 (${policyInfo.bytes.toLocaleString("en-US")} B / 96 KB)`,
+          status: `Verified (${BROWSER_TEST_SUITE})`,
+          detail: "Live on 4663 with optional sequencer feed fallback, ERC-8056 uiMultiplier() split protection, and ArbSys L2 velocity caps.",
         },
         {
           id: "L5",

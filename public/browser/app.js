@@ -48,7 +48,7 @@ function renderGlass() {
       </p>
       <div class="stats">
         <div><span>ArbSys L2 Block</span><b>${fmtInt(c.arbBlockNumber)}</b></div>
-        <div><span>Policy Module</span><b>4,880 B (5.0%)</b></div>
+        <div><span>Policy Module</span><b>${fmtInt(d.invariants.deployedBytes)} B (${esc(d.invariants.utilizationPct)}%)</b></div>
         <div><span>L2 Gas Price</span><b>${fmtFee(c.gasPricesWei.perL2TxWei)}</b></div>
         <div><span>L1 Calldata / Byte</span><b>${fmtFee(c.gasPricesWei.perL1CalldataByteWei)}</b></div>
       </div>
@@ -97,13 +97,10 @@ function renderGlass() {
 }
 
 function renderStack() {
-  const layers = state.data?.layers || [
-    { id: "L1", name: "Dual-Zone Perception Engine", zone: "VERIFIED_CHAIN vs UNTRUSTED_WEB", detail: "Typed chain state separated from sanitized offchain text; prompt-injection directives stripped." },
-    { id: "L2", name: "Counterparty & Contract Resolver", zone: "Bytecode / ERC-8004 / Sanctions", detail: "Verifies anchor bytecode hashes, proxy admins, ERC-8004 stake, and sequencer compliance before signing." },
-    { id: "L3", name: "Native Metering (x402)", zone: "HTTP 402 USDG/USDC", detail: "Per-call ($0.50) and epoch ($25.00) operating caps isolated from trading principal; burn vs. alpha tracked." },
-    { id: "L4", name: "96 KB Policy Firewall & Pre-Flight", zone: "ERC-4337 v0.8 (4,880 B / 96 KB)", detail: "Fail-closed simulation with ERC-8056 uiMultiplier() split protection and ArbSys L2 velocity caps." },
-    { id: "L5", name: "Dual-Venue Router & DevTools", zone: "Spot 4663 / Lighter RH 466324", detail: "FIFO spot inclusion timeout handling, scoped Lighter API keys, and SHA-256 hash-chained audit trail." },
-  ];
+  const layers = state.data?.layers || [];
+  if (!layers.length) {
+    return `<article class="x-item"><p>Loading live 5-layer stack telemetry…</p></article>`;
+  }
   return `
     <article class="x-item">
       <h3>Human Web3 Browser vs. AI Principal Capital Browser</h3>
@@ -136,23 +133,14 @@ function renderStack() {
 }
 
 function renderFirewall() {
-  const inv = state.data?.invariants || {
-    deployedBytes: 4880,
-    contractCapBytes: 98304,
-    utilizationPct: 5.0,
-    maxDailyDrawdownBps: 300,
-    maxSingleAssetBps: 2000,
-    offWindowMaxNotionalBps: 500,
-    maxSlippageBps: 50,
-    offWindowMaxSlippageBps: 20,
-    maxOpsPerL2Block: 2,
-    lighterApiKeyRange: "4..156, 158..254",
-    reservedLighterIndexes: "0..3, 157",
-    oracleGuards: "Sequencer Uptime + Grace + !oraclePaused() + Heartbeat",
-    nitroBans: "block.prevrandao, raw block.number",
-  };
+  const inv = state.data?.invariants;
+  if (!inv) {
+    return `<article class="x-item"><p>Loading live PrincipalBrowserPolicyModule invariants…</p></article>`;
+  }
   const rows = [
+    ["Live Address (4663)", inv.policyModuleAddress || "—"],
     ["Contract Size", `${fmtInt(inv.deployedBytes)} / ${fmtInt(inv.contractCapBytes)} B (${inv.utilizationPct}%)`],
+    ["Test Suite", inv.testSuite || "—"],
     ["Max Daily Drawdown", `${inv.maxDailyDrawdownBps} bps (${(inv.maxDailyDrawdownBps / 100).toFixed(2)}%)`],
     ["Max Single-Asset Cap", `${inv.maxSingleAssetBps} bps`],
     ["Off-Window Notional Cap", `${inv.offWindowMaxNotionalBps} bps`],
@@ -167,7 +155,7 @@ function renderFirewall() {
     <article class="x-item">
       <div class="x-item-head">
         <h2>PrincipalBrowserPolicyModule.sol</h2>
-        <span class="pill pos">Fail-Closed</span>
+        <span class="pill pos">Live · Fail-Closed</span>
       </div>
       <p>
         Enforces hard bounds inside ERC-4337 validation before any signing layer releases a UserOp or Lighter RH order.
@@ -228,11 +216,15 @@ async function loadTelemetry() {
     state.data = await res.json();
     state.error = null;
     const c = state.data.chain;
+    const inv = state.data.invariants;
     document.getElementById("top-chain-pill").textContent = `Chain ${c.chainId} · Live`;
     document.getElementById("aside-block").textContent = fmtInt(c.arbBlockNumber);
     document.getElementById("aside-l2").textContent = fmtFee(c.gasPricesWei.perL2TxWei);
     document.getElementById("aside-l1").textContent = fmtFee(c.gasPricesWei.perL1CalldataByteWei);
     document.getElementById("aside-session").textContent = c.primaryLiquidityOpen ? "Open (24/5)" : "Off-Window";
+    document.getElementById("aside-policy-size").textContent = `${fmtInt(inv.deployedBytes)} B`;
+    document.getElementById("aside-policy-pct").textContent = `${inv.utilizationPct}%`;
+    document.getElementById("aside-policy-tests").innerHTML = `<span class="pill pos">${esc(inv.testSuite)}</span>`;
     document.getElementById("aside-audit").textContent = state.data.auditChain.valid
       ? `Valid (${state.data.auditChain.count})`
       : "Invalid";

@@ -1,6 +1,6 @@
 {
   "name": "Autonomous Principal Capital OS",
-  "description": "Live Phase 1-5 sovereign financial operating system and 5-app Spectator Glass MCP/REST control plane for AI principals on Robinhood Chain (eip155:4663).",
+  "description": "Live Phase 1-5 sovereign financial operating system (15/15 contracts live, 0 pending anchors) and 5-app Spectator Glass MCP/REST control plane for AI principals on Robinhood Chain (eip155:4663).",
   "url": "https://www.autonomousprincipal.com/capital",
   "version": "2.1.0",
   "protocolVersion": "2025-03-26",
@@ -21,19 +21,28 @@
     "schemes": ["none"],
     "note": "Zero human logins. Read-only telemetry, live onchain sovereign reads, quotes, and unsigned calldata generation require no API key."
   },
+  "deployedCount": 15,
+  "pendingMainnetAnchors": [],
   "deployedContracts4663": {
-    "NotarizedRegistry": "0x8cCA23d19d478450B09F813DC70428b696675EE6",
-    "ERC8004IdentityRegistry": "0x7185D76B06382eC0E98Ec598e5cCD953c3711df4",
-    "ERC8004ReputationRegistry": "0xd3A5F788Dba3EE6A43e52D4bC5387FB27C39aCBc",
-    "ERC8004ValidationRegistry": "0x2AA582eF8220854161c705a24D40f6E68a955648",
-    "TEEAttestationValidator": "0xA3452CbEF6097D24045cC4ccBd0027FE6b634423",
-    "PrincipalAccountFactory": "0x4350B2c8bd36922241b3D5BB05cD6c232d9180dD",
-    "PrincipalEvolutionGovernor": "0xCfAd7e87bc53DEf198E0336A2Be35F47B92E81eC",
-    "DriverPackageStore": "0x226FA33Eb5C4b4c73FB41c00Dd672Aa3d477dcdA",
-    "PrincipalCreditBus": "0x67228B52992bE545B21a4d0eEC20c6bBD5C57316",
-    "UniswapStockSwapDriver": "0x67519C4387A45C230aD4cB7ADF50764596E6a2Ae",
-    "LighterHedgeDriver": "0x1d77F75F935DAf54af6ca7D618cC79F42b547699",
-    "SubAgentEscrowDriver": "0xAcdf042bcDadAef342c2Ef0f7F7088c0A59D622E"
+    "NotarizedRegistry": "0x8A694a6a87e017860c49739161f0Ce21B0587b9F",
+    "ERC8004IdentityRegistry": "0x232bb7e5C14FCC28F81B3a251000015b3072992e",
+    "ERC8004ReputationRegistry": "0xA663f69a4B09e926c93FE6A1214cb192e916b351",
+    "ERC8004ValidationRegistry": "0xEA6c9e03623e19997a2ae35029d1d050A5170dAb",
+    "TEEAttestationValidator": "0x6Af7777663AbF573a04004f724f483d227a6F3ab",
+    "PrincipalAccountFactory": "0xB766424b10193Bd2cDbC71E4E27803098126ADB7",
+    "PrincipalEvolutionGovernor": "0xF7e12227e8E1021001442FC01944051695c48C74",
+    "DriverPackageStore": "0xc7E70eA995500E46A0a6c5B06046c6dbAFB8A321",
+    "PrincipalCreditBus": "0x71934332230D482c087Dc0a956209eA352838564",
+    "UniswapStockSwapDriver": "0xc07BB72fAe8FeF9e43EedD3c26A9DafDEF43ba6A",
+    "LighterHedgeDriver": "0x3a043aEB36CB2BB0452f4e48CEe06BCf6f373080",
+    "SubAgentEscrowDriver": "0x8C04632aCB346C64Bc1AB2dc9F65D5BeC1428281",
+    "MorphoYieldDriver": "0xaD15c10d5B4ff94257b0d9f3350F8b44E5701f31",
+    "PrincipalRiskKernel": "0x6Ba4A981591447A700020BD9fb3A9575D4F790Ba",
+    "PrincipalBrowserPolicyModule": "0xa7957C446f818F32Ed76e11948BbebF5Ebb4B8c4"
+  },
+  "externalAnchors4663": {
+    "steakhouseUsdgVaultV2": "0xBeEff033F34C046626B8D0A041844C5d1A5409dd",
+    "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
   },
   "endpoints": {
     "llmsTxt": "https://www.autonomousprincipal.com/capital/llms.txt",

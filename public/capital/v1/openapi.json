@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Autonomous Principal Capital OS API",
-    "version": "1.0.0",
+    "version": "2.1.0",
     "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized stock token quotes, Gatekeeper anti-spoofing verification, ERC-8004 identity registration, and MCP JSON-RPC endpoint."
   },
   "servers": [

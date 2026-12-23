@@ -119,36 +119,39 @@ function renderObservatory() {
         <span class="pill pos">${esc(sov?.mainnetDeploymentStatus || "LIVE_ON_ROBINHOOD_4663")}</span>
       </div>
       <div class="stats" style="margin-top:8px">
-        <div><span>Spawned Principals</span><b class="mono">${sov?.liveOnchainState?.totalSpawned ?? "—"}</b></div>
-        <div><span>Executed Proposals</span><b class="mono">${sov?.liveOnchainState?.executedProposals ?? "—"}</b></div>
+        <div><span>Live Contracts</span><b class="mono">${contracts.length || "—"}</b></div>
+        <div><span>Pending Anchors</span><b class="mono">${sov ? (sov.pendingMainnetAnchors || []).length : "—"}</b></div>
         <div><span>Graduated</span><b>${sov?.liveOnchainState?.sovereigntyGraduated ? "Yes (Burned)" : "Pre-Graduation"}</b></div>
       </div>
       <div class="scroll-x" style="margin-top:14px">
         <table class="tbl">
           <thead>
-            <tr><th>Target Contract</th><th>Live 4663 Address</th><th>Staged Governance</th></tr>
+            <tr><th>Admin / Gov Contract</th><th>Mode</th><th>Governor / Owner (4663)</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td class="hi">NotarizedRegistry.sol</td>
-              <td class="mono" title="0x8cCA23d19d478450B09F813DC70428b696675EE6">${esc(shortHex("0x8cCA23d19d478450B09F813DC70428b696675EE6"))}</td>
-              <td class="mono">${sov?.liveOnchainState?.gatekeeperPendingGovernance ? esc(shortHex(sov.liveOnchainState.gatekeeperPendingGovernance)) : "Checking…"}</td>
-            </tr>
-            <tr>
-              <td class="hi">TEEAttestationValidator.sol</td>
-              <td class="mono" title="0xA3452CbEF6097D24045cC4ccBd0027FE6b634423">${esc(shortHex("0xA3452CbEF6097D24045cC4ccBd0027FE6b634423"))}</td>
-              <td class="mono">${sov?.liveOnchainState?.teeValidatorPendingGovernance ? esc(shortHex(sov.liveOnchainState.teeValidatorPendingGovernance)) : "Checking…"}</td>
-            </tr>
-            <tr>
-              <td class="hi">DriverPackageStore / CreditBus</td>
-              <td class="mono">${sov?.liveOnchainState?.packagesSubmitted ?? 0} pkgs &middot; ${sov?.liveOnchainState?.reposOpened ?? 0} repos</td>
-              <td><span class="pill pos">Live Onchain</span></td>
-            </tr>
+            ${(sov?.graduation?.handoverTargets || [])
+              .map((h) => {
+                const liveMap = {
+                  "ERC8004IdentityRegistry.sol": sov?.liveOnchainState?.identityRegistryOwner,
+                  "ERC8004ValidationRegistry.sol": sov?.liveOnchainState?.validationRegistryOwner,
+                  "DriverPackageStore.sol": sov?.liveOnchainState?.driverPackageStoreOwner,
+                  "NotarizedRegistry.sol": sov?.liveOnchainState?.gatekeeperPendingGovernance,
+                  "TEEAttestationValidator.sol": sov?.liveOnchainState?.teeValidatorPendingGovernance,
+                };
+                const resolved = liveMap[h.contract];
+                return `
+                  <tr>
+                    <td class="hi mono" title="${esc(h.address)}">${esc(h.contract)}</td>
+                    <td><span class="pill ${h.mode === "transferred" ? "pos" : "gold"}">${h.mode === "transferred" ? "Transferred" : "Two-Step Staged"}</span></td>
+                    <td class="mono" title="${esc(resolved || "")}">${resolved ? esc(shortHex(resolved)) : "Checking…"}</td>
+                  </tr>`;
+              })
+              .join("")}
           </tbody>
         </table>
       </div>
       <p style="margin-top:10px;font-size:12.5px;color:var(--text-3)">
-        12 Sovereign Genesis &amp; ERC-7579 contracts are live on Robinhood Chain (4663). <code>PrincipalRiskKernel</code>, <code>PrincipalBrowserPolicyModule</code>, and <code>MorphoYieldDriver</code> await verified Sequencer Uptime Feed / Morpho USDG vault addresses on <code>4663</code>.
+        ${sov ? `All ${contracts.length} contracts live on Robinhood Chain (4663) · ${(sov.pendingMainnetAnchors || []).length} pending anchors · MorphoYieldDriver wired to verified steakUSDGv2 (${shortHex(sov.externalAnchors?.steakhouseUsdgVaultV2 || "")}).` : "Loading live Sovereign Genesis telemetry…"}
       </p>
     </article>
 
@@ -157,7 +160,7 @@ function renderObservatory() {
         ? `
       <article class="x-item">
         <div class="x-item-head">
-          <h3>Contract Registry (12 Live on 4663 · 2 Pending Anchors)</h3>
+          <h3>Contract Registry (${contracts.length} Live on 4663 · ${(sov?.pendingMainnetAnchors || []).length} Pending)</h3>
           <span class="pill">96 KB Cap (98,304 B)</span>
         </div>
         <div class="scroll-x" style="margin-top:8px">
@@ -173,7 +176,7 @@ function renderObservatory() {
                     <td class="hi mono">${esc(ct.name)}</td>
                     <td class="mono" title="${esc(ct.address || "")}">${ct.address ? esc(shortHex(ct.address)) : "—"}</td>
                     <td class="mono">${fmtInt(ct.bytes)} B (${Number(ct.capPct).toFixed(1)}%)</td>
-                    <td><span class="pill ${ct.address ? "pos" : "gold"}">${ct.address ? "Live" : "Pending Anchor"}</span></td>
+                    <td><span class="pill ${ct.address ? "pos" : "gold"}">${ct.address ? "Live" : "Pending"}</span></td>
                   </tr>`
                 )
                 .join("")}
