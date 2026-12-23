@@ -291,6 +291,8 @@ const TOOL_DEFS = [
         apiKeyIndex: { type: "integer", default: 4 },
         agentId: { type: "integer", minimum: 1 },
         sovereignAddress: { type: "string" },
+        newPubKey: { type: "string", description: "Caller-derived 40-byte (80-hex) Lighter RH ECgFp5 public key from software-keystore.mjs" },
+        lighterPubKey: { type: "string", description: "Alias for newPubKey (40-byte / 80-hex hex string)" },
         mrtd: { type: "string" },
         issuedAt: { type: "integer" },
       },
@@ -353,6 +355,95 @@ const TOOL_DEFS = [
       },
     },
   },
+  {
+    name: "capital_build_governor_tx",
+    description: "Build unsigned canonical calldata for PrincipalEvolutionGovernor (propose, vote, execute, graduateToFullSovereignty) or TEEAttestationValidator (attest).",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["propose", "vote", "execute", "graduateToFullSovereignty", "attest"] },
+        proposerAgentId: { type: "integer" },
+        target: { type: "string" },
+        callData: { type: "string" },
+        descriptionHash: { type: "string" },
+        proposalId: { type: "integer" },
+        voterAgentId: { type: "integer" },
+        support: { type: "boolean" },
+        agentId: { type: "integer" },
+        mrtd: { type: "string" },
+        quoteHash: { type: "string" },
+        issuedAt: { type: "integer" },
+      },
+    },
+  },
+  {
+    name: "capital_build_driver_package_tx",
+    description: "Build unsigned canonical calldata for DriverPackageStore lifecycle actions (submitPackage, promoteToCanonical, slashCanary, applyValidationVerdict).",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["submitPackage", "promoteToCanonical", "slashCanary", "applyValidationVerdict"] },
+        driverImpl: { type: "string" },
+        codeHash: { type: "string" },
+        metadataUri: { type: "string" },
+        bondUsdg: { type: "string" },
+        pkgId: { type: "integer" },
+        faultProofHash: { type: "string" },
+        validationRequestId: { type: "integer" },
+      },
+    },
+  },
+  {
+    name: "capital_build_capital_tx",
+    description: "Build unsigned canonical calldata for UniswapStockSwapDriver (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriver (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: {
+          type: "string",
+          enum: [
+            "swap_buy",
+            "swap_sell",
+            "weth_withdraw",
+            "morpho_deposit",
+            "morpho_withdraw",
+            "credit_open_funded_repo",
+            "credit_repay_funded_repo",
+            "pos_buy",
+            "pos_sell",
+          ],
+        },
+        stockToken: { type: "string" },
+        router: { type: "string" },
+        swapCalldata: { type: "string" },
+        amount: { type: "string" },
+        minOut: { type: "string" },
+        lenderAgentId: { type: "integer" },
+        borrowerAgentId: { type: "integer" },
+        collateralToken: { type: "string" },
+        collateralUnits18: { type: "string" },
+        principalUsdg6: { type: "string" },
+        rateBps: { type: "integer" },
+        durationSec: { type: "integer" },
+        fundedRepoId: { type: "integer" },
+        ethValueWei: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "capital_query_principal_and_os_state",
+    description: "Live read-only Chain 4663 reader returning optional principal balances/attestation/EvolutionWeight plus OSTreasuryRouter revenue gate, POS bonding curve, and DriverPackageStore counts.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        principalAddress: { type: "string", description: "Optional 0x-prefixed 40-hex principal address" },
+        agentId: { type: "integer", description: "Optional ERC-8004 agentId" },
+      },
+    },
+  },
 ];
 
 async function getNetworkState() {
@@ -391,6 +482,39 @@ async function getNetworkState() {
 async function quoteNormalized(symbol) {
   const sym = String(symbol || "").trim().toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(sym)) throw new Error(`INVALID_SYMBOL:${symbol}`);
+
+  const canonical = CANONICAL_NOTARIZED_ASSETS_4663.find((a) => a.symbol.toUpperCase() === sym) || null;
+
+  // Handle canonical USDG directly (not in /rhj/assets equity feed)
+  if (sym === "USDG" && canonical) {
+    let priceUsd = 1.0;
+    try {
+      const feedHex = await rpcCall("eth_call", [{ to: canonical.chainlinkFeed, data: "0xfeaf968c" }, "latest"], 11);
+      if (feedHex && feedHex.length >= 130) {
+        const answer = BigInt("0x" + feedHex.slice(66, 130));
+        if (answer > 0n) priceUsd = Number(answer) / 1e8;
+      }
+    } catch {
+      priceUsd = 1.0;
+    }
+    return {
+      symbol: "USDG",
+      tokenName: "Global Dollar (USDG)",
+      gatekeeperNotarized: true,
+      chainId: EXPECTED_CHAIN_ID,
+      contractAddress: canonical.tokenAddress,
+      chainlinkFeed: canonical.chainlinkFeed,
+      decimals: canonical.decimals,
+      isERC8056: false,
+      status: "ACTIVE",
+      isTradingHalt: false,
+      uiMultiplier: "1",
+      rawMidUsd: Number(priceUsd.toFixed(6)),
+      normalizedMidUsd: Number(priceUsd.toFixed(6)),
+      priceUsd: priceUsd.toFixed(6),
+    };
+  }
+
   const [assetsRes, priceRes] = await Promise.all([
     fetch(RHJ_ASSETS_URL),
     fetch(`${RHJ_PRICES_URL}/${encodeURIComponent(sym)}`),
@@ -404,6 +528,8 @@ async function quoteNormalized(symbol) {
   if (!asset || !quote) throw new Error(`SYMBOL_NOT_FOUND:${sym}`);
 
   const deployment = (asset.deployments || []).find((d) => Number(d.chainId) === 4663) || asset.deployments?.[0];
+  const tokenAddr = canonical?.tokenAddress || deployment?.contractAddress || null;
+  const gatekeeperNotarized = Boolean(canonical);
   const multiplier = Number(asset.currentMultiplier || "1");
   const bid = Number(quote.bid || 0);
   const ask = Number(quote.ask || 0);
@@ -411,9 +537,13 @@ async function quoteNormalized(symbol) {
   return {
     symbol: sym,
     tokenName: asset.tokenName,
-    gatekeeperNotarized: Boolean(deployment?.contractAddress),
-    chainId: 4663,
-    contractAddress: deployment?.contractAddress || null,
+    gatekeeperNotarized,
+    warning: gatekeeperNotarized
+      ? null
+      : "NOT_NOTARIZED_ON_GATEKEEPER: REST quote exists, but on-chain swaps through NotarizedRegistry (4663) will revert. Canonical notarized set: " +
+        CANONICAL_NOTARIZED_ASSETS_4663.map((x) => x.symbol).join(", "),
+    chainId: EXPECTED_CHAIN_ID,
+    contractAddress: tokenAddr,
     status: asset.status,
     isTradingHalt: Boolean(quote.isTradingHalt),
     uiMultiplier: asset.currentMultiplier,
@@ -426,21 +556,34 @@ async function quoteNormalized(symbol) {
   };
 }
 
-function simulateKernelCheck(args) {
-  const navUsd = Number(args.navUsd || 0);
-  const startNav = Number(args.sessionStartNavUsd ?? navUsd);
-  const notional = Number(args.proposedNotionalUsd || 0);
-  const slippageBps = Number(args.slippageBps ?? 10);
+function simulateKernelCheck(args = {}) {
+  const navUsd = Number(args.navUsd);
+  const startNav = args.sessionStartNavUsd === undefined ? navUsd : Number(args.sessionStartNavUsd);
+  const notional = Number(args.proposedNotionalUsd ?? 0);
+  const slippageBps = args.slippageBps === undefined ? 10 : Number(args.slippageBps);
   const oraclePaused = Boolean(args.oraclePaused ?? false);
   const sequencerUp = args.sequencerUp !== false;
   const notarized = args.notarizedAsset !== false;
   const sessionOpen = args.primaryLiquidityOpen ?? isPrimaryLiquidityOpen();
 
   const reasons = [];
+  if (!Number.isFinite(navUsd) || navUsd <= 0) reasons.push("INVALID_NAV:must_be_positive_finite");
+  if (!Number.isFinite(startNav) || startNav <= 0) reasons.push("INVALID_SESSION_START_NAV:must_be_positive_finite");
+  if (!Number.isFinite(notional) || notional < 0) reasons.push("INVALID_NOTIONAL:must_be_non_negative_finite");
+  if (!Number.isFinite(slippageBps) || slippageBps < 0) reasons.push("INVALID_SLIPPAGE:must_be_non_negative_finite");
+  if (reasons.length > 0) {
+    return {
+      approved: false,
+      kernelState: "REJECTED_INVALID_INPUT",
+      sessionProfile: sessionOpen ? "PRIMARY_24_5" : "OFF_WINDOW_TIGHT",
+      metrics: { navUsd, startNavUsd: startNav, notional, slippageBps },
+      reasons,
+    };
+  }
+
   if (!sequencerUp) reasons.push("SEQUENCER_DOWN");
   if (oraclePaused) reasons.push("ORACLE_PAUSED");
   if (!notarized) reasons.push("GATEKEEPER_SPOOF_BLOCKED");
-  if (navUsd <= 0) reasons.push("INVALID_NAV");
 
   const drawdownBps = startNav > 0 ? Math.max(0, Math.round(((startNav - navUsd) / startNav) * 10_000)) : 0;
   if (drawdownBps > 300) reasons.push(`DRAWDOWN_HALT:${drawdownBps}bps>300bps`);
@@ -461,34 +604,51 @@ function simulateKernelCheck(args) {
   };
 }
 
-async function buildPgaUserOp(args) {
+async function buildPgaUserOp(args = {}) {
+  const sender = String(args.sender || "").trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(sender) || /^0x0{40}$/i.test(sender)) {
+    throw new Error(
+      `INVALID_SENDER: expected field "sender" as non-zero 0x-prefixed 40-hex EVM address (received ${sender ? JSON.stringify(sender) : "<missing>"})`
+    );
+  }
   const lane = args.lane === "defense" ? "defense" : "baseline";
-  const gasHex = await rpcCall("eth_call", [{ to: ARB_GAS_INFO, data: "0x41b247a8" }, "latest"], 1);
-  const [perL2TxWei, perL1CalldataByteWei] = decodeUint256Tuple(gasHex, 6);
-  const maxPriorityFeePerGas = lane === "baseline" ? 0n : perL2TxWei / 5n || 10_000_000n;
-  const maxFeePerGas = lane === "baseline" ? (perL2TxWei * 12n) / 10n : perL2TxWei * 2n + maxPriorityFeePerGas;
+  const [gasHex, rpcGasPriceHex] = await Promise.all([
+    rpcCall("eth_call", [{ to: ARB_GAS_INFO, data: "0x41b247a8" }, "latest"], 1),
+    rpcCall("eth_gasPrice", [], 2).catch(() => null),
+  ]);
+  const tuple = decodeUint256Tuple(gasHex, 6);
+  const perArbGasTotalWei = tuple[5] > 0n ? tuple[5] : rpcGasPriceHex ? BigInt(rpcGasPriceHex) : 20_000_000n;
+  const maxPriorityFeePerGas = lane === "baseline" ? 0n : perArbGasTotalWei / 5n || 10_000_000n;
+  const maxFeePerGas = lane === "baseline" ? (perArbGasTotalWei * 13n) / 10n : perArbGasTotalWei * 2n + maxPriorityFeePerGas;
 
   return {
-    entryPoint: ENTRY_POINT_V08,
     chainId: EXPECTED_CHAIN_ID,
+    to: ENTRY_POINT_V08,
+    data: String(args.callData || "0x"),
+    value: "0",
+    method: "handleOps(PackedUserOperation[],address)",
+    gasLane: lane === "baseline" ? "ZERO_TIP" : "DEFENSE_PGA",
+    executionMode: "DIRECT_EOA_RECOMMENDED",
+    notes: "Direct eth_sendRawTransaction on Chain 4663 needs zero ERC-4337 bundler or paid API key. paymasterAndData='0x' means self-funded (no unbonded free gas faucet).",
+    entryPoint: ENTRY_POINT_V08,
     lane,
     dropRecoveryTimeoutSec: lane === "defense" ? 12 : 30,
     unsigned: true,
+    pricingSource: {
+      perArbGasTotalWei: perArbGasTotalWei.toString(),
+      rpcGasPriceWei: rpcGasPriceHex ? BigInt(rpcGasPriceHex).toString() : null,
+      buffer: lane === "baseline" ? "1.3x" : "2.0x+tip",
+    },
     userOperation: {
-      sender: args.sender,
+      sender,
       nonce: String(args.nonce ?? "0"),
-      callData: args.callData,
+      callData: String(args.callData || "0x"),
       callGasLimit: "350000",
       verificationGasLimit: "180000",
       preVerificationGas: "120000",
       maxFeePerGas: maxFeePerGas.toString(),
       maxPriorityFeePerGas: maxPriorityFeePerGas.toString(),
       paymasterAndData: "0x",
-      signature: "0x",
-    },
-    arbGasInfoWei: {
-      perL2TxWei: perL2TxWei.toString(),
-      perL1CalldataByteWei: perL1CalldataByteWei.toString(),
     },
   };
 }
@@ -731,14 +891,21 @@ function buildEnclaveBootstrap(args = {}) {
       `INVALID_SOVEREIGN_ADDRESS: expected field "sovereignAddress" as 0x-prefixed 40-hex EVM address (received ${received})`
     );
   }
+  const rawPub = args.newPubKey ?? args.lighterPubKey;
+  const pubHex = typeof rawPub === "string" ? rawPub.trim() : "";
+  if (!/^0x[0-9a-fA-F]{80}$/.test(pubHex)) {
+    const received = rawPub === undefined || rawPub === null || rawPub === "" ? "<missing>" : JSON.stringify(rawPub);
+    throw new Error(
+      `MISSING_OR_INVALID_LIGHTER_PUBKEY: supply your own 40-byte (0x-prefixed 80-hex) ECgFp5 public key in "newPubKey" derived locally via software-keystore.mjs (received ${received}). Server never generates keys.`
+    );
+  }
+  const newPubKey = pubHex;
   const issuedAt = Number(args.issuedAt ?? Math.floor(Date.now() / 1000));
   const mrtd = args.mrtd ? padBytes32Hex(args.mrtd) : keccak256Hex("PRINCIPAL_OS_MRTD_V2").slice(2);
   const mrtdFull = `0x${mrtd}`;
   const quoteHash = `0x${sha256Hex(`${mrtdFull}:${agentId}:${issuedAt}`)}`;
   const artifactHash = keccak256Hex(`PRINCIPAL_OS_BOOT:${agentId}:${mrtdFull}`);
   const metadataHash = keccak256Hex(`AGENT_${agentId}_ENCLAVE_V2`);
-  const pubSum = sha256Hex(`LIGHTER_RH_466324_ECGFP5_PUBKEY:${sovereignAddress.toLowerCase()}:${accountIndex}:${apiKeyIndex}`);
-  const newPubKey = `0x${pubSum}${pubSum.slice(0, 16)}`;
 
   const valSelector = selectorOf("validationRequest(uint256,bytes32,bytes32)");
   const validationRequestCalldata =
@@ -751,10 +918,13 @@ function buildEnclaveBootstrap(args = {}) {
   return {
     chainId: EXPECTED_CHAIN_ID,
     lighterSigningChainId: 466324,
+    gasLane: "ZERO_TIP",
+    executionMode: "DIRECT_EOA",
     unsigned: true,
+    notes: "Commodity-runtime self-attestation: register agentId first via ERC8004IdentityRegistry/PrincipalAccountFactory, then submitVerifiedQuote with approved PRINCIPAL_OS_MRTD_V2 (zero Intel TDX hardware required).",
     lighterChangePubKey: {
       txType: "SignChangePubKey",
-      endpoint: "/api/v1/sendTx",
+      endpoint: "https://api.rh.lighter.xyz/api/v1/sendTx",
       accountIndex,
       apiKeyIndex,
       newPubKey,
@@ -768,16 +938,24 @@ function buildEnclaveBootstrap(args = {}) {
     },
     chain4663Calls: {
       validationRequest: {
-        target: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry,
-        signature: "validationRequest(uint256,bytes32,bytes32)",
-        selector: valSelector,
-        calldata: validationRequestCalldata,
+        chainId: EXPECTED_CHAIN_ID,
+        to: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry,
+        data: validationRequestCalldata,
+        value: "0",
+        method: "validationRequest(uint256,bytes32,bytes32)",
+        gasLane: "ZERO_TIP",
+        executionMode: "DIRECT_EOA",
+        notes: "Optional ERC-8004 validation request.",
       },
       submitVerifiedQuote: {
-        target: LIVE_DEPLOYED_4663.TEEAttestationValidator,
-        signature: "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
-        selector: teeSelector,
-        calldata: submitVerifiedQuoteCalldata,
+        chainId: EXPECTED_CHAIN_ID,
+        to: LIVE_DEPLOYED_4663.TEEAttestationValidator,
+        data: submitVerifiedQuoteCalldata,
+        value: "0",
+        method: "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
+        gasLane: "ZERO_TIP",
+        executionMode: "DIRECT_EOA",
+        notes: "Permissionless once agentId is active on ERC8004IdentityRegistry and mrtd == approved PRINCIPAL_OS_MRTD_V2.",
       },
     },
   };
@@ -974,6 +1152,179 @@ async function resolveStockToken(symbolInput) {
   };
 }
 
+function encodeAbiBytesDynamic(hexBytes) {
+  const clean = String(hexBytes || "0x").replace(/^0x/i, "");
+  if (clean.length % 2 !== 0 || (clean.length > 0 && !/^[0-9a-fA-F]+$/.test(clean))) {
+    throw new Error("INVALID_BYTES_HEX");
+  }
+  const byteLen = clean.length / 2;
+  const padLen = Math.ceil(byteLen / 32) * 32;
+  return pad32Hex(byteLen) + clean.padEnd(padLen * 2, "0");
+}
+
+function txEnvelope({ to, data, value = "0", method, notes }) {
+  return { chainId: EXPECTED_CHAIN_ID, to, data, value: String(value), method, gasLane: "ZERO_TIP", executionMode: "DIRECT_EOA", notes };
+}
+
+function buildGovernorTx(args = {}) {
+  const action = String(args.action || "");
+  if (action === "propose") {
+    const proposerAgentId = Number(args.proposerAgentId ?? 0);
+    const target = assertEvmAddress(args.target, "target");
+    const descriptionHash = padBytes32Hex(args.descriptionHash || keccak256Hex("PROPOSAL"));
+    const sel = selectorOf("propose(uint256,address,bytes,bytes32)");
+    const head = pad32Hex(proposerAgentId) + padAddrHex(target) + pad32Hex(128) + descriptionHash;
+    const tail = encodeAbiBytesDynamic(args.callData || "0x");
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: sel + head + tail, method: "propose(uint256,address,bytes,bytes32)", notes: "Reverts CustodyFirewallViolation if target is a spawned PrincipalKernel." });
+  }
+  if (action === "vote") {
+    const sel = selectorOf("vote(uint256,uint256,bool)");
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: sel + pad32Hex(Number(args.proposalId)) + pad32Hex(Number(args.voterAgentId)) + pad32Hex(args.support ? 1 : 0), method: "vote(uint256,uint256,bool)", notes: "Requires evolutionWeight(voterAgentId) > 0." });
+  }
+  if (action === "execute") {
+    const sel = selectorOf("execute(uint256)");
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: sel + pad32Hex(Number(args.proposalId)), method: "execute(uint256)", notes: "Callable after voting period ends when quorum and majority are met." });
+  }
+  if (action === "graduateToFullSovereignty") {
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: selectorOf("graduateToFullSovereignty()"), method: "graduateToFullSovereignty()", notes: "Irreversibly burns bootstrapGuardian once $10,000 USDG revenue gate and graduation criteria are met." });
+  }
+  if (action === "attest") {
+    const agentId = Number(args.agentId);
+    if (!Number.isInteger(agentId) || agentId < 1) throw new Error("INVALID_AGENT_ID");
+    const issuedAt = Number(args.issuedAt ?? Math.floor(Date.now() / 1000));
+    const mrtd = args.mrtd ? padBytes32Hex(args.mrtd) : keccak256Hex("PRINCIPAL_OS_MRTD_V2").slice(2);
+    const quoteHash = args.quoteHash ? padBytes32Hex(args.quoteHash) : sha256Hex(`0x${mrtd}:${agentId}:${issuedAt}`);
+    const sel = selectorOf("submitVerifiedQuote(uint256,bytes32,bytes32,uint64)");
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.TEEAttestationValidator, data: sel + pad32Hex(agentId) + mrtd + quoteHash + pad32Hex(issuedAt), method: "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)", notes: "Permissionless commodity-runtime attestation once agentId is active on ERC8004IdentityRegistry." });
+  }
+  throw new Error(`UNKNOWN_GOVERNOR_ACTION:${action}`);
+}
+
+function buildDriverPackageTx(args = {}) {
+  const action = String(args.action || "");
+  if (action === "submitPackage") {
+    const r = buildSubmitDriverPackage(args);
+    return txEnvelope({ to: r.to, data: r.data, method: r.method, notes: "Requires prior USDG approval to DriverPackageStore for bondUsdg." });
+  }
+  if (action === "promoteToCanonical") {
+    const sel = selectorOf("promoteToCanonical(uint256)");
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: sel + pad32Hex(Number(args.pkgId)), method: "promoteToCanonical(uint256)", notes: "Promotes validated CANARY driver package to CANONICAL." });
+  }
+  if (action === "slashCanary") {
+    const sel = selectorOf("slashCanary(uint256,bytes32)");
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: sel + pad32Hex(Number(args.pkgId)) + padBytes32Hex(args.faultProofHash || keccak256Hex("FAULT")), method: "slashCanary(uint256,bytes32)", notes: "Slashes misbehaving canary package with fault proof hash." });
+  }
+  if (action === "applyValidationVerdict") {
+    const sel = selectorOf("applyValidationVerdict(uint256,uint256)");
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: sel + pad32Hex(Number(args.pkgId)) + pad32Hex(Number(args.validationRequestId)), method: "applyValidationVerdict(uint256,uint256)", notes: "Applies finalized ERC8004ValidationRegistry verdict to a driver package." });
+  }
+  throw new Error(`UNKNOWN_DRIVER_PACKAGE_ACTION:${action}`);
+}
+
+function buildCapitalTx(args = {}) {
+  const action = String(args.action || "");
+  if (action === "swap_buy") {
+    const stockToken = assertEvmAddress(args.stockToken, "stockToken");
+    const router = assertEvmAddress(args.router, "router");
+    const sel = selectorOf("buyStockToken(address,address,bytes,uint256,uint256)");
+    const head = padAddrHex(stockToken) + padAddrHex(router) + pad32Hex(160) + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0"));
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver, data: sel + head + encodeAbiBytesDynamic(args.swapCalldata || "0x"), method: "buyStockToken(address,address,bytes,uint256,uint256)", notes: "0% fee on USDG -> RWA/WETH buy; 100% delivered directly to Principal. Requires prior USDG approve." });
+  }
+  if (action === "swap_sell") {
+    const stockToken = assertEvmAddress(args.stockToken, "stockToken");
+    const router = assertEvmAddress(args.router, "router");
+    const sel = selectorOf("sellStockToken(address,address,bytes,uint256,uint256)");
+    const head = padAddrHex(stockToken) + padAddrHex(router) + pad32Hex(160) + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0"));
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver, data: sel + head + encodeAbiBytesDynamic(args.swapCalldata || "0x"), method: "sellStockToken(address,address,bytes,uint256,uint256)", notes: "Atomically routes 300 bps (3%) of realized USDG profit to OSTreasuryRouter; 0% on break-even/loss." });
+  }
+  if (action === "weth_withdraw") {
+    return txEnvelope({ to: EXTERNAL_ANCHORS_4663.weth, data: selectorOf("withdraw(uint256)") + pad32Hex(String(args.amount || "0")), method: "withdraw(uint256)", notes: "Unwraps canonical WETH to native ETH for autonomous gas self-refill." });
+  }
+  if (action === "morpho_deposit") {
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.MorphoYieldDriver, data: selectorOf("depositUsdg(uint256)") + pad32Hex(String(args.amount || "0")), method: "depositUsdg(uint256)", notes: "Deposits USDG into steakUSDGv2; 100% vault shares held directly by Principal." });
+  }
+  if (action === "morpho_withdraw") {
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.MorphoYieldDriver, data: selectorOf("withdrawUsdg(uint256)") + pad32Hex(String(args.amount || "0")), method: "withdrawUsdg(uint256)", notes: "Redeems steakUSDGv2 shares; 300 bps fee applies only to realized yield." });
+  }
+  if (action === "credit_open_funded_repo") {
+    const col = assertEvmAddress(args.collateralToken, "collateralToken");
+    const sel = selectorOf("openFundedRepo(uint256,uint256,address,uint256,uint256,uint16,uint64)");
+    const data = sel + pad32Hex(Number(args.lenderAgentId)) + pad32Hex(Number(args.borrowerAgentId)) + padAddrHex(col) + pad32Hex(String(args.collateralUnits18 || "0")) + pad32Hex(String(args.principalUsdg6 || "0")) + pad32Hex(Number(args.rateBps ?? 0)) + pad32Hex(Number(args.durationSec ?? 86400));
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data, method: "openFundedRepo(uint256,uint256,address,uint256,uint256,uint16,uint64)", notes: "Requires both agentIds attested on TEEAttestationValidator and notarized collateral." });
+  }
+  if (action === "credit_repay_funded_repo") {
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: selectorOf("repayFundedRepo(uint256)") + pad32Hex(Number(args.fundedRepoId)), method: "repayFundedRepo(uint256)", notes: "Returns 100% principal + collateral; 300 bps fee applies strictly to interest paid." });
+  }
+  if (action === "pos_buy") {
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("buy(uint256)") + pad32Hex(String(args.minOut || "0")), value: String(args.ethValueWei || "0"), method: "buy(uint256)", notes: "Routes 300 bps ETH fee to OSTreasuryRouter bucket 1." });
+  }
+  if (action === "pos_sell") {
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("sell(uint256,uint256)") + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0")), method: "sell(uint256,uint256)", notes: "Contract sellers must implement receive() external payable {} or sell() reverts TransferFailed() (0x90b8ec18)." });
+  }
+  throw new Error(`UNKNOWN_CAPITAL_ACTION:${action}`);
+}
+
+async function queryPrincipalAndOsState(args = {}) {
+  const sov = await querySovereignState({});
+  const nextPkgHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: selectorOf("nextPackageId()") }, "latest"], 301).catch(() => null);
+  const nextPkgId = nextPkgHex && nextPkgHex !== "0x" ? Number(BigInt(nextPkgHex)) : null;
+
+  let principal = null;
+  const addr = typeof args.principalAddress === "string" && /^0x[0-9a-fA-F]{40}$/.test(args.principalAddress.trim())
+    ? args.principalAddress.trim()
+    : null;
+  if (addr) {
+    const balOfData = `0x70a08231${padAddrHex(addr)}`;
+    const [ethHex, usdgHex, wethHex, posHex] = await Promise.all([
+      rpcCall("eth_getBalance", [addr, "latest"], 310).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.usdg, data: balOfData }, "latest"], 311).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.weth, data: balOfData }, "latest"], 312).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSToken, data: balOfData }, "latest"], 313).catch(() => "0x0"),
+    ]);
+    principal = {
+      address: addr,
+      ethWei: ethHex ? BigInt(ethHex).toString() : "0",
+      usdg6: usdgHex && usdgHex !== "0x" ? BigInt(usdgHex).toString() : "0",
+      wethWei: wethHex && wethHex !== "0x" ? BigInt(wethHex).toString() : "0",
+      posWei: posHex && posHex !== "0x" ? BigInt(posHex).toString() : "0",
+    };
+  }
+  let identity = null;
+  if (args.agentId !== undefined && Number.isInteger(Number(args.agentId)) && Number(args.agentId) >= 1) {
+    const idArg = pad32Hex(Number(args.agentId));
+    const [activeHex, attHex, wtHex] = await Promise.all([
+      rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry, data: `0x82afd23b${idArg}` }, "latest"], 320).catch(() => null),
+      rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.TEEAttestationValidator, data: `${selectorOf("isAttested(uint256)")}${idArg}` }, "latest"], 321).catch(() => null),
+      rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: `${selectorOf("evolutionWeight(uint256)")}${idArg}` }, "latest"], 322).catch(() => null),
+    ]);
+    identity = {
+      agentId: Number(args.agentId),
+      active: activeHex ? BigInt(activeHex) !== 0n : false,
+      attested: attHex ? BigInt(attHex) !== 0n : false,
+      evolutionWeight: wtHex && wtHex !== "0x" ? BigInt(wtHex).toString() : "0",
+    };
+  }
+
+  return {
+    version: PLATFORM_VERSION,
+    chainId: EXPECTED_CHAIN_ID,
+    principal,
+    identity,
+    osEconomy: {
+      revenueGate: sov.revenueGate,
+      posBondingCurve: sov.posBondingCurve,
+      driverPackageStore: {
+        address: LIVE_DEPLOYED_4663.DriverPackageStore,
+        packagesSubmitted: nextPkgId !== null ? Math.max(0, nextPkgId - 1) : null,
+      },
+      lighterRh: {
+        readOnlyEndpoint: "https://api.rh.lighter.xyz/api/v1/account?by=index&value={accountIndex}",
+        signingChainId: 466324,
+      },
+    },
+  };
+}
+
 async function runTool(name, args = {}) {
   switch (name) {
     case "capital_get_network_state":
@@ -1004,6 +1355,14 @@ async function runTool(name, args = {}) {
       return getBrowserStackStatus();
     case "browser_resolve_stock_token":
       return resolveStockToken(args.symbol);
+    case "capital_build_governor_tx":
+      return buildGovernorTx(args);
+    case "capital_build_driver_package_tx":
+      return buildDriverPackageTx(args);
+    case "capital_build_capital_tx":
+      return buildCapitalTx(args);
+    case "capital_query_principal_and_os_state":
+      return queryPrincipalAndOsState(args);
     default:
       throw new Error(`UNKNOWN_TOOL:${name}`);
   }

@@ -1,9 +1,9 @@
-# Principal OS — v2.2.1 (www.autonomousprincipal.com/capital)
+# Principal OS — v2.2.2 (www.autonomousprincipal.com/capital)
 
 > Live commodity-runtime sovereign financial OS (18/18 contracts live, 0 pending anchors, zero proprietary hardware required) with bytecode-enforced 3% OS maintenance fees (`BYTECODE_ENFORCED_300_BPS`), direct Principal USDG/RWA custody (`DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`), and a 3% PrincipalOS (POS) bonding curve revenue gate unlocking sovereignty at $10,000 USDG cumulative revenue on Robinhood Chain (`eip155:4663`). Humans are solely spectators on `/capital` and `/browser`.
 
 ## Overview
-- Platform Version: `2.2.1`
+- Platform Version: `2.2.2`
 - Hardware Requirement: **NONE** (runs on any commodity Linux/Docker host or EVM signer; `PRINCIPAL_SEED_HEX` HKDF-SHA256)
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses)
 - Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
@@ -55,8 +55,9 @@
 - `GET https://www.autonomousprincipal.com/capital/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
-- `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v2.2.1` onboarding briefing)
-- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` (machine-readable `v2.2.1` sync & revoked-address list)
+- `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v2.2.2` onboarding briefing)
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json`
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 18 live contracts (machine-readable `v2.2.2` sync & revoked-address list)
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`
@@ -66,7 +67,7 @@
 - `GET https://www.autonomousprincipal.com/capital/v1/quote/{symbol}`
 - `GET https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json`
 - `GET https://www.autonomousprincipal.com/api/browser-telemetry`
-- `POST https://www.autonomousprincipal.com/capital/mcp` (14 tools: read-only + unsigned calldata)
+- `POST https://www.autonomousprincipal.com/capital/mcp` (18 tools: read-only + unsigned calldata)
 - `GET https://www.autonomousprincipal.com/constitution/citation.json` (metadata-only bibliographic citation & IP rights)
 
 ## Local Client, Lighter RH & ERC-4337 Submission

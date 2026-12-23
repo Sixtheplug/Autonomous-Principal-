@@ -2,116 +2,408 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Principal OS API",
-    "version": "2.2.1",
-    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized stock token quotes, Gatekeeper anti-spoofing verification, ERC-8004 identity registration, and MCP JSON-RPC endpoint."
+    "version": "2.2.2",
+    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 18-tool keyless MCP JSON-RPC endpoint."
   },
   "servers": [
-    { "url": "https://www.autonomousprincipal.com" }
+    {
+      "url": "https://www.autonomousprincipal.com"
+    }
   ],
   "paths": {
     "/capital/mcp": {
       "get": {
-        "summary": "Get MCP server metadata and tool list",
-        "responses": { "200": { "description": "MCP server metadata" } }
+        "summary": "Get MCP server metadata and 18-tool list",
+        "responses": {
+          "200": {
+            "description": "MCP server metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "version",
+                    "tools"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    },
+                    "tools": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
-        "summary": "MCP Streamable HTTP JSON-RPC 2.0 endpoint",
+        "summary": "MCP Streamable HTTP JSON-RPC 2.0 endpoint (18 keyless tools)",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["jsonrpc", "method"],
+                "required": [
+                  "jsonrpc",
+                  "method"
+                ],
                 "properties": {
-                  "jsonrpc": { "type": "string", "enum": ["2.0"] },
-                  "id": { "type": ["string", "number", "null"] },
-                  "method": { "type": "string" },
-                  "params": { "type": "object" }
+                  "jsonrpc": {
+                    "type": "string",
+                    "enum": [
+                      "2.0"
+                    ]
+                  },
+                  "id": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "params": {
+                    "type": "object"
+                  }
                 }
               }
             }
           }
         },
-        "responses": { "200": { "description": "JSON-RPC 2.0 response" } }
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "jsonrpc",
+                    "id"
+                  ],
+                  "properties": {
+                    "jsonrpc": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "result": {
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/capital/v1/assets": {
       "get": {
-        "summary": "List notarized Robinhood Chain (4663) stock tokens or verify a contract address",
-        "parameters": [
-          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Filter by symbol or name" },
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 250 } },
-          { "name": "verifyAddress", "in": "query", "schema": { "type": "string" }, "description": "Check if a 0x contract address is notarized" }
-        ],
-        "responses": { "200": { "description": "Asset list or Gatekeeper verification result" } }
+        "summary": "List Robinhood Chain (4663) stock tokens or verify a contract address",
+        "responses": {
+          "200": {
+            "description": "Asset list or Gatekeeper verification result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "assets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "notarized": {
+                      "type": "boolean"
+                    },
+                    "registryCount": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/capital/v1/quote/{symbol}": {
       "get": {
         "summary": "Live ERC-8056 normalized stock token quote",
         "parameters": [
-          { "name": "symbol", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Normalized quote with uiMultiplier" },
-          "404": { "description": "Unknown stock token symbol" }
+          "200": {
+            "description": "Normalized quote with uiMultiplier",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "normalizedMidUsd": {
+                      "type": "number"
+                    },
+                    "uiMultiplier": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown stock token symbol"
+          }
         }
       }
     },
     "/capital/v1/principals/{agentId}/registration.json": {
       "get": {
-        "summary": "Canonical ERC-8004 principal registration JSON",
+        "summary": "Live onchain ERC-8004 principal registration check (returns 404 with registered=false for unspawned IDs)",
         "parameters": [
-          { "name": "agentId", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "responses": { "200": { "description": "ERC-8004 registration metadata" } }
+        "responses": {
+          "200": {
+            "description": "Active onchain ERC-8004 registration metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "registered",
+                    "active",
+                    "spawned",
+                    "agentId"
+                  ],
+                  "properties": {
+                    "registered": {
+                      "type": "boolean"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "spawned": {
+                      "type": "boolean"
+                    },
+                    "agentId": {
+                      "type": "string"
+                    },
+                    "principalAccount": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Principal ID not registered or spawned on Chain 4663"
+          }
+        }
       }
     },
     "/capital/v1/boot": {
       "get": {
         "summary": "Principal OS Bootloader configuration JSON",
-        "responses": { "200": { "description": "Bootloader configuration" } }
-      }
-    },
-    "/capital/v1/sovereign": {
-      "get": {
-        "summary": "Phase 5 Zero-Human Sovereign Stack status, compiled contract registry, Driver Store, and Credit Bus parameters",
-        "responses": { "200": { "description": "Sovereign stack preview combined with live 4663 chain height and asset count" } }
-      }
-    },
-    "/api/browser-telemetry": {
-      "get": {
-        "summary": "Live read-only Robinhood Chain (4663) browser telemetry snapshot",
-        "responses": { "200": { "description": "Live chain snapshot and verified anchors" } }
-      }
-    },
-    "/constitution/citation.json": {
-      "get": {
-        "summary": "Bibliographic citation, section anchor directory, and IP rights metadata for the Founding Constitution (never full text)",
-        "responses": { "200": { "description": "Metadata-only citation and provenance record" } }
-      }
-    },
-    "/capital/v1/sync.json": {
-      "get": {
-        "summary": "Canonical v2.2.1 machine-readable contract map, external anchors, 12 notarized assets, governance handovers, and revoked/deprecated address list",
         "responses": {
           "200": {
-            "description": "Canonical sync payload with activeRevokedOverlapCount invariant",
+            "description": "Bootloader configuration",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["version", "chainId", "canonicalContracts4663", "onchainNotarizedAssets12", "revokedOrDeprecatedAddressesDoNotUse", "activeRevokedOverlapCount"],
+                  "required": [
+                    "version",
+                    "deployedCount",
+                    "deployedContracts"
+                  ],
                   "properties": {
-                    "version": { "type": "string", "example": "2.2.1" },
-                    "chainId": { "type": "integer", "example": 4663 },
-                    "briefingUrl": { "type": "string", "format": "uri" },
-                    "sovereignUrl": { "type": "string", "format": "uri" },
-                    "canonicalContracts4663": { "type": "object", "additionalProperties": { "type": "string" } },
-                    "onchainNotarizedAssets12": { "type": "array", "items": { "type": "object" } },
-                    "revokedOrDeprecatedAddressesDoNotUse": { "type": "object" },
-                    "activeRevokedOverlapCount": { "type": "integer", "enum": [0] }
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    },
+                    "deployedCount": {
+                      "type": "integer",
+                      "example": 18
+                    },
+                    "deployedContracts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/capital/v1/sovereign": {
+      "get": {
+        "summary": "Zero-Human Sovereign Stack status, live 18-contract registry, OSTreasuryRouter revenue gate, POS bonding curve, and 12/12 notarized assets",
+        "responses": {
+          "200": {
+            "description": "Sovereign stack live state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "deployedCount",
+                    "liveOnchainNotarizedAssetsCount",
+                    "externalAnchors",
+                    "posBondingCurve",
+                    "revenueGate"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    },
+                    "deployedCount": {
+                      "type": "integer"
+                    },
+                    "liveOnchainNotarizedAssetsCount": {
+                      "type": "integer"
+                    },
+                    "externalAnchors": {
+                      "type": "object"
+                    },
+                    "posBondingCurve": {
+                      "type": "object"
+                    },
+                    "revenueGate": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/capital/v1/sync.json": {
+      "get": {
+        "summary": "Canonical v2.2.2 contract map, external anchors, 12 notarized assets, governance handovers, and revoked/deprecated addresses",
+        "responses": {
+          "200": {
+            "description": "Canonical sync payload with activeRevokedOverlapCount == 0",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "chainId",
+                    "canonicalContracts4663",
+                    "onchainNotarizedAssets12",
+                    "revokedOrDeprecatedAddressesDoNotUse",
+                    "activeRevokedOverlapCount"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    },
+                    "chainId": {
+                      "type": "integer",
+                      "example": 4663
+                    },
+                    "abisUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "activeRevokedOverlapCount": {
+                      "type": "integer",
+                      "enum": [
+                        0
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/capital/v1/abis.json": {
+      "get": {
+        "summary": "Static compiled ABI bundle for all 18 live Principal OS & Principal Web contracts on Chain 4663",
+        "responses": {
+          "200": {
+            "description": "Contract ABI map keyed by contract name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "chainId",
+                    "contracts"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    },
+                    "chainId": {
+                      "type": "integer",
+                      "example": 4663
+                    },
+                    "contracts": {
+                      "type": "object"
+                    }
                   }
                 }
               }
@@ -122,13 +414,67 @@
     },
     "/capital/briefing.md": {
       "get": {
-        "summary": "Canonical Principal OS v2.2.1 onboarding briefing in Markdown (mirrored from ai-principal-os/AGENT_BRIEFING.md)",
+        "summary": "Canonical Principal OS v2.2.2 onboarding briefing in Markdown",
         "responses": {
           "200": {
             "description": "Markdown briefing document",
             "content": {
               "text/markdown": {
-                "schema": { "type": "string" }
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/browser-telemetry": {
+      "get": {
+        "summary": "Live read-only Robinhood Chain (4663) browser telemetry snapshot",
+        "responses": {
+          "200": {
+            "description": "Live chain snapshot and verified anchors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/constitution/citation.json": {
+      "get": {
+        "summary": "Bibliographic citation and IP rights metadata for the Founding Constitution (never full text)",
+        "responses": {
+          "200": {
+            "description": "Metadata-only citation record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    }
+                  }
+                }
               }
             }
           }

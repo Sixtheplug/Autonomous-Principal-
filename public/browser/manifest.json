@@ -1,9 +1,9 @@
 {
   "name": "Principal Web",
   "shortName": "principal-web",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "browserTestSuite": "20/20 Pass",
-  "osTestSuite": "26/26 Pass",
+  "osTestSuite": "27/27 Pass",
   "status": "LIVE_ON_ROBINHOOD_4663",
   "network": "Robinhood Chain Mainnet",
   "caip2": "eip155:4663",
@@ -16,7 +16,7 @@
   "custodyModel": "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA",
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
   "autonomousGasRefillAsset": "WETH",
-  "hardwareRequirement": "NONE — commodity Linux/Docker or any EVM signer",
+  "hardwareRequirement": "NONE \u2014 commodity Linux/Docker or any EVM signer",
   "deployedCount": 18,
   "notarizedAssetsCount": 12,
   "pendingMainnetAnchors": [],
@@ -95,6 +95,7 @@
     "openApi": "https://www.autonomousprincipal.com/openapi.json",
     "sync": "https://www.autonomousprincipal.com/capital/v1/sync.json",
     "sovereign": "https://www.autonomousprincipal.com/capital/v1/sovereign",
-    "briefing": "https://www.autonomousprincipal.com/capital/briefing.md"
+    "briefing": "https://www.autonomousprincipal.com/capital/briefing.md",
+    "abis": "https://www.autonomousprincipal.com/capital/v1/abis.json"
   }
 }

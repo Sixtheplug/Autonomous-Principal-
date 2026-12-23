@@ -86,6 +86,7 @@ export default async function handler(req, res) {
     gasLane: "maxPriorityFeePerGas=0",
     briefingUrl: "https://www.autonomousprincipal.com/capital/briefing.md",
     sovereignUrl: "https://www.autonomousprincipal.com/capital/v1/sovereign",
+    abisUrl: "https://www.autonomousprincipal.com/capital/v1/abis.json",
     llmsTxtUrl: "https://www.autonomousprincipal.com/capital/llms.txt",
     agentCardUrl: "https://www.autonomousprincipal.com/.well-known/agent-card.json",
     status: "LIVE_ON_ROBINHOOD_4663",

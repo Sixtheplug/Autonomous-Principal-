@@ -140,13 +140,17 @@ export default async function handler(req, res) {
         revenueGate: REVENUE_GATE_CONFIG,
         posTokenConfig: POS_TOKEN_CONFIG,
         deployedCount: Object.keys(DEPLOYED_4663).length,
-        deployedContracts: DEPLOYED_ADDRESS_MAP,
+        deployedContracts: Object.entries(DEPLOYED_4663).map(([name, info]) => ({ name, ...info })),
+        deployedContractsMap: DEPLOYED_ADDRESS_MAP,
         pendingMainnetAnchors: [],
         mcpEndpoint: "https://www.autonomousprincipal.com/capital/mcp",
         llmsTxt: "https://www.autonomousprincipal.com/capital/llms.txt",
         agentCard: "https://www.autonomousprincipal.com/.well-known/agent-card.json",
         openApi: "https://www.autonomousprincipal.com/capital/v1/openapi.json",
+        abisEndpoint: "https://www.autonomousprincipal.com/capital/v1/abis.json",
         sovereignEndpoint: "https://www.autonomousprincipal.com/capital/v1/sovereign",
+        syncEndpoint: "https://www.autonomousprincipal.com/capital/v1/sync.json",
+        briefingEndpoint: "https://www.autonomousprincipal.com/capital/briefing.md",
         assetsEndpoint: "https://www.autonomousprincipal.com/capital/v1/assets",
         quoteTemplate: "https://www.autonomousprincipal.com/capital/v1/quote/{symbol}",
         x402: { version: "v2", allowedAssets: ["USDG", "USDC"] },
@@ -156,16 +160,54 @@ export default async function handler(req, res) {
     }
 
     if (route === "registration") {
-      const agentId = String(req.query?.agentId || url.searchParams.get("agentId") || "1");
-      res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+      const agentIdStr = String(req.query?.agentId || url.searchParams.get("agentId") || "").trim();
+      if (!/^\d+$/.test(agentIdStr)) {
+        return res.status(400).json({
+          error: "INVALID_AGENT_ID",
+          registered: false,
+          active: false,
+          spawned: false,
+          agentId: agentIdStr || null,
+        });
+      }
+      const agentIdNum = BigInt(agentIdStr);
+      const idHexArg = agentIdNum.toString(16).padStart(64, "0");
+      const [activeHex, acctHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: DEPLOYED_4663.ERC8004IdentityRegistry.address, data: `0x82afd23b${idHexArg}` }, "latest"], 1).catch(() => null),
+        rpcCall("eth_call", [{ to: DEPLOYED_4663.PrincipalAccountFactory.address, data: `0xa23d22ac${idHexArg}` }, "latest"], 2).catch(() => null),
+      ]);
+      const active = decodeBool(activeHex) === true;
+      const principalAccount = decodeAddr(acctHex);
+      const spawned = Boolean(principalAccount && principalAccount !== "0x0000000000000000000000000000000000000000");
+
+      res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=60");
+      if (!active && !spawned) {
+        return res.status(404).json({
+          type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+          version: PLATFORM_VERSION,
+          agentId: agentIdStr,
+          registered: false,
+          active: false,
+          spawned: false,
+          principalAccount: null,
+          registries: {
+            identityRegistry: DEPLOYED_4663.ERC8004IdentityRegistry.address,
+            accountFactory: DEPLOYED_4663.PrincipalAccountFactory.address,
+          },
+          settlementChain: "eip155:4663",
+        });
+      }
       return res.status(200).json({
         type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
         version: PLATFORM_VERSION,
-        agentId,
-        name: `Autonomous Principal #${agentId}`,
+        agentId: agentIdStr,
+        registered: true,
+        name: `Autonomous Principal #${agentIdStr}`,
         description: "Sovereign Principal OS runtime on Robinhood Chain (4663) anchored to all 18 live deployed Principal OS contracts.",
-        active: true,
-        supportedTrust: ["tee-attestation", "eip-7623-merkle-audit", "onchain-solvency-kernel"],
+        active,
+        spawned,
+        principalAccount: spawned ? principalAccount : null,
+        supportedTrust: ["commodity-software-attestation", "eip-7623-merkle-audit", "onchain-solvency-kernel"],
         registries: {
           identityRegistry: DEPLOYED_4663.ERC8004IdentityRegistry.address,
           reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,

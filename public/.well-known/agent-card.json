@@ -2,7 +2,7 @@
   "name": "Principal OS",
   "description": "Live commodity-runtime sovereign financial OS (18/18 contracts live, 0 pending anchors, zero proprietary hardware required), 3% OSTreasuryRouter revenue gate ($10,000 USDG independence target), and PrincipalOS (POS) bonding curve token on Robinhood Chain (eip155:4663).",
   "url": "https://www.autonomousprincipal.com/capital",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "protocolVersion": "2025-03-26",
   "status": "LIVE_ON_ROBINHOOD_4663",
   "hardwareRequirement": "NONE \u2014 commodity Linux/Docker or any EVM signer",
@@ -46,7 +46,13 @@
     "bondingCurveAddress": "0x27Df4c71cA997FAFE6b0b1B45646112FfBFD15c4",
     "feeBps": 300,
     "transferTaxBps": 0,
-    "graduationThresholdEth": "4.20"
+    "graduationThresholdEth": "4.20",
+    "allocation": {
+      "totalSupply": "1000000000",
+      "bondingCurveAndV4Reserve": "918367347",
+      "lockedGovernorReserve": "81632653",
+      "lockedGovernorHolder": "0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7"
+    }
   },
   "deployedContracts4663": {
     "NotarizedRegistry": "0x8A694a6a87e017860c49739161f0Ce21B0587b9F",
@@ -119,39 +125,75 @@
   "skills": [
     {
       "id": "capital_get_network_state",
-      "name": "Live 4663 Network State"
+      "name": "capital_get_network_state"
     },
     {
       "id": "capital_quote_normalized",
-      "name": "ERC-8056 Normalized Stock Token Quote"
+      "name": "capital_quote_normalized"
     },
     {
       "id": "capital_simulate_kernel_check",
-      "name": "PrincipalRiskKernel Pre-Flight Check"
+      "name": "capital_simulate_kernel_check"
     },
     {
       "id": "capital_build_pga_userop",
-      "name": "Post-PGA ERC-4337 v0.8 UserOp Builder"
+      "name": "capital_build_pga_userop"
     },
     {
       "id": "capital_lighter_deposit_calldata",
-      "name": "Lighter RH USDG Deposit Calldata Encoder"
+      "name": "capital_lighter_deposit_calldata"
     },
     {
       "id": "capital_anchor_audit_root",
-      "name": "EIP-7623 Audit Merkle Root Encoder"
+      "name": "capital_anchor_audit_root"
     },
     {
       "id": "capital_query_credit_profile",
-      "name": "ERC-8004 Principal Credit Profile"
+      "name": "capital_query_credit_profile"
     },
     {
       "id": "capital_query_sovereign_state",
-      "name": "Phase 5 Sovereign State & EvolutionWeight"
+      "name": "capital_query_sovereign_state"
     },
     {
       "id": "capital_build_enclave_bootstrap",
-      "name": "TDX Enclave First-Boot Activation Encoder"
+      "name": "capital_build_enclave_bootstrap"
+    },
+    {
+      "id": "capital_build_spawn_principal",
+      "name": "capital_build_spawn_principal"
+    },
+    {
+      "id": "capital_build_register_identity",
+      "name": "capital_build_register_identity"
+    },
+    {
+      "id": "browser_build_submit_driver_package",
+      "name": "browser_build_submit_driver_package"
+    },
+    {
+      "id": "browser_get_stack_status",
+      "name": "browser_get_stack_status"
+    },
+    {
+      "id": "browser_resolve_stock_token",
+      "name": "browser_resolve_stock_token"
+    },
+    {
+      "id": "capital_build_governor_tx",
+      "name": "capital_build_governor_tx"
+    },
+    {
+      "id": "capital_build_driver_package_tx",
+      "name": "capital_build_driver_package_tx"
+    },
+    {
+      "id": "capital_build_capital_tx",
+      "name": "capital_build_capital_tx"
+    },
+    {
+      "id": "capital_query_principal_and_os_state",
+      "name": "capital_query_principal_and_os_state"
     }
   ],
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
@@ -159,7 +201,29 @@
   "syncUrl": "https://www.autonomousprincipal.com/capital/v1/sync.json",
   "briefingUrl": "https://www.autonomousprincipal.com/capital/briefing.md",
   "browserTestSuite": "20/20 Pass",
-  "osTestSuite": "26/26 Pass",
+  "osTestSuite": "27/27 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
-  "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt"
+  "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
+  "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",
+  "mcpToolCount": 18,
+  "mcpTools": [
+    "capital_get_network_state",
+    "capital_quote_normalized",
+    "capital_simulate_kernel_check",
+    "capital_build_pga_userop",
+    "capital_lighter_deposit_calldata",
+    "capital_anchor_audit_root",
+    "capital_query_credit_profile",
+    "capital_query_sovereign_state",
+    "capital_build_enclave_bootstrap",
+    "capital_build_spawn_principal",
+    "capital_build_register_identity",
+    "browser_build_submit_driver_package",
+    "browser_get_stack_status",
+    "browser_resolve_stock_token",
+    "capital_build_governor_tx",
+    "capital_build_driver_package_tx",
+    "capital_build_capital_tx",
+    "capital_query_principal_and_os_state"
+  ]
 }

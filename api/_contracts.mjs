@@ -1,8 +1,8 @@
-export const PLATFORM_VERSION = "2.2.1";
+export const PLATFORM_VERSION = "2.2.2";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "26/26 Pass";
+export const OS_TEST_SUITE = "27/27 Pass";
 export const BROWSER_TEST_SUITE = "20/20 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
@@ -21,7 +21,6 @@ export const EXTERNAL_ANCHORS_4663 = {
   ethUsdFeed: "0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9",
   uniswapV4PoolManager: "0x8366a39CC670B4001A1121B8F6A443A643e40951",
   permanentLocker: "0x89dE22BbFe685949c3DA95287FeE6B7e260383f8",
-  autonomousCapitalLaunchpadV4: "0x0C81EC07680A4c78d5433C786D28d841Fc5998e7",
   sequencerUptimeFeed: "0x0000000000000000000000000000000000000000",
   arbSys: "0x0000000000000000000000000000000000000064",
   arbGasInfo: "0x000000000000000000000000000000000000006C",
@@ -72,6 +71,12 @@ export const POS_TOKEN_CONFIG = {
   curveSupply: "714285714",
   v4LpSupply: "204081633",
   lockedSupply: "81632653",
+  allocation: {
+    totalSupply: "1000000000",
+    bondingCurveAndV4Reserve: "918367347",
+    lockedGovernorReserve: "81632653",
+    lockedGovernorHolder: DEPLOYED_4663.PrincipalEvolutionGovernor.address,
+  },
   feeBps: 300,
   transferTaxBps: 0,
   antiSnipeMaxBps: 500,
