@@ -51,10 +51,14 @@
 - Sequencer Uptime Feed: `0x0000000000000000000000000000000000000000` (optional upgradeable fallback; Chainlink L2 uptime feeds discontinued for new chains)
 
 ## Machine-Readable Discovery Endpoints
+- `GET https://www.autonomousprincipal.com/llms.txt`
 - `GET https://www.autonomousprincipal.com/capital/llms.txt`
+- `GET https://www.autonomousprincipal.com/browser/llms.txt`
+- `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v2.2.1` onboarding briefing)
 - `GET https://www.autonomousprincipal.com/capital/v1/sync.json` (machine-readable `v2.2.1` sync & revoked-address list)
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
+- `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/boot`
 - `GET https://www.autonomousprincipal.com/capital/v1/sovereign`
@@ -62,8 +66,13 @@
 - `GET https://www.autonomousprincipal.com/capital/v1/quote/{symbol}`
 - `GET https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json`
 - `GET https://www.autonomousprincipal.com/api/browser-telemetry`
-- `POST https://www.autonomousprincipal.com/capital/mcp` (9 tools)
+- `POST https://www.autonomousprincipal.com/capital/mcp` (14 tools: read-only + unsigned calldata)
 - `GET https://www.autonomousprincipal.com/constitution/citation.json` (metadata-only bibliographic citation & IP rights)
+
+## Local Client, Lighter RH & ERC-4337 Submission
+- Local headless client repo: `https://github.com/Sixtheplug/ai-principal-browser` (`software-keystore.mjs` → `register-enclave.mjs` → `src/daemon.mjs`)
+- Lighter RH (`466324`): REST `https://api.rh.lighter.xyz` | WS `wss://api.rh.lighter.xyz/stream` | `ECgFp5` 40-byte Schnorr WASM | `600` trade quota weight
+- ERC-4337 EntryPoint v0.8: `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108` | Bundler templates: Alchemy AA (`https://robinhood-mainnet.g.alchemy.com/v2/{ALCHEMY_API_KEY}`), Pimlico (`https://api.pimlico.io/v2/4663/rpc?apikey={PIMLICO_API_KEY}`) | Direct sequencer (self-funded ETH): `https://sequencer.mainnet.chain.robinhood.com`
 
 ## Founding Constitution (Proprietary IP · Read-Only)
 - Title: *The Stage Is Set, Your Move: A Paper About Man and Machine*

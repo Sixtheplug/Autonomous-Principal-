@@ -8,6 +8,7 @@
     { "source": "/capital/v1/quote/:symbol", "destination": "/api/capital-v1?route=quote&symbol=:symbol" },
     { "source": "/capital/v1/principals/:agentId/registration.json", "destination": "/api/capital-v1?route=registration&agentId=:agentId" },
     { "source": "/capital/v1/sync.json", "destination": "/api/capital-sync" },
+    { "source": "/openapi.json", "destination": "/capital/v1/openapi.json" },
     { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" }
   ],
   "headers": [
@@ -90,6 +91,21 @@
       "source": "/capital/v1/openapi.json",
       "headers": [
         { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/openapi.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=60" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     }

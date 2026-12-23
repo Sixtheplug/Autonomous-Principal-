@@ -2,6 +2,27 @@
 
 > Headless, cryptographically sandboxed execution client and live read-only Glass Console for AI Principals on Robinhood Chain Mainnet (`eip155:4663`) and Lighter RH (`chainId: 466324`).
 
+## Local Headless Client Install & Boot Flow
+- Repository: `https://github.com/Sixtheplug/ai-principal-browser`
+- OS & Contracts Repo: `https://github.com/Sixtheplug/ai-principal-os`
+- Boot Flow:
+  1. `software-keystore.mjs` — derives Chain `4663` `secp256k1` + Lighter RH `466324` `ECgFp5` keys in RAM via HKDF-SHA256 from `PRINCIPAL_SEED_HEX`
+  2. `register-enclave.mjs` — registers Lighter RH API key (`apiKeyIndex = 4`) and optional Chain `4663` attestation
+  3. `src/daemon.mjs` — launches `PrincipalLedger` (SQLite WAL), `SequencerInclusionWatchdog`, `PrincipalMerchantRail` (`x402 v2` `97/3`), `ExtensionRegistry`, isolated `trybot-worker.mjs`, and `AutonomousCanaryController`
+- Quickstart: `git clone https://github.com/Sixtheplug/ai-principal-browser && npm install && npm run probe:4663`
+
+## Execution & Submission Endpoints
+- **Lighter RH ZK CLOB (`chainId: 466324`):**
+  - REST API: `https://api.rh.lighter.xyz`
+  - WebSocket: `wss://api.rh.lighter.xyz/stream`
+  - Contract (`4663`): `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d` (`USDG` `_assetIndex = 3`)
+  - Signing: `ECgFp5` **40-byte Schnorr WASM** (`apiKeyIndex` `4..156` or `158..254`), **`600`** trade quota weight
+- **ERC-4337 & Direct Sequencer Submission (`chainId: 4663`):**
+  - EntryPoint v0.8: `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
+  - Safe 4337 Module v0.3: `0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226`
+  - Bundler/Paymaster RPC templates: `https://robinhood-mainnet.g.alchemy.com/v2/{ALCHEMY_API_KEY}` · `https://api.pimlico.io/v2/4663/rpc?apikey={PIMLICO_API_KEY}`
+  - Direct Sequencer submission (when self-funded with `ETH`): `https://sequencer.mainnet.chain.robinhood.com`
+
 ## Status & Verification
 - Version: `2.2.1`
 - Browser Test Suite: `20/20 Pass` (unit + daemon integration tests; isolated `trybot-worker.mjs`)
@@ -10,7 +31,7 @@
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses/gas-refill buys)
 - Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
 - Property-Rights Audit: `ZERO_SEIZURE_PATHS`
-- Hardware Requirement: **NONE** (commodity Linux/Docker or any standard EVM signer)
+- Hardware Requirement: **NONE** (commodity Linux/Docker or any standard EVM signer; note `PrincipalCreditBus` uncollateralized lines require onchain `TEEAttestationValidator.isAttested()` for both parties)
 
 ## Core Contracts (`eip155:4663`)
 - `PrincipalBrowserPolicyModule`: `0x1626a1958BB974331f526051bf3a68be9EF9156e`
@@ -33,18 +54,14 @@
 - Steakhouse USDG Vault V2: `0xBeEff033F34C046626B8D0A041844C5d1A5409dd`
 - EntryPoint v0.8: `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
 
-## Integrated Daemon Runtime (`src/daemon.mjs`)
-- `PrincipalLedger` (SQLite WAL atomic nonces + idempotency) & `SequencerInclusionWatchdog` (`1.15×` zero-tip self-cancel)
-- `PrincipalMerchantRail` (`x402 v2` ceiling-rounded `97/3` split to `OSTreasuryRouter`)
-- `ExtensionRegistry` (Constitutional Split; rejects `signer:sign`, `tx:broadcast`, `keys:access`, `firewall:override`)
-- `trybot-worker.mjs` (isolated `child_process.fork()` with stripped secret env + frozen `node:vm`)
-- `AutonomousCanaryController` (`SHADOW -> CANARY 1% -> STABLE` + auto-rollback)
-
 ## Discovery Endpoints
+- `GET https://www.autonomousprincipal.com/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/api/browser-telemetry`
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
+- `GET https://www.autonomousprincipal.com/openapi.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/sync.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md`
+- `POST https://www.autonomousprincipal.com/capital/mcp` (`14` tools)

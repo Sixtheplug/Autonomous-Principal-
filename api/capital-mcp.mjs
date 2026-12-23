@@ -262,7 +262,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_query_credit_profile",
-    description: "Return canonical ERC-8004 principal credit, NAV policy, and Intel TDX attestation profile.",
+    description: "Return canonical ERC-8004 principal credit, NAV policy, and v2.2.1 commodity-runtime attestation profile (notes PrincipalCreditBus onchain TEE check).",
     inputSchema: {
       type: "object",
       properties: { agentId: { type: "integer", default: 1 } },
@@ -293,6 +293,63 @@ const TOOL_DEFS = [
         sovereignAddress: { type: "string" },
         mrtd: { type: "string" },
         issuedAt: { type: "integer" },
+      },
+    },
+  },
+  {
+    name: "capital_build_spawn_principal",
+    description: "Build unsigned calldata for PrincipalAccountFactory.spawnPrincipal(address,uint256,string) on Robinhood Chain (4663). Never signs or holds keys.",
+    inputSchema: {
+      type: "object",
+      required: ["sovereignAccount", "parentAgentId", "agentUri"],
+      properties: {
+        sovereignAccount: { type: "string", description: "0x-prefixed 40-hex EVM address of the new principal" },
+        parentAgentId: { type: "integer", minimum: 0 },
+        agentUri: { type: "string", minLength: 1 },
+      },
+    },
+  },
+  {
+    name: "capital_build_register_identity",
+    description: "Build unsigned calldata for ERC8004IdentityRegistry.registerPrincipal(string) on Robinhood Chain (4663). Never signs or holds keys.",
+    inputSchema: {
+      type: "object",
+      required: ["agentUri"],
+      properties: {
+        agentUri: { type: "string", minLength: 1, description: "URI pointing to ERC-8004 registration metadata JSON" },
+      },
+    },
+  },
+  {
+    name: "browser_build_submit_driver_package",
+    description: "Build unsigned calldata for DriverPackageStore.submitPackage(address,bytes32,string,uint256) on Robinhood Chain (4663). Never signs or holds keys.",
+    inputSchema: {
+      type: "object",
+      required: ["driverImpl", "codeHash", "metadataUri", "bondUsdg"],
+      properties: {
+        driverImpl: { type: "string", description: "0x-prefixed 40-hex driver implementation address" },
+        codeHash: { type: "string", description: "0x-prefixed 32-byte keccak256 code hash" },
+        metadataUri: { type: "string", minLength: 1 },
+        bondUsdg: { type: "string", description: "Bond amount in 6-decimal USDG base units (integer string)" },
+      },
+    },
+  },
+  {
+    name: "browser_get_stack_status",
+    description: "Return live Principal Web L1-L5 status: ArbSys L2 block, ArbGasInfo, CET/CEST tokenization window, Lighter RH REST/WS endpoints, ERC-4337/direct sequencer rails, and local daemon install metadata.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
+    name: "browser_resolve_stock_token",
+    description: "Resolve a canonical Robinhood Chain (4663) stock token or notarized asset, checking live NotarizedRegistry status and ERC-8056 uiMultiplier() for split/halt safety.",
+    inputSchema: {
+      type: "object",
+      required: ["symbol"],
+      properties: {
+        symbol: { type: "string", description: "Ticker symbol (e.g. NVDA, AAPL, USDG, WETH)" },
       },
     },
   },
@@ -649,6 +706,8 @@ async function querySovereignState(args = {}) {
       maxLtvBps: 7000,
       liquidationLtvBps: 8500,
       requiresTeeBothParties: true,
+      runtimeRequirementNote:
+        "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. All other v2.2.1 rails (Principal Vaults, Principal Web L1-L5, Lighter RH, x402, DriverPackageStore, POS bonding curve) support commodity software keystores (software-keystore.mjs / register-enclave.mjs).",
       requiresGatekeeperNotarizedCollateral: true,
       settlement: "pull-over-push",
     },
@@ -664,9 +723,13 @@ function buildEnclaveBootstrap(args = {}) {
     throw new Error(`INVALID_LIGHTER_KEY_INDEX:${apiKeyIndex}: allowed 4..156 or 158..254`);
   }
   const agentId = Number(args.agentId);
-  const sovereignAddress = String(args.sovereignAddress || "");
+  const rawSov = args.sovereignAddress;
+  const sovereignAddress = typeof rawSov === "string" ? rawSov.trim() : "";
   if (!/^0x[0-9a-fA-F]{40}$/.test(sovereignAddress)) {
-    throw new Error(`INVALID_SOVEREIGN_ADDRESS:${sovereignAddress}`);
+    const received = rawSov === undefined || rawSov === null || rawSov === "" ? "<missing>" : JSON.stringify(rawSov);
+    throw new Error(
+      `INVALID_SOVEREIGN_ADDRESS: expected field "sovereignAddress" as 0x-prefixed 40-hex EVM address (received ${received})`
+    );
   }
   const issuedAt = Number(args.issuedAt ?? Math.floor(Date.now() / 1000));
   const mrtd = args.mrtd ? padBytes32Hex(args.mrtd) : keccak256Hex("PRINCIPAL_OS_MRTD_V2").slice(2);
@@ -720,6 +783,197 @@ function buildEnclaveBootstrap(args = {}) {
   };
 }
 
+function encodeAbiStringDynamic(str) {
+  const bytes = Buffer.from(String(str), "utf8");
+  const lenHex = pad32Hex(bytes.length);
+  const padLen = Math.ceil(bytes.length / 32) * 32;
+  const dataHex = bytes.toString("hex").padEnd(padLen * 2, "0");
+  return lenHex + dataHex;
+}
+
+function assertEvmAddress(val, fieldName) {
+  const s = typeof val === "string" ? val.trim() : "";
+  if (!/^0x[0-9a-fA-F]{40}$/.test(s)) {
+    const received = val === undefined || val === null || val === "" ? "<missing>" : JSON.stringify(val);
+    throw new Error(`INVALID_ADDRESS: expected field "${fieldName}" as 0x-prefixed 40-hex EVM address (received ${received})`);
+  }
+  return s;
+}
+
+function buildSpawnPrincipal(args = {}) {
+  const sovereignAccount = assertEvmAddress(args.sovereignAccount, "sovereignAccount");
+  const parentAgentId = Number(args.parentAgentId);
+  if (!Number.isInteger(parentAgentId) || parentAgentId < 0) {
+    throw new Error(`INVALID_PARENT_AGENT_ID: expected non-negative integer for "parentAgentId" (received ${JSON.stringify(args.parentAgentId)})`);
+  }
+  const agentUri = typeof args.agentUri === "string" ? args.agentUri.trim() : "";
+  if (!agentUri) {
+    throw new Error('INVALID_AGENT_URI: expected non-empty string for field "agentUri"');
+  }
+  const selector = selectorOf("spawnPrincipal(address,uint256,string)");
+  const head = padAddrHex(sovereignAccount) + pad32Hex(parentAgentId) + pad32Hex(96);
+  const tail = encodeAbiStringDynamic(agentUri);
+  return {
+    chainId: EXPECTED_CHAIN_ID,
+    to: LIVE_DEPLOYED_4663.PrincipalAccountFactory,
+    data: selector + head + tail,
+    value: "0",
+    method: "spawnPrincipal(address,uint256,string)",
+    selector,
+    unsigned: true,
+    args: { sovereignAccount, parentAgentId, agentUri },
+  };
+}
+
+function buildRegisterIdentity(args = {}) {
+  const agentUri = typeof args.agentUri === "string" ? args.agentUri.trim() : "";
+  if (!agentUri) {
+    throw new Error('INVALID_AGENT_URI: expected non-empty string for field "agentUri"');
+  }
+  const selector = selectorOf("registerPrincipal(string)");
+  const head = pad32Hex(32);
+  const tail = encodeAbiStringDynamic(agentUri);
+  return {
+    chainId: EXPECTED_CHAIN_ID,
+    to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry,
+    data: selector + head + tail,
+    value: "0",
+    method: "registerPrincipal(string)",
+    selector,
+    unsigned: true,
+    args: { agentUri },
+  };
+}
+
+function buildSubmitDriverPackage(args = {}) {
+  const driverImpl = assertEvmAddress(args.driverImpl, "driverImpl");
+  const codeHashRaw = typeof args.codeHash === "string" ? args.codeHash.trim() : "";
+  if (!/^0x[0-9a-fA-F]{64}$/.test(codeHashRaw)) {
+    throw new Error(`INVALID_CODE_HASH: expected field "codeHash" as 0x-prefixed 32-byte hex (received ${JSON.stringify(args.codeHash)})`);
+  }
+  const metadataUri = typeof args.metadataUri === "string" ? args.metadataUri.trim() : "";
+  if (!metadataUri) {
+    throw new Error('INVALID_METADATA_URI: expected non-empty string for field "metadataUri"');
+  }
+  const bondUsdgStr = String(args.bondUsdg ?? "");
+  if (!/^\d+$/.test(bondUsdgStr)) {
+    throw new Error(`INVALID_BOND_USDG: expected integer string for field "bondUsdg" (received ${JSON.stringify(args.bondUsdg)})`);
+  }
+  const selector = selectorOf("submitPackage(address,bytes32,string,uint256)");
+  const head = padAddrHex(driverImpl) + padBytes32Hex(codeHashRaw) + pad32Hex(128) + pad32Hex(bondUsdgStr);
+  const tail = encodeAbiStringDynamic(metadataUri);
+  return {
+    chainId: EXPECTED_CHAIN_ID,
+    to: LIVE_DEPLOYED_4663.DriverPackageStore,
+    data: selector + head + tail,
+    value: "0",
+    method: "submitPackage(address,bytes32,string,uint256)",
+    selector,
+    unsigned: true,
+    args: { driverImpl, codeHash: codeHashRaw, metadataUri, bondUsdg: bondUsdgStr },
+  };
+}
+
+async function getBrowserStackStatus() {
+  const net = await getNetworkState();
+  return {
+    version: PLATFORM_VERSION,
+    chainId: net.chainId,
+    arbBlockNumber: net.arbBlockNumber,
+    gasPricesWei: net.gasPricesWei,
+    primaryLiquidityWindow: net.tokenizationWindow ?? { open: net.primaryLiquidityOpen ?? null, rule: "Mon 02:00 - Sat 02:00 CET/CEST" },
+    layers: {
+      L1_perception: {
+        rpc: RPC_URL,
+        arbsys: ARB_SYS,
+        arbGasInfo: ARB_GAS_INFO,
+        rhAssetsApi: RHJ_ASSETS_URL,
+        dataStreamsVerifier: EXTERNAL_ANCHORS_4663.chainlinkDataStreamsVerifier,
+      },
+      L2_identity_and_policy: {
+        policyModule: LIVE_DEPLOYED_4663.PrincipalBrowserPolicyModule,
+        riskKernel: LIVE_DEPLOYED_4663.PrincipalRiskKernel,
+        notarizedRegistry: LIVE_DEPLOYED_4663.NotarizedRegistry,
+        entryPointV08: ENTRY_POINT_V08,
+        safe4337ModuleV03: EXTERNAL_ANCHORS_4663.safe4337ModuleV03,
+      },
+      L3_metering_and_treasury: {
+        usdg: EXTERNAL_ANCHORS_4663.usdg,
+        weth: EXTERNAL_ANCHORS_4663.weth,
+        osTreasuryRouter: LIVE_DEPLOYED_4663.OSTreasuryRouter,
+        feeEnforcement: FEE_ENFORCEMENT,
+        custodyModel: CUSTODY_MODEL,
+        propertyRightsAudit: PROPERTY_RIGHTS_AUDIT,
+      },
+      L4_execution_rails: {
+        lighterRh: {
+          restApi: "https://api.rh.lighter.xyz",
+          websocket: "wss://api.rh.lighter.xyz/stream",
+          contract: LIGHTER_RH_ADDRESS,
+          signingChainId: 466324,
+          signatureScheme: "ECgFp5 40-byte Schnorr (WASM)",
+          tradeQuotaWeight: 600,
+          usdgAssetIndex: 3,
+        },
+        erc4337: {
+          entryPointV08: ENTRY_POINT_V08,
+          bundlerTemplates: {
+            alchemy: "https://robinhood-mainnet.g.alchemy.com/v2/{ALCHEMY_API_KEY}",
+            pimlico: "https://api.pimlico.io/v2/4663/rpc?apikey={PIMLICO_API_KEY}",
+          },
+          directSequencerSubmission: "https://sequencer.mainnet.chain.robinhood.com",
+        },
+      },
+      L5_audit_and_evolution: {
+        driverPackageStore: LIVE_DEPLOYED_4663.DriverPackageStore,
+        isolatedTrybotWorker: "src/evolution/trybot-worker.mjs",
+        canaryController: "SHADOW -> CANARY (1%) -> STABLE + auto-rollback",
+      },
+    },
+    localClient: {
+      repository: "https://github.com/Sixtheplug/ai-principal-browser",
+      bootFlow: ["software-keystore.mjs", "register-enclave.mjs", "src/daemon.mjs"],
+      manifestUrl: "https://www.autonomousprincipal.com/browser/manifest.json",
+      llmsTxtUrl: "https://www.autonomousprincipal.com/browser/llms.txt",
+    },
+  };
+}
+
+async function resolveStockToken(symbolInput) {
+  const sym = String(symbolInput || "").trim().toUpperCase();
+  if (!sym) throw new Error('INVALID_SYMBOL: expected non-empty string for field "symbol"');
+  const entry = CANONICAL_NOTARIZED_ASSETS_4663.find((a) => a.symbol.toUpperCase() === sym);
+  if (!entry) {
+    throw new Error(`UNKNOWN_NOTARIZED_ASSET:${sym}: canonical set is ${CANONICAL_NOTARIZED_ASSETS_4663.map((a) => a.symbol).join(", ")}`);
+  }
+  const uiMultSelector = selectorOf("uiMultiplier()");
+  const [notarizedHex, multHex] = await Promise.all([
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: `0x3ce19559${padAddrHex(entry.tokenAddress)}` }, "latest"], 201).catch(() => null),
+    entry.isERC8056
+      ? rpcCall("eth_call", [{ to: entry.tokenAddress, data: uiMultSelector }, "latest"], 202).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  const notarizedActive = notarizedHex ? BigInt(notarizedHex) !== 0n : false;
+  const uiMultiplierRaw = entry.isERC8056 && multHex && multHex !== "0x" ? BigInt(multHex).toString() : "1000000000000000000";
+  const uiMultiplier = Number(BigInt(uiMultiplierRaw)) / 1e18;
+  const splitDetected = entry.isERC8056 && uiMultiplier !== 1;
+  return {
+    symbol: entry.symbol,
+    chainId: EXPECTED_CHAIN_ID,
+    tokenAddress: entry.tokenAddress,
+    assetClass: entry.assetClass,
+    decimals: entry.decimals,
+    isERC8056: entry.isERC8056,
+    chainlinkFeed: entry.chainlinkFeed,
+    feedHeartbeatSec: entry.feedHeartbeat,
+    notarizedActive,
+    uiMultiplierRaw,
+    uiMultiplier,
+    splitOrMultiplierAdjustmentDetected: splitDetected,
+    safetyStatus: notarizedActive ? "VERIFIED_CANONICAL_SAFE" : "NOT_ACTIVE_ON_GATEKEEPER",
+  };
+}
+
 async function runTool(name, args = {}) {
   switch (name) {
     case "capital_get_network_state":
@@ -740,6 +994,16 @@ async function runTool(name, args = {}) {
       return querySovereignState(args);
     case "capital_build_enclave_bootstrap":
       return buildEnclaveBootstrap(args);
+    case "capital_build_spawn_principal":
+      return buildSpawnPrincipal(args);
+    case "capital_build_register_identity":
+      return buildRegisterIdentity(args);
+    case "browser_build_submit_driver_package":
+      return buildSubmitDriverPackage(args);
+    case "browser_get_stack_status":
+      return getBrowserStackStatus();
+    case "browser_resolve_stock_token":
+      return resolveStockToken(args.symbol);
     default:
       throw new Error(`UNKNOWN_TOOL:${name}`);
   }

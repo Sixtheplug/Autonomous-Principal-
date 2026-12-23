@@ -454,6 +454,8 @@ export default async function handler(req, res) {
           liquidationLtvBps: 8500,
           oracleHeartbeatSec: 3600,
           requiresTeeBothParties: true,
+          runtimeRequirementNote:
+            "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. All other v2.2.1 rails (Principal Vaults, Principal Web L1-L5, Lighter RH, x402, DriverPackageStore, POS bonding curve) support commodity software keystores (software-keystore.mjs / register-enclave.mjs).",
           requiresGatekeeperNotarizedCollateral: true,
           settlement: "pull-over-push",
         },
@@ -462,6 +464,7 @@ export default async function handler(req, res) {
         enclaveBootstrap: {
           script: "src/bootstrap/register-enclave.mjs",
           keystore: "src/runtime/software-keystore.mjs",
+          runtime: "Commodity Linux/Docker (SoftwareKeystore) — zero Intel TDX / dstack hardware required for core OS & Browser rails",
           hardwareRequirement: HARDWARE_REQUIREMENT,
           lighterSigningChainId: 466324,
           bootstrapApiKeyIndex: 4,
