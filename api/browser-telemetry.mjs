@@ -10,6 +10,10 @@ const ANCHORS = [
   ["safe4337ModuleV03", "Safe 4337 Module v0.3", "0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226"],
   ["lighterRh", "Lighter RH (ZK CLOB)", "0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d"],
   ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", "0xcE73c8ad08CBDEaCa6078BF0627C8fe0a9a536E7"],
+  ["notarizedRegistry", "PrincipalOS Gatekeeper (NotarizedRegistry)", "0x8cCA23d19d478450B09F813DC70428b696675EE6"],
+  ["evolutionGovernor", "PrincipalEvolutionGovernor", "0xCfAd7e87bc53DEf198E0336A2Be35F47B92E81eC"],
+  ["accountFactory", "PrincipalAccountFactory", "0x4350B2c8bd36922241b3D5BB05cD6c232d9180dD"],
+  ["creditBus", "PrincipalCreditBus", "0x67228B52992bE545B21a4d0eEC20c6bBD5C57316"],
 ];
 
 function isPrimaryLiquidityOpen(date = new Date()) {

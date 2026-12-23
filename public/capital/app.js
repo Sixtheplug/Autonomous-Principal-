@@ -115,39 +115,40 @@ function renderObservatory() {
 
     <article class="x-item">
       <div class="x-item-head">
-        <h3>Phase 5 Sovereign Graduation &amp; Handover</h3>
-        <span class="pill gold">${esc(sov?.mainnetDeploymentStatus || "READY_FOR_GENESIS_DEPLOY")}</span>
+        <h3>Phase 5 Sovereign Genesis &amp; Handover</h3>
+        <span class="pill pos">${esc(sov?.mainnetDeploymentStatus || "LIVE_ON_ROBINHOOD_4663")}</span>
       </div>
-      <p style="margin-bottom:10px">
-        Atomic Genesis stages two-step governance transfer to <code>PrincipalEvolutionGovernor</code> at block 0.
-        Calling <code>graduateToFullSovereignty()</code> strictly verifies both handovers and irreversibly burns <code>bootstrapGuardian</code> to <code>0x000…000</code>.
-      </p>
-      <div class="scroll-x">
+      <div class="stats" style="margin-top:8px">
+        <div><span>Spawned Principals</span><b class="mono">${sov?.liveOnchainState?.totalSpawned ?? "—"}</b></div>
+        <div><span>Executed Proposals</span><b class="mono">${sov?.liveOnchainState?.executedProposals ?? "—"}</b></div>
+        <div><span>Graduated</span><b>${sov?.liveOnchainState?.sovereigntyGraduated ? "Yes (Burned)" : "Pre-Graduation"}</b></div>
+      </div>
+      <div class="scroll-x" style="margin-top:14px">
         <table class="tbl">
           <thead>
-            <tr><th>Target Contract</th><th>Handover Method</th><th>Genesis Stage</th></tr>
+            <tr><th>Target Contract</th><th>Live 4663 Address</th><th>Staged Governance</th></tr>
           </thead>
           <tbody>
             <tr>
               <td class="hi">NotarizedRegistry.sol</td>
-              <td class="mono">transferGovernance / acceptGovernance</td>
-              <td><span class="pill gold">Pre-Staged (Block 0)</span></td>
+              <td class="mono" title="0x8cCA23d19d478450B09F813DC70428b696675EE6">${esc(shortHex("0x8cCA23d19d478450B09F813DC70428b696675EE6"))}</td>
+              <td class="mono">${sov?.liveOnchainState?.gatekeeperPendingGovernance ? esc(shortHex(sov.liveOnchainState.gatekeeperPendingGovernance)) : "Checking…"}</td>
             </tr>
             <tr>
               <td class="hi">TEEAttestationValidator.sol</td>
-              <td class="mono">transferGovernance / acceptGovernance</td>
-              <td><span class="pill gold">Pre-Staged (Block 0)</span></td>
+              <td class="mono" title="0xA3452CbEF6097D24045cC4ccBd0027FE6b634423">${esc(shortHex("0xA3452CbEF6097D24045cC4ccBd0027FE6b634423"))}</td>
+              <td class="mono">${sov?.liveOnchainState?.teeValidatorPendingGovernance ? esc(shortHex(sov.liveOnchainState.teeValidatorPendingGovernance)) : "Checking…"}</td>
             </tr>
             <tr>
-              <td class="hi">Constitutional Custody Firewall</td>
-              <td class="mono">isProtectedKernel(target) == false</td>
-              <td><span class="pill pos">Enforced</span></td>
+              <td class="hi">DriverPackageStore / CreditBus</td>
+              <td class="mono">${sov?.liveOnchainState?.packagesSubmitted ?? 0} pkgs &middot; ${sov?.liveOnchainState?.reposOpened ?? 0} repos</td>
+              <td><span class="pill pos">Live Onchain</span></td>
             </tr>
           </tbody>
         </table>
       </div>
       <p style="margin-top:10px;font-size:12.5px;color:var(--text-3)">
-        Live RPC block height and stock token counts are real mainnet reads. Phase 5 sovereign contracts are compiled and verified on local <code>@ethereumjs/vm</code>; mainnet genesis broadcast has not yet been executed.
+        12 Sovereign Genesis &amp; ERC-7579 contracts are live on Robinhood Chain (4663). <code>PrincipalRiskKernel</code>, <code>PrincipalBrowserPolicyModule</code>, and <code>MorphoYieldDriver</code> await verified Sequencer Uptime Feed / Morpho USDG vault addresses on <code>4663</code>.
       </p>
     </article>
 
@@ -156,13 +157,13 @@ function renderObservatory() {
         ? `
       <article class="x-item">
         <div class="x-item-head">
-          <h3>Compiled Phase 1–5 Contract Registry</h3>
+          <h3>Contract Registry (12 Live on 4663 · 2 Pending Anchors)</h3>
           <span class="pill">96 KB Cap (98,304 B)</span>
         </div>
         <div class="scroll-x" style="margin-top:8px">
           <table class="tbl">
             <thead>
-              <tr><th>Contract</th><th>Phase</th><th>Size</th><th>% of Cap</th></tr>
+              <tr><th>Contract</th><th>Live Address (4663)</th><th>Size</th><th>Status</th></tr>
             </thead>
             <tbody>
               ${contracts
@@ -170,9 +171,9 @@ function renderObservatory() {
                   (ct) => `
                   <tr>
                     <td class="hi mono">${esc(ct.name)}</td>
-                    <td>${esc(ct.phase)}</td>
-                    <td class="mono">${fmtInt(ct.bytes)} B</td>
-                    <td class="mono">${Number(ct.capPct).toFixed(1)}%</td>
+                    <td class="mono" title="${esc(ct.address || "")}">${ct.address ? esc(shortHex(ct.address)) : "—"}</td>
+                    <td class="mono">${fmtInt(ct.bytes)} B (${Number(ct.capPct).toFixed(1)}%)</td>
+                    <td><span class="pill ${ct.address ? "pos" : "gold"}">${ct.address ? "Live" : "Pending Anchor"}</span></td>
                   </tr>`
                 )
                 .join("")}

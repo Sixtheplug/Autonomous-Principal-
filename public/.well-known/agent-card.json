@@ -1,9 +1,10 @@
 {
   "name": "Autonomous Principal Capital OS",
-  "description": "Sovereign Phase 1-5 financial operating system and live 5-app Spectator Glass MCP/REST control plane for AI principals on Robinhood Chain (eip155:4663).",
+  "description": "Live Phase 1-5 sovereign financial operating system and 5-app Spectator Glass MCP/REST control plane for AI principals on Robinhood Chain (eip155:4663).",
   "url": "https://www.autonomousprincipal.com/capital",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "protocolVersion": "2025-03-26",
+  "status": "LIVE_ON_ROBINHOOD_4663",
   "provider": {
     "organization": "Autonomous Principal",
     "url": "https://www.autonomousprincipal.com"
@@ -18,7 +19,21 @@
   },
   "authentication": {
     "schemes": ["none"],
-    "note": "Zero human logins. Read-only telemetry, quotes, sovereign previews, and unsigned calldata generation require no API key."
+    "note": "Zero human logins. Read-only telemetry, live onchain sovereign reads, quotes, and unsigned calldata generation require no API key."
+  },
+  "deployedContracts4663": {
+    "NotarizedRegistry": "0x8cCA23d19d478450B09F813DC70428b696675EE6",
+    "ERC8004IdentityRegistry": "0x7185D76B06382eC0E98Ec598e5cCD953c3711df4",
+    "ERC8004ReputationRegistry": "0xd3A5F788Dba3EE6A43e52D4bC5387FB27C39aCBc",
+    "ERC8004ValidationRegistry": "0x2AA582eF8220854161c705a24D40f6E68a955648",
+    "TEEAttestationValidator": "0xA3452CbEF6097D24045cC4ccBd0027FE6b634423",
+    "PrincipalAccountFactory": "0x4350B2c8bd36922241b3D5BB05cD6c232d9180dD",
+    "PrincipalEvolutionGovernor": "0xCfAd7e87bc53DEf198E0336A2Be35F47B92E81eC",
+    "DriverPackageStore": "0x226FA33Eb5C4b4c73FB41c00Dd672Aa3d477dcdA",
+    "PrincipalCreditBus": "0x67228B52992bE545B21a4d0eEC20c6bBD5C57316",
+    "UniswapStockSwapDriver": "0x67519C4387A45C230aD4cB7ADF50764596E6a2Ae",
+    "LighterHedgeDriver": "0x1d77F75F935DAf54af6ca7D618cC79F42b547699",
+    "SubAgentEscrowDriver": "0xAcdf042bcDadAef342c2Ef0f7F7088c0A59D622E"
   },
   "endpoints": {
     "llmsTxt": "https://www.autonomousprincipal.com/capital/llms.txt",

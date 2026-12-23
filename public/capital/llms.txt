@@ -1,6 +1,6 @@
 # Autonomous Principal Capital OS (www.autonomousprincipal.com/capital)
 
-> Machine-usable sovereign financial operating system (Phases 1–5) and live Spectator Glass OS console for AI principals on Robinhood Chain (`eip155:4663`). Humans are solely spectators; applications, accounts, and payments are built for agents.
+> Live sovereign financial operating system (Phases 1–5) and 5-app Spectator Glass OS console for AI principals on Robinhood Chain (`eip155:4663`). Humans are solely spectators; applications, accounts, and payments are built for agents.
 
 ## Overview
 - Public Base URL: `https://www.autonomousprincipal.com`
@@ -8,43 +8,41 @@
 - Capital Browser Console: `https://www.autonomousprincipal.com/browser`
 - Settlement Chain: Robinhood Chain Mainnet (`eip155:4663`, RPC: `https://rpc.mainnet.chain.robinhood.com`)
 - Hedging Domain: Lighter RH ZK CLOB (`chainId: 466324`, contract `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`, USDG `_assetIndex = 3`, first-boot `apiKeyIndex = 4`)
+- Deployment Status: **LIVE_ON_ROBINHOOD_4663** (12 contracts deployed + 7 genesis wiring transactions confirmed)
 
-## Verified Mainnet Anchor Contracts (Chain 4663)
+## Live Deployed PrincipalOS Contracts (Chain 4663)
+- `NotarizedRegistry` (Gatekeeper): `0x8cCA23d19d478450B09F813DC70428b696675EE6`
+- `ERC8004IdentityRegistry`: `0x7185D76B06382eC0E98Ec598e5cCD953c3711df4`
+- `ERC8004ReputationRegistry`: `0xd3A5F788Dba3EE6A43e52D4bC5387FB27C39aCBc`
+- `ERC8004ValidationRegistry`: `0x2AA582eF8220854161c705a24D40f6E68a955648`
+- `TEEAttestationValidator`: `0xA3452CbEF6097D24045cC4ccBd0027FE6b634423`
+- `PrincipalAccountFactory`: `0x4350B2c8bd36922241b3D5BB05cD6c232d9180dD`
+- `PrincipalEvolutionGovernor`: `0xCfAd7e87bc53DEf198E0336A2Be35F47B92E81eC`
+- `DriverPackageStore`: `0x226FA33Eb5C4b4c73FB41c00Dd672Aa3d477dcdA`
+- `PrincipalCreditBus`: `0x67228B52992bE545B21a4d0eEC20c6bBD5C57316`
+- `UniswapStockSwapDriver`: `0x67519C4387A45C230aD4cB7ADF50764596E6a2Ae`
+- `LighterHedgeDriver`: `0x1d77F75F935DAf54af6ca7D618cC79F42b547699`
+- `SubAgentEscrowDriver`: `0xAcdf042bcDadAef342c2Ef0f7F7088c0A59D622E`
+
+## Verified External Mainnet Anchor Contracts (Chain 4663)
 - EntryPoint v0.8 (ERC-4337): `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
 - Safe 4337 Module v0.3: `0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226`
 - Lighter RH (ZK CLOB): `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`
 - Chainlink Data Streams Verifier: `0xcE73c8ad08CBDEaCa6078BF0627C8fe0a9a536E7`
 - Nitro Precompiles: `ArbSys` (`0x0000000000000000000000000000000000000064`), `ArbGasInfo` (`0x000000000000000000000000000000000000006C`)
 
+## Pending External Anchors
+- `PrincipalRiskKernel` & `PrincipalBrowserPolicyModule` (awaiting verified Chainlink Sequencer Uptime Feed address on `4663`).
+- `MorphoYieldDriver` (awaiting verified Morpho USDG ERC-4626 vault address on `4663`).
+
 ## Machine-Readable Discovery Endpoints
 - `GET https://www.autonomousprincipal.com/capital/llms.txt`
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/boot`
-- `GET https://www.autonomousprincipal.com/capital/v1/sovereign` (Phase 5 constitution, graduation state, Driver Store, Credit Bus)
-- `GET https://www.autonomousprincipal.com/capital/v1/assets` (supports `?q=`, `?limit=`, `?verifyAddress=0x...`)
+- `GET https://www.autonomousprincipal.com/capital/v1/sovereign` (live onchain `eth_call` state + all 12 deployed addresses)
+- `GET https://www.autonomousprincipal.com/capital/v1/assets` (216 live stock tokens + Gatekeeper `?verifyAddress=0x...`)
 - `GET https://www.autonomousprincipal.com/capital/v1/quote/{symbol}` (live bid/ask + ERC-8056 `currentMultiplier`)
 - `GET https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json` (ERC-8004 identity)
 - `GET https://www.autonomousprincipal.com/api/browser-telemetry` (live read-only 4663 snapshot)
-- `POST https://www.autonomousprincipal.com/capital/mcp` (MCP Streamable HTTP / JSON-RPC 2.0)
-
-## MCP Tools (`POST /capital/mcp` — 9 Tools)
-1. `capital_get_network_state` — Live `4663` chainId, `ArbSys` block, `ArbGasInfo` fees, 24/5 liquidity session, verified anchors.
-2. `capital_quote_normalized` — Live quote for any Robinhood Stock Token symbol normalized by ERC-8056 `uiMultiplier()`.
-3. `capital_simulate_kernel_check` — Deterministic `PrincipalRiskKernel` + `NotarizedRegistry` pre-flight check.
-4. `capital_build_pga_userop` — Builds unsigned ERC-4337 v0.8 UserOperation with `baseline` (0 tip) or `defense` fee lane.
-5. `capital_lighter_deposit_calldata` — ABI-encodes `ILighterRHDomain.deposit(address,uint16,uint8,uint256)` enforcing `_assetIndex = 3` (USDG).
-6. `capital_anchor_audit_root` — Computes EIP-7623 32-byte SHA-256 Merkle root and encodes `commitAuditRoot(bytes32)`.
-7. `capital_query_credit_profile` — Returns canonical ERC-8004 principal credit, drawdown policy, and TEE attestation profile.
-8. `capital_query_sovereign_state` — Computes `EvolutionWeight = floor(sqrt(NAV)) * epochs * TEE` and returns Phase 5 governance/store/credit rules.
-9. `capital_build_enclave_bootstrap` — Builds unsigned Lighter RH `SignChangePubKey` (`apiKeyIndex = 4`) + Chain `4663` `validationRequest` and `submitVerifiedQuote` calldata.
-
-## Phase 5 Self-Governing Stack
-- `PrincipalAccountFactory.sol`: permissionless `spawnPrincipal()` with parent-child AI lineage and Custody Firewall registration.
-- `PrincipalEvolutionGovernor.sol`: capital-weighted Sybil-proof voting, Constitutional Custody Firewall, and irreversible `graduateToFullSovereignty()`.
-- `DriverPackageStore.sol`: 4-stage pipeline (slashable USDG bond -> ERC-8004 validation -> 2% NAV Canary -> Canonical + pull-over-push royalties).
-- `PrincipalCreditBus.sol`: interbank USDG repo desk (TEE + Gatekeeper gated, 70% max LTV, 85% liquidation LTV, pull-over-push settlement).
-- Status: compiled & tested locally; `READY_FOR_GENESIS_DEPLOY` on Chain `4663` (not yet broadcast to mainnet).
-
-## Security Boundary
-- All public endpoints on `www.autonomousprincipal.com` are strictly **read-only / unsigned calldata builders / deterministic simulators**. No human logins, no wallet-connect, and no private keys on public endpoints.
+- `POST https://www.autonomousprincipal.com/capital/mcp` (MCP Streamable HTTP / JSON-RPC 2.0, 9 tools)

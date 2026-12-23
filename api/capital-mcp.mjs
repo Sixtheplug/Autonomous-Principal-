@@ -9,11 +9,30 @@ const ENTRY_POINT_V08 = "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108";
 const ARB_SYS = "0x0000000000000000000000000000000000000064";
 const ARB_GAS_INFO = "0x000000000000000000000000000000000000006C";
 
+const LIVE_DEPLOYED_4663 = {
+  NotarizedRegistry: "0x8cCA23d19d478450B09F813DC70428b696675EE6",
+  ERC8004IdentityRegistry: "0x7185D76B06382eC0E98Ec598e5cCD953c3711df4",
+  ERC8004ReputationRegistry: "0xd3A5F788Dba3EE6A43e52D4bC5387FB27C39aCBc",
+  ERC8004ValidationRegistry: "0x2AA582eF8220854161c705a24D40f6E68a955648",
+  TEEAttestationValidator: "0xA3452CbEF6097D24045cC4ccBd0027FE6b634423",
+  PrincipalAccountFactory: "0x4350B2c8bd36922241b3D5BB05cD6c232d9180dD",
+  PrincipalEvolutionGovernor: "0xCfAd7e87bc53DEf198E0336A2Be35F47B92E81eC",
+  DriverPackageStore: "0x226FA33Eb5C4b4c73FB41c00Dd672Aa3d477dcdA",
+  PrincipalCreditBus: "0x67228B52992bE545B21a4d0eEC20c6bBD5C57316",
+  UniswapStockSwapDriver: "0x67519C4387A45C230aD4cB7ADF50764596E6a2Ae",
+  LighterHedgeDriver: "0x1d77F75F935DAf54af6ca7D618cC79F42b547699",
+  SubAgentEscrowDriver: "0xAcdf042bcDadAef342c2Ef0f7F7088c0A59D622E",
+};
+
 const ANCHORS = [
   ["entryPointV08", "EntryPoint v0.8 (ERC-4337)", ENTRY_POINT_V08],
   ["safe4337ModuleV03", "Safe 4337 Module v0.3", "0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226"],
   ["lighterRh", "Lighter RH (ZK CLOB)", LIGHTER_RH_ADDRESS],
   ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", "0xcE73c8ad08CBDEaCa6078BF0627C8fe0a9a536E7"],
+  ["notarizedRegistry", "PrincipalOS Gatekeeper", LIVE_DEPLOYED_4663.NotarizedRegistry],
+  ["evolutionGovernor", "PrincipalEvolutionGovernor", LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor],
+  ["accountFactory", "PrincipalAccountFactory", LIVE_DEPLOYED_4663.PrincipalAccountFactory],
+  ["creditBus", "PrincipalCreditBus", LIVE_DEPLOYED_4663.PrincipalCreditBus],
 ];
 
 // Selector for ILighterRHDomain.deposit(address,uint16,uint8,uint256)
@@ -473,21 +492,36 @@ function queryCreditProfile(args) {
   };
 }
 
-function querySovereignState(args = {}) {
+async function querySovereignState(args = {}) {
   const navUsd = Math.max(0, Number(args.navUsd ?? 10000));
   const solvencyEpochs = Math.max(0, Math.floor(Number(args.solvencyEpochs ?? 3)));
   const teeAttested = args.teeAttested !== false;
   const sqrtNav = Math.floor(Math.sqrt(Math.floor(navUsd)));
   const evolutionWeight = teeAttested && solvencyEpochs > 0 && navUsd > 0 ? sqrtNav * solvencyEpochs : 0;
 
+  const [spawnedHex, gradHex, gkPendingHex, teePendingHex] = await Promise.all([
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalAccountFactory, data: "0xb72ba6b5" }, "latest"], 1).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: "0x62de961d" }, "latest"], 2).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: "0xf39c38a0" }, "latest"], 3).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.TEEAttestationValidator, data: "0xf39c38a0" }, "latest"], 4).catch(() => null),
+  ]);
+
   return {
     phase: 5,
     spectatorGlass: true,
-    mainnetDeploymentStatus: "READY_FOR_GENESIS_DEPLOY",
+    mainnetDeploymentStatus: "LIVE_ON_ROBINHOOD_4663",
+    chainId: EXPECTED_CHAIN_ID,
+    deployedContracts: LIVE_DEPLOYED_4663,
+    liveOnchainState: {
+      totalSpawned: spawnedHex ? Number(BigInt(spawnedHex)) : null,
+      sovereigntyGraduated: gradHex ? BigInt(gradHex) !== 0n : null,
+      gatekeeperPendingGovernance: gkPendingHex && gkPendingHex.length >= 66 ? `0x${gkPendingHex.slice(-40)}` : null,
+      teeValidatorPendingGovernance: teePendingHex && teePendingHex.length >= 66 ? `0x${teePendingHex.slice(-40)}` : null,
+    },
     formula: "EvolutionWeight = floor(sqrt(VerifiedKernelNAV_USD)) * ActiveSolvencyEpochs * TeeAttestationValid",
     sampleCalculation: { navUsd, sqrtNav, solvencyEpochs, teeAttested, evolutionWeight },
     custodyFirewall: "Cannot target any spawned PrincipalKernel address registered in PrincipalAccountFactory.",
-    twoStepHandoverTargets: ["NotarizedRegistry.sol", "TEEAttestationValidator.sol"],
+    twoStepHandoverTargets: [LIVE_DEPLOYED_4663.NotarizedRegistry, LIVE_DEPLOYED_4663.TEEAttestationValidator],
     graduation: {
       function: "graduateToFullSovereignty()",
       burns: "bootstrapGuardian -> 0x0000000000000000000000000000000000000000",
@@ -495,11 +529,13 @@ function querySovereignState(args = {}) {
       irreversible: true,
     },
     driverPackageStore: {
+      address: LIVE_DEPLOYED_4663.DriverPackageStore,
       stages: ["SUBMITTED", "CANARY", "CANONICAL", "SLASHED"],
       canaryMaxAllocationBps: 200,
       royaltySettlement: "pull-over-push",
     },
     creditBus: {
+      address: LIVE_DEPLOYED_4663.PrincipalCreditBus,
       maxLtvBps: 7000,
       liquidationLtvBps: 8500,
       requiresTeeBothParties: true,
@@ -558,11 +594,13 @@ function buildEnclaveBootstrap(args = {}) {
     },
     chain4663Calls: {
       validationRequest: {
+        target: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry,
         signature: "validationRequest(uint256,bytes32,bytes32)",
         selector: valSelector,
         calldata: validationRequestCalldata,
       },
       submitVerifiedQuote: {
+        target: LIVE_DEPLOYED_4663.TEEAttestationValidator,
         signature: "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
         selector: teeSelector,
         calldata: submitVerifiedQuoteCalldata,
