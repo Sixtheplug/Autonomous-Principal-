@@ -13,6 +13,11 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
   3. `src/daemon.mjs` — launches `PrincipalLedger` (SQLite WAL), `SequencerInclusionWatchdog`, `PrincipalMerchantRail` (`x402 v2` `97/3`), `ExtensionRegistry`, isolated `trybot-worker.mjs`, and `AutonomousCanaryController`
 - Quickstart: `git clone https://github.com/Sixtheplug/ai-principal-browser && npm install && npm run probe:4663`
 
+## x402 Compute Gateway
+- Command: `npm run gateway:compute` (defaults to `SETTLEMENT_MODE=onchain-4663`)
+- Discovery: `GET /.well-known/x402-compute.json`
+- Endpoints: `POST /v1/chat/completions` and `POST /v1/rpc` (`97/3` `USDG` split to `OSTreasuryRouter`)
+
 ## Execution & Submission Endpoints
 - **Lighter RH ZK CLOB (`chainId: 466324`):**
   - REST API: `https://api.rh.lighter.xyz`
