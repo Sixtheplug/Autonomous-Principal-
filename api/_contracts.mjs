@@ -38,3 +38,17 @@ export const DEPLOYED_4663 = {
 export const DEPLOYED_ADDRESS_MAP = Object.fromEntries(
   Object.entries(DEPLOYED_4663).map(([k, v]) => [k, v.address])
 );
+
+export const CANONICAL_NOTARIZED_ASSETS_4663 = [
+  { symbol: "USDG", tokenAddress: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", assetClass: "STABLECOIN", decimals: 6, isERC8056: false, chainlinkFeed: "0x61B7e5650328764B076A108EFF5fa7282a1B9aD2", feedHeartbeat: 86400 },
+  { symbol: "NVDA", tokenAddress: "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15", feedHeartbeat: 86400 },
+  { symbol: "AAPL", tokenAddress: "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x6B22A786bAa607d76728168703a39Ea9C99f2cD0", feedHeartbeat: 86400 },
+  { symbol: "TSLA", tokenAddress: "0x322F0929c4625eD5bAd873c95208D54E1c003b2d", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x4A1166a659A55625345e9515b32adECea5547C38", feedHeartbeat: 86400 },
+  { symbol: "MSFT", tokenAddress: "0xe93237C50D904957Cf27E7B1133b510C669c2e74", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x45C3C877C15E6BA2EBB19eA114Ea508d14C1Af2E", feedHeartbeat: 86400 },
+  { symbol: "AMZN", tokenAddress: "0x12f190a9F9d7D37a250758b26824B97CE941bF54", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0xD5a1508ceD74c084eBf3cBe853e2C968fB2a651C", feedHeartbeat: 86400 },
+  { symbol: "META", tokenAddress: "0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x7C38C00C30BEe9378381E7B6135d7283356D71b1", feedHeartbeat: 86400 },
+  { symbol: "GOOGL", tokenAddress: "0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0xF6f373a037c30F0e5010d854385cA89185AE638b", feedHeartbeat: 86400 },
+  { symbol: "SPY", tokenAddress: "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x319724394D3A0e3669269846abE664Cd621f9f6A", feedHeartbeat: 86400 },
+  { symbol: "QQQ", tokenAddress: "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x80901d846d5D7B030F26B480776EE3b29374C2ae", feedHeartbeat: 86400 },
+  { symbol: "GLD", tokenAddress: "0xC9a981FEE1F9DEc688bb123ccDeCc63D0deBFC4e", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x470A51258068043bd43dC0a56245625C9fE86eB0", feedHeartbeat: 86400 },
+];

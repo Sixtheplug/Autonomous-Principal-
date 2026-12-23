@@ -6,6 +6,7 @@ import {
   DEPLOYED_4663,
   DEPLOYED_ADDRESS_MAP,
   EXTERNAL_ANCHORS_4663,
+  CANONICAL_NOTARIZED_ASSETS_4663,
 } from "./_contracts.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
@@ -498,7 +499,7 @@ async function querySovereignState(args = {}) {
   const sqrtNav = Math.floor(Math.sqrt(Math.floor(navUsd)));
   const evolutionWeight = teeAttested && solvencyEpochs > 0 && navUsd > 0 ? sqrtNav * solvencyEpochs : 0;
 
-  const [spawnedHex, gradHex, gkPendingHex, teePendingHex, idOwnerHex, valOwnerHex, storeOwnerHex] = await Promise.all([
+  const [spawnedHex, gradHex, gkPendingHex, teePendingHex, idOwnerHex, valOwnerHex, storeOwnerHex, ...assetHexes] = await Promise.all([
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalAccountFactory, data: "0xb72ba6b5" }, "latest"], 1).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: "0x62de961d" }, "latest"], 2).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: "0xf39c38a0" }, "latest"], 3).catch(() => null),
@@ -506,7 +507,20 @@ async function querySovereignState(args = {}) {
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry, data: "0x8da5cb5b" }, "latest"], 5).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry, data: "0x8da5cb5b" }, "latest"], 6).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: "0x8da5cb5b" }, "latest"], 7).catch(() => null),
+    ...CANONICAL_NOTARIZED_ASSETS_4663.map((a, idx) =>
+      rpcCall(
+        "eth_call",
+        [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: `0x3ce19559${padAddrHex(a.tokenAddress)}` }, "latest"],
+        100 + idx
+      ).catch(() => null)
+    ),
   ]);
+
+  const onchainNotarizedAssets = CANONICAL_NOTARIZED_ASSETS_4663.map((a, idx) => ({
+    ...a,
+    verifiedActive: assetHexes[idx] ? BigInt(assetHexes[idx]) !== 0n : false,
+  }));
+  const liveOnchainNotarizedAssetsCount = onchainNotarizedAssets.filter((a) => a.verifiedActive).length;
 
   return {
     version: PLATFORM_VERSION,
@@ -515,6 +529,8 @@ async function querySovereignState(args = {}) {
     mainnetDeploymentStatus: "LIVE_ON_ROBINHOOD_4663",
     chainId: EXPECTED_CHAIN_ID,
     deployedCount: Object.keys(LIVE_DEPLOYED_4663).length,
+    liveOnchainNotarizedAssetsCount,
+    onchainNotarizedAssets,
     pendingMainnetAnchors: [],
     externalAnchors: EXTERNAL_ANCHORS_4663,
     deployedContracts: LIVE_DEPLOYED_4663,

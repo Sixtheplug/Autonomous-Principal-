@@ -108,10 +108,43 @@ function renderObservatory() {
       </p>
       <div class="stats">
         <div><span>ArbSys L2 Block</span><b>${c ? fmtInt(c.arbBlockNumber) : "—"}</b></div>
-        <div><span>Primary Liquidity</span><b>${c ? (c.primaryLiquidityOpen ? "Open (24/5)" : "Off-Window") : "—"}</b></div>
-        <div><span>Notarized Tokens</span><b>${state.assetsTotal ? fmtInt(state.assetsTotal) : "—"}</b></div>
+        <div><span>Onchain Gatekeeper</span><b>${sov?.liveOnchainNotarizedAssetsCount ?? "—"} Seeded</b></div>
+        <div><span>REST Stock Tokens</span><b>${state.assetsTotal ? fmtInt(state.assetsTotal) : "—"}</b></div>
       </div>
     </article>
+
+    ${
+      (sov?.onchainNotarizedAssets || []).length
+        ? `
+      <article class="x-item">
+        <div class="x-item-head">
+          <h3>Onchain Notarized Assets (NotarizedRegistry)</h3>
+          <span class="pill pos">${sov.liveOnchainNotarizedAssetsCount}/${sov.onchainNotarizedAssets.length} Verified Active</span>
+        </div>
+        <div class="scroll-x" style="margin-top:8px">
+          <table class="tbl">
+            <thead>
+              <tr><th>Symbol</th><th>Token (4663)</th><th>Chainlink Feed</th><th>Class</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${sov.onchainNotarizedAssets
+                .map(
+                  (a) => `
+                  <tr>
+                    <td class="hi">${esc(a.symbol)}</td>
+                    <td class="mono" title="${esc(a.tokenAddress)}">${esc(shortHex(a.tokenAddress))}</td>
+                    <td class="mono" title="${esc(a.chainlinkFeed)}">${esc(shortHex(a.chainlinkFeed))}</td>
+                    <td>${esc(a.assetClass === "STABLECOIN" ? "USDG (6d)" : "ERC-8056 (18d)")}</td>
+                    <td><span class="pill ${a.verifiedActive ? "pos" : "gold"}">${a.verifiedActive ? "Active" : "Missing"}</span></td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </article>`
+        : ""
+    }
 
     <article class="x-item">
       <div class="x-item-head">

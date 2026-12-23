@@ -5,6 +5,7 @@ import {
   DEPLOYED_4663,
   DEPLOYED_ADDRESS_MAP,
   EXTERNAL_ANCHORS_4663,
+  CANONICAL_NOTARIZED_ASSETS_4663,
 } from "./_contracts.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
@@ -21,6 +22,7 @@ const SELECTORS = {
   pendingGovernance: "0xf39c38a0",
   nextPkgId: "0x986114ce",
   nextRepoId: "0x51734fc5",
+  isNotarizedAsset: "0x3ce19559",
 };
 
 function setCors(res) {
@@ -237,6 +239,7 @@ export default async function handler(req, res) {
         nextPkgHex,
         nextRepoHex,
         assetsRes,
+        ...assetStatusHexes
       ] = await Promise.all([
         rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.arbSys, data: SELECTORS.arbBlockNumber }, "latest"], 1),
         rpcCall("eth_call", [{ to: DEPLOYED_4663.PrincipalAccountFactory.address, data: SELECTORS.totalSpawned }, "latest"], 2),
@@ -253,10 +256,22 @@ export default async function handler(req, res) {
         rpcCall("eth_call", [{ to: DEPLOYED_4663.DriverPackageStore.address, data: SELECTORS.nextPkgId }, "latest"], 13),
         rpcCall("eth_call", [{ to: DEPLOYED_4663.PrincipalCreditBus.address, data: SELECTORS.nextRepoId }, "latest"], 14),
         fetch(RHJ_ASSETS_URL).catch(() => null),
+        ...CANONICAL_NOTARIZED_ASSETS_4663.map((a, idx) =>
+          rpcCall(
+            "eth_call",
+            [{ to: DEPLOYED_4663.NotarizedRegistry.address, data: `${SELECTORS.isNotarizedAsset}${a.tokenAddress.toLowerCase().replace(/^0x/, "").padStart(64, "0")}` }, "latest"],
+            100 + idx
+          )
+        ),
       ]);
       const assetsJson = assetsRes?.ok ? await assetsRes.json() : null;
       const arbBlockNumber = arbBlockHex ? BigInt(arbBlockHex).toString() : null;
-      const notarizedAssetsCount = Array.isArray(assetsJson?.assets) ? assetsJson.assets.length : null;
+      const liveRestAssetsCount = Array.isArray(assetsJson?.assets) ? assetsJson.assets.length : null;
+      const onchainNotarizedAssets = CANONICAL_NOTARIZED_ASSETS_4663.map((a, idx) => ({
+        ...a,
+        verifiedActive: decodeBool(assetStatusHexes[idx]) === true,
+      }));
+      const liveOnchainNotarizedAssetsCount = onchainNotarizedAssets.filter((a) => a.verifiedActive).length;
       const nextPkgId = decodeUint(nextPkgHex);
       const nextRepoId = decodeUint(nextRepoHex);
       const deployedList = Object.entries(DEPLOYED_4663).map(([name, info]) => ({ name, ...info }));
@@ -271,7 +286,9 @@ export default async function handler(req, res) {
         mainnetDeploymentStatus: "LIVE_ON_ROBINHOOD_4663",
         chainId: EXPECTED_CHAIN_ID,
         liveArbBlockNumber: arbBlockNumber,
-        liveNotarizedAssetsCount: notarizedAssetsCount,
+        liveRestAssetsCount,
+        liveOnchainNotarizedAssetsCount,
+        onchainNotarizedAssets,
         deployedCount: deployedList.length,
         pendingMainnetAnchors: [],
         externalAnchors: EXTERNAL_ANCHORS_4663,
