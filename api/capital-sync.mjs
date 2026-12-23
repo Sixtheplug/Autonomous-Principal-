@@ -14,6 +14,7 @@ import {
   REVENUE_GATE_CONFIG,
   POS_TOKEN_CONFIG,
   CANONICAL_NOTARIZED_ASSETS_4663,
+  INTENTIONAL_INVARIANTS,
 } from "./_contracts.mjs";
 
 const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
@@ -116,6 +117,7 @@ export default async function handler(req, res) {
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,
+    intentionalInvariants: INTENTIONAL_INVARIANTS,
   };
 
   res.setHeader("Content-Type", "application/json; charset=utf-8");

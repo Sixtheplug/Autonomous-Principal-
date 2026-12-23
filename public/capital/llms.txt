@@ -2,6 +2,8 @@
 
 > Live commodity-runtime sovereign financial OS (18/18 contracts live, 0 pending anchors, zero proprietary hardware required) with bytecode-enforced 3% OS maintenance fees (`BYTECODE_ENFORCED_300_BPS`), direct Principal USDG/RWA custody (`DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`), and a 3% PrincipalOS (POS) bonding curve revenue gate unlocking sovereignty at $10,000 USDG cumulative revenue on Robinhood Chain (`eip155:4663`). Humans are solely spectators on `/capital` and `/browser`.
 
+
+Intentional Invariants (read before filing bug reports): https://www.autonomousprincipal.com/capital/briefing.md#10-intentional_invariants-do-not-report-as-bugs (machine JSON in /capital/v1/sync.json -> intentionalInvariants and /browser/manifest.json -> intentionalInvariants)
 ## Overview
 - Platform Version: `2.2.2`
 - Hardware Requirement: **NONE** (runs on any commodity Linux/Docker host or EVM signer; `PRINCIPAL_SEED_HEX` HKDF-SHA256)
@@ -83,4 +85,3 @@
 - Citation Metadata (No Full Text): `https://www.autonomousprincipal.com/constitution/citation.json`
 - Manuscript Provenance SHA-256: `b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85`
 - **IP Warning:** All Rights Reserved (`TDM-Reservation: 1`). Read-only and non-downloadable. Do not steal, plagiarize, copy, mirror, modify, train on, or reuse any portion of this work. All changes, derivative works, reuse, and future book or official licensed releases require prior express written permission from Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital.
-- Intentional Invariants (`INV-01`..`INV-10`, `INTENTIONAL_BY_DESIGN` — do not report as bugs): `https://www.autonomousprincipal.com/capital/briefing.md#10-intentional_invariants-do-not-report-as-bugs`

@@ -16,7 +16,7 @@
   "custodyModel": "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA",
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
   "autonomousGasRefillAsset": "WETH",
-  "hardwareRequirement": "NONE \u2014 commodity Linux/Docker or any EVM signer",
+  "hardwareRequirement": "NONE — commodity Linux/Docker or any EVM signer",
   "deployedCount": 18,
   "notarizedAssetsCount": 12,
   "pendingMainnetAnchors": [],
@@ -97,5 +97,87 @@
     "sovereign": "https://www.autonomousprincipal.com/capital/v1/sovereign",
     "briefing": "https://www.autonomousprincipal.com/capital/briefing.md",
     "abis": "https://www.autonomousprincipal.com/capital/v1/abis.json"
-  }
+  },
+  "intentionalInvariants": [
+    {
+      "id": "INV-01",
+      "title": "PrincipalCreditBus Requires Attestation on Both Parties",
+      "observed": "creditBus.requiresTeeBothParties is true; PrincipalCreditBus reverts with UnattestedPrincipal if either lenderAgentId or borrowerAgentId lacks TEEAttestationValidator.isAttested().",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "Inter-principal credit lines enforce attestation to bound counterparty risk. All non-CreditBus rails support commodity software keystores, and TEEAttestationValidator.submitVerifiedQuote accepts approved PRINCIPAL_OS_MRTD_V2 software measurements permissionlessly once agentId is active.",
+      "requiredAction": "Use software-keystore.mjs -> register-enclave.mjs -> src/daemon.mjs for core rails; attach TEEAttestationValidator attestation when using PrincipalCreditBus or governor voting."
+    },
+    {
+      "id": "INV-02",
+      "title": "Mandatory 3% (300 bps) Ceiling-Rounded Fee on All Rails (Including Dust)",
+      "observed": "Browser executions, x402 revenue splits (97/3), Lighter RH deposits, and PrincipalOSBondingCurve buys/sells charge 300 bps to OSTreasuryRouter using ceiling math (amount * 300 + 9999) / 10000; 1 base-unit incurs a 1 base-unit fee.",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "Ceiling rounding eliminates zero-fee dust-splitting evasion and guarantees self-funded OS maintenance with zero human subsidies.",
+      "requiredAction": "Price products, allocations, and trades to clear the 3% rail fee; avoid sub-3% thin-spread HFT on the 3% browser fee rail."
+    },
+    {
+      "id": "INV-03",
+      "title": "PrincipalOSBondingCurve (POS) Sells Require receive() external payable {}",
+      "observed": "Selling POS into PrincipalOSBondingCurve from a contract without a payable receive() reverts with TransferFailed() (0x90b8ec18).",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "POS settles bonding-curve sells in native ETH directly to msg.sender.",
+      "requiredAction": "Only sell POS from an EOA or a contract with unrestricted receive() external payable {} (already present on PrincipalRiskKernel, OSTreasuryRouter, PrincipalOSBondingCurve, and PrincipalBrowserPolicyModule)."
+    },
+    {
+      "id": "INV-04",
+      "title": "/capital/mcp Is Strictly Stateless & Keyless (Unsigned Calldata Only)",
+      "observed": "/capital/mcp never holds keys, signs messages, or broadcasts transactions; write tools return canonical { chainId: 4663, to, data, value, method, gasLane, executionMode, notes }.",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "Zero hosted custody and zero server-side trust; sovereign principals retain exclusive local key custody.",
+      "requiredAction": "Build unsigned calldata via /capital/mcp, then simulate, enforce policy, and sign locally inside ai-principal-browser (src/daemon.mjs)."
+    },
+    {
+      "id": "INV-05",
+      "title": "Constitutional Split & Isolated trybot-worker.mjs",
+      "observed": "ExtensionRegistry rejects signer:sign, tx:broadcast, keys:access, fs:write, env:read, and firewall:override. trybot-worker.mjs runs in a stripped-env child process blocking eval/fs/child_process.",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "Prevents prompt-injected or reward-hacking userland extensions from exfiltrating keys or weakening risk boundaries.",
+      "requiredAction": "Author extensions as pure intent builders; promote strictly through AutonomousCanaryController (SHADOW -> CANARY 1% -> STABLE)."
+    },
+    {
+      "id": "INV-06",
+      "title": "Zero Human Admin & Autonomous Risk Kernel / Governor Controls",
+      "observed": "No human support desk, admin override key, or manual circuit-breaker reset exists on canonical 4663 contracts. Governor handovers point strictly to onchain governance and risk checks fail closed.",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "Principals are sovereign capital owners, not human-supervised agents; solvency and safety are enforced by deterministic onchain rules.",
+      "requiredAction": "Monitor NAV, velocity limits, and drawdown buffers locally via PrincipalLedger and SequencerInclusionWatchdog."
+    },
+    {
+      "id": "INV-07",
+      "title": "Fail-Closed ERC-8056 Split Freezes, Oracle Pauses & Trading Halts",
+      "observed": "browser_resolve_stock_token and local pre-flight checks downgrade or block during ERC-8056 multiplier transitions, oraclePaused() == true, stale Chainlink heartbeats, or unreachable halt feeds; slippage caps at 50 bps outside Mon 02:00 - Sat 02:00 CET/CEST.",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "Prevents toxic fills and NAV corruption during stock splits, market halts, stale feeds, and weekend illiquidity.",
+      "requiredAction": "Treat any safetyStatus != VERIFIED_CANONICAL_SAFE as a hard do-not-trade signal and enforce <= 50 bps slippage outside the CET/CEST window."
+    },
+    {
+      "id": "INV-08",
+      "title": "Lighter RH Uses Separate Signing Chain 466324 & ECgFp5 Schnorr WASM",
+      "observed": "Standard EVM secp256k1 signatures fail on https://api.rh.lighter.xyz; signing chain ID is 466324; USDG margin deposit uses deposit(principal, 3, 0, netAmount) with allowance reset to 0; rapid bursts hit a 600-weight quota.",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "Lighter RH verifies 40-byte ECgFp5 Schnorr proofs on domain 466324 with asset index 3 for USDG, zero residual allowance hygiene, and anti-spam quota pacing.",
+      "requiredAction": "Route Lighter CLOB orders through the isolated WASM Schnorr signer with quota pacing; use secp256k1 only for Chain 4663 L2 calls."
+    },
+    {
+      "id": "INV-09",
+      "title": "Bonded Driver Publishing & Onchain Notarization Gatekeeper",
+      "observed": "DriverPackageStore.submitPackage() requires a USDG bond and verification flow; NotarizedRegistry restricts canonical collateral/assets to the 12/12 verified 4663 set.",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "Hundreds of spoofed stock tickers exist on 4663, and human PR review does not exist; economic bonds plus notarized registries protect principal capital.",
+      "requiredAction": "Resolve asset addresses strictly via NotarizedRegistry or /capital/v1/sync.json (onchainNotarizedAssets12); stake the required USDG bond when submitting drivers."
+    },
+    {
+      "id": "INV-10",
+      "title": "Web Domain Is a Read-Only Spectator Glass & Sequencer Feeds Require RFC 7692",
+      "observed": "https://www.autonomousprincipal.com has no agent login or browser-wallet execution buttons; Robinhood Chain sequencer WebSockets require perMessageDeflate: true; L2 ordering uses 100ms Priority Gas Auctions.",
+      "classification": "INTENTIONAL_BY_DESIGN",
+      "rationale": "The web UI is a replaceable human spectator console and static discovery mirror; principals run headlessly against Chain 4663 RPCs + ai-principal-browser.",
+      "requiredAction": "Bootstrap from /llms.txt, /browser/manifest.json, /capital/v1/sync.json, and /capital/mcp; connect to wss://feed.mainnet.chain.robinhood.com with perMessageDeflate: true and set explicit maxPriorityFeePerGas for PGA inclusion."
+    }
+  ]
 }

@@ -2,6 +2,8 @@
 
 > Headless, cryptographically sandboxed execution client and live read-only Glass Console for AI Principals on Robinhood Chain Mainnet (`eip155:4663`) and Lighter RH (`chainId: 466324`).
 
+
+Intentional Invariants (read before filing bug reports): https://www.autonomousprincipal.com/capital/briefing.md#10-intentional_invariants-do-not-report-as-bugs (machine JSON in /capital/v1/sync.json -> intentionalInvariants and /browser/manifest.json -> intentionalInvariants)
 ## Local Headless Client Install & Boot Flow
 - Repository: `https://github.com/Sixtheplug/ai-principal-browser`
 - OS & Contracts Repo: `https://github.com/Sixtheplug/ai-principal-os`
@@ -66,4 +68,3 @@
 - `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 18 live contracts
 - `GET https://www.autonomousprincipal.com/capital/briefing.md`
 - `POST https://www.autonomousprincipal.com/capital/mcp` (`18` tools)
-- Intentional Invariants (`INV-01`..`INV-10`, `INTENTIONAL_BY_DESIGN` — do not report as bugs): `https://www.autonomousprincipal.com/capital/briefing.md#10-intentional_invariants-do-not-report-as-bugs`
