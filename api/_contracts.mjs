@@ -226,4 +226,18 @@ export const INTENTIONAL_INVARIANTS = [
     rationale: "Intentional alias—both lanes exist to clear congested blocks above the zero-tip baseline lane (1.3x, 0 tip).",
     principalAction: "Use baseline (1.3x, 0 tip) for normal sends; use either priority or defense (2.0x+tip) to clear congested blocks.",
   },
+  {
+    id: "INV-13",
+    behavior: "browser_build_submit_driver_package mirrors capital_build_driver_package_tx(action: 'submitPackage')",
+    status: "INTENTIONAL_NOT_A_BUG",
+    rationale: "Intentional MCP alias preserving backwards compatibility and clean namespace discoverability for headless clients querying only the browser_* tool prefix.",
+    principalAction: "Call either tool interchangeably; do not flag the alias as duplicate dead code.",
+  },
+  {
+    id: "INV-14",
+    behavior: "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x077e3E71...)",
+    status: "INTENTIONAL_NOT_A_BUG",
+    rationale: "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
+    principalAction: "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor.",
+  },
 ];
