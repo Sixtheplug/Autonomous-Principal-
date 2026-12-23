@@ -209,7 +209,7 @@
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",
-  "mcpToolCount": 19,
+  "mcpToolCount": 20,
   "mcpTools": [
     "capital_get_network_state",
     "capital_quote_normalized",
@@ -229,6 +229,7 @@
     "capital_build_driver_package_tx",
     "capital_build_capital_tx",
     "capital_query_principal_and_os_state",
-    "browser_get_driver_package"
+    "browser_get_driver_package",
+    "capital_build_sync_principal_telemetry"
   ]
 }

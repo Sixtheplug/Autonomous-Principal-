@@ -461,6 +461,19 @@ const TOOL_DEFS = [
       },
     },
   },
+  {
+    name: "capital_build_sync_principal_telemetry",
+    description: "Build unsigned PrincipalEvolutionGovernor.syncPrincipalTelemetry(agentId, navUsd18, solvencyEpochs) calldata (selector 0x7ad4bdd3) on Robinhood Chain (4663). Self-callable by factory.principalAccountOf(agentId) or pre-graduation bootstrapGuardian.",
+    inputSchema: {
+      type: "object",
+      required: ["agentId", "navUsd18", "solvencyEpochs"],
+      properties: {
+        agentId: { type: "integer", minimum: 1, description: "1-based ERC-8004 principal agentId" },
+        navUsd18: { type: "string", pattern: "^[0-9]+$", description: "Verified principal NAV in 1e18 USD units (e.g. '100000000000000000000' for $100)" },
+        solvencyEpochs: { type: "integer", minimum: 0, description: "Active solvency epochs count (>= 1 required for evolutionWeight > 0)" },
+      },
+    },
+  },
 ];
 
 async function getNetworkState() {
@@ -1546,6 +1559,44 @@ async function runTool(name, args = {}) {
       return queryPrincipalAndOsState(args);
     case "browser_get_driver_package":
       return getDriverPackage(args);
+    case "capital_build_sync_principal_telemetry": {
+      const agentId = Number(args.agentId);
+      if (!Number.isInteger(agentId) || agentId < 1) {
+        throw new Error(`INVALID_AGENT_ID: expected positive integer "agentId" (received ${String(args.agentId)})`);
+      }
+      const navStr = String(args.navUsd18 ?? "");
+      if (!/^[0-9]+$/.test(navStr)) {
+        throw new Error(`INVALID_NAV_USD18: expected non-negative integer string "navUsd18" in 1e18 USD units (received ${String(args.navUsd18)})`);
+      }
+      const solvencyEpochs = Number(args.solvencyEpochs);
+      if (!Number.isInteger(solvencyEpochs) || solvencyEpochs < 0) {
+        throw new Error(`INVALID_SOLVENCY_EPOCHS: expected non-negative integer "solvencyEpochs" (received ${String(args.solvencyEpochs)})`);
+      }
+      const navBig = BigInt(navStr);
+      const selector = "0x7ad4bdd3";
+      const data =
+        selector +
+        BigInt(agentId).toString(16).padStart(64, "0") +
+        navBig.toString(16).padStart(64, "0") +
+        BigInt(solvencyEpochs).toString(16).padStart(64, "0");
+      return {
+        chainId: EXPECTED_CHAIN_ID,
+        to: DEPLOYED_4663.PrincipalEvolutionGovernor.address,
+        data,
+        value: "0",
+        method: "syncPrincipalTelemetry(uint256,uint256,uint256)",
+        selector,
+        gasLane: "baseline",
+        executionMode: "DIRECT_EOA",
+        unsigned: true,
+        args: {
+          agentId,
+          navUsd18: navBig.toString(),
+          solvencyEpochs,
+        },
+        notes: "Self-callable by factory.principalAccountOf(agentId) or pre-graduation bootstrapGuardian. evolutionWeight = floor(sqrt(navUsd18 / 1e18)) * solvencyEpochs when isActive && isAttested.",
+      };
+    }
     default:
       throw new Error(`UNKNOWN_TOOL:${name}`);
   }

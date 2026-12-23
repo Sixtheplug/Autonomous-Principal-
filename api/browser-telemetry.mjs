@@ -139,16 +139,26 @@ export default async function handler(_req, res) {
     for (let id = totalSpawned; id >= startId && id >= 1; id -= 1) {
       recentIds.push(id);
     }
-    const recentAccountsHex = await Promise.all(
-      recentIds.map((agentId) => {
-        const call = `0xa23d22ac${BigInt(agentId).toString(16).padStart(64, "0")}`;
-        return rpcCall("eth_call", [{ to: FACTORY, data: call }, "latest"], 60 + agentId).catch(() => "0x0");
-      })
-    );
+    const GOV = DEPLOYED_4663.PrincipalEvolutionGovernor.address;
+    const [recentAccountsHex, recentWeightsHex] = await Promise.all([
+      Promise.all(
+        recentIds.map((agentId) => {
+          const call = `0xa23d22ac${BigInt(agentId).toString(16).padStart(64, "0")}`;
+          return rpcCall("eth_call", [{ to: FACTORY, data: call }, "latest"], 60 + agentId).catch(() => "0x0");
+        })
+      ),
+      Promise.all(
+        recentIds.map((agentId) => {
+          const call = `0x2c381ee1${BigInt(agentId).toString(16).padStart(64, "0")}`;
+          return rpcCall("eth_call", [{ to: GOV, data: call }, "latest"], 80 + agentId).catch(() => "0x0");
+        })
+      ),
+    ]);
     const recentPrincipals = recentIds.map((agentId, idx) => {
       const raw = (recentAccountsHex[idx] || "0x").replace(/^0x/, "").padStart(64, "0");
       const sovereignAccount = `0x${raw.slice(24, 64)}`;
-      return { agentId, sovereignAccount };
+      const evolutionWeight = toBig(recentWeightsHex[idx]).toString();
+      return { agentId, sovereignAccount, evolutionWeight };
     });
 
     const liveNetwork = {
