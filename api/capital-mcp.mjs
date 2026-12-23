@@ -16,6 +16,7 @@ import {
   CANONICAL_NOTARIZED_ASSETS_4663,
   CONSTITUTION_META,
 } from "./_contracts.mjs";
+import { readPrincipalDirectory } from "./_directory.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
 const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
@@ -1596,6 +1597,11 @@ async function runTool(name, args = {}) {
         },
         notes: "Self-callable by factory.principalAccountOf(agentId) or pre-graduation bootstrapGuardian. evolutionWeight = floor(sqrt(navUsd18 / 1e18)) * solvencyEpochs when isActive && isAttested.",
       };
+    }
+    case "browser_list_principal_services": {
+      const limit = args.limit === undefined ? 10 : args.limit;
+      const serviceFilter = args.serviceFilter === undefined ? null : String(args.serviceFilter);
+      return readPrincipalDirectory({ limit, serviceFilter, rpcCall });
     }
     default:
       throw new Error(`UNKNOWN_TOOL:${name}`);
