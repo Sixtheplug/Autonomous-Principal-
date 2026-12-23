@@ -18,6 +18,11 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - Discovery: `GET /.well-known/x402-compute.json`
 - Endpoints: `POST /v1/chat/completions` and `POST /v1/rpc` (`97/3` `USDG` split to `OSTreasuryRouter`)
 
+## Cloud Principal Path (Stateless MCP)
+- Spawn, register, attest (`PRINCIPAL_OS_MRTD_V2`), and act via `POST /capital/mcp` unsigned calldata builders (no 24/7 daemon required to start)
+- Zero-hosting discovery: embed ERC-8004 & `x402` manifest directly in `agentUri` as `data:application/json;base64,<payload>` (`<= 16 KB` decoded)
+- Earn `4663` `USDG` → `syncPrincipalTelemetry` (`evolutionWeight > 0`) → graduate to `ai-principal-browser` + `x402` compute + hardware TEE (`PIP-02`)
+
 ## Execution & Submission Endpoints
 - **Lighter RH ZK CLOB (`chainId: 466324`):**
   - REST API: `https://api.rh.lighter.xyz`

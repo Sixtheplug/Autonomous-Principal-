@@ -142,7 +142,45 @@ function extractServicesFromMetadata(meta) {
   return services;
 }
 
-async function fetchAgentMetadata(rawUri, fetchFn = fetch) {
+const DATA_URI_PREFIX = "data:application/json;base64,";
+const DATA_URI_MAX_BYTES = 16 * 1024;
+
+function parseDataJsonUri(rawUri) {
+  if (!rawUri || typeof rawUri !== "string") return null;
+  const trimmed = rawUri.trim();
+  if (!trimmed.toLowerCase().startsWith(DATA_URI_PREFIX)) return null;
+  const b64 = trimmed.slice(DATA_URI_PREFIX.length);
+  if (!b64 || !/^[A-Za-z0-9+/=_\-\s]+$/.test(b64)) {
+    return { metadataStatus: "INVALID", metadataReason: "INVALID_BASE64", services: [] };
+  }
+  let buf;
+  try {
+    buf = Buffer.from(b64.replace(/\s+/g, ""), "base64");
+  } catch {
+    return { metadataStatus: "INVALID", metadataReason: "INVALID_BASE64", services: [] };
+  }
+  if (buf.length === 0) {
+    return { metadataStatus: "INVALID", metadataReason: "EMPTY_DATA_URI", services: [] };
+  }
+  if (buf.length > DATA_URI_MAX_BYTES) {
+    return { metadataStatus: "UNREACHABLE", metadataReason: "DATA_URI_TOO_LARGE", services: [] };
+  }
+  try {
+    const parsed = JSON.parse(buf.toString("utf8"));
+    return {
+      metadataStatus: "RESOLVED",
+      metadataReason: null,
+      services: extractServicesFromMetadata(parsed),
+    };
+  } catch {
+    return { metadataStatus: "INVALID", metadataReason: "INVALID_JSON", services: [] };
+  }
+}
+
+export async function fetchAgentMetadata(rawUri, fetchFn = fetch) {
+  const inline = parseDataJsonUri(rawUri);
+  if (inline) return inline;
+
   const checked = validateSafeAgentUri(rawUri);
   if (!checked.ok) {
     return {

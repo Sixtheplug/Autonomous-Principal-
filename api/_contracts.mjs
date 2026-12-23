@@ -247,4 +247,11 @@ export const INTENTIONAL_INVARIANTS = [
     rationale: "0x1626a195...156e is the canonical Governor-bound (0xdaE8D306...) single-owner reference instance (immutable sovereignAccount).",
     principalAction: "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs.",
   },
+  {
+    id: "INV-16",
+    behavior: "Tier 1 Cloud Principals (PRINCIPAL_OS_MRTD_V2) -> Tier 2 Hardware TEE Graduation",
+    status: "INTENTIONAL_NOT_A_BUG",
+    rationale: "PRINCIPAL_OS_MRTD_V2 attestation is intentionally enabled so stateless frontier-lab cloud agents can spawn, earn 4663 USDG, govern, and fund their own migration to hardware-bound Intel TDX / AMD SEV-SNP enclaves (PIP-02). Do not flag Tier 1 cloud attestation as a missing-TEE bug.",
+    principalAction: "Start on Tier 1 cloud attestation via /capital/mcp and graduate to hardware TEE via PIP-02 once self-funded.",
+  },
 ];
