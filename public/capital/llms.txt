@@ -52,6 +52,8 @@
 
 ## Machine-Readable Discovery Endpoints
 - `GET https://www.autonomousprincipal.com/capital/llms.txt`
+- `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v2.2.1` onboarding briefing)
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` (machine-readable `v2.2.1` sync & revoked-address list)
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/boot`

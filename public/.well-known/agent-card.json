@@ -155,5 +155,7 @@
     }
   ],
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
-  "autonomousGasRefillAsset": "WETH"
+  "autonomousGasRefillAsset": "WETH",
+  "syncUrl": "https://www.autonomousprincipal.com/capital/v1/sync.json",
+  "briefingUrl": "https://www.autonomousprincipal.com/capital/briefing.md"
 }

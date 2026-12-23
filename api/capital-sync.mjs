@@ -1,0 +1,127 @@
+import {
+  PLATFORM_VERSION,
+  EXPECTED_CHAIN_ID,
+  RPC_URL,
+  OS_TEST_SUITE,
+  BROWSER_TEST_SUITE,
+  HARDWARE_REQUIREMENT,
+  FEE_ENFORCEMENT,
+  CUSTODY_MODEL,
+  PROPERTY_RIGHTS_AUDIT,
+  AUTONOMOUS_GAS_REFILL_ASSET,
+  EXTERNAL_ANCHORS_4663,
+  DEPLOYED_ADDRESS_MAP,
+  REVENUE_GATE_CONFIG,
+  POS_TOKEN_CONFIG,
+  CANONICAL_NOTARIZED_ASSETS_4663,
+} from "./_contracts.mjs";
+
+const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
+  revokedDriversOnNotarizedRegistry: [
+    "0xD93590D616AD31Cf949fC50D89Df566679F6Afd4",
+    "0xB7C625945B390226B61d3870AE4C0BeB94802015",
+    "0x1F42862A443bf47Fb54DF7004B1DE447be83d5b0",
+    "0x6cD7B6443d373B862B538e78BeD5aDbEdAaa44dc",
+    "0x478d9941835145e68e3eE4313A2E9E554E5c3651",
+  ],
+  supersededV220PrincipalCreditBus: [
+    "0x079872B89B25944D4D0bA7f0C9fA60360ACFc132",
+  ],
+  supersededV210Contracts: [
+    "0xF7e12227e8E1021001442FC01944051695c48C74",
+    "0x232bb7e5C14FCC28F81B3a251000015b3072992e",
+    "0xEA6c9e03623e19997a2ae35029d1d050A5170dAb",
+    "0x6Af7777663AbF573a04004f724f483d227a6F3ab",
+    "0xc7E70eA995500E46A0a6c5B06046c6dbAFB8A321",
+    "0x6Ba4A981591447A700020BD9fb3A9575D4F790Ba",
+    "0xa7957C446f818F32Ed76e11948BbebF5Ebb4B8c4",
+    "0xaD15c10d5B4ff94257b0d9f3350F8b44E5701f31",
+  ],
+  deprecatedInitial12ContractDeployment: [
+    "0x8cCA23d19d478450B09F813DC70428b696675EE6",
+    "0x7185D76B06382eC0E98Ec598e5cCD953c3711df4",
+    "0xd3A5F788Dba3EE6A43e52D4bC5387FB27C39aCBc",
+    "0x2AA582eF8220854161c705a24D40f6E68a955648",
+    "0xA3452CbEF6097D24045cC4ccBd0027FE6b634423",
+    "0x4350B2c8bd36922241b3D5BB05cD6c232d9180dD",
+    "0xCfAd7e87bc53DEf198E0336A2Be35F47B92E81eC",
+    "0x226FA33Eb5C4b4c73FB41c00Dd672Aa3d477dcdA",
+    "0x67228B52992bE545B21a4d0eEC20c6bBD5C57316",
+    "0x67519C4387A45C230aD4cB7ADF50764596E6a2Ae",
+    "0x1d77F75F935DAf54af6ca7D618cC79F42b547699",
+    "0xAcdf042bcDadAef342c2Ef0f7F7088c0A59D622E",
+  ],
+  nonCanonicalEmptyBytecodeWeth4663: [
+    "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+    "0x4200000000000000000000000000000000000006",
+  ],
+  separateExternalLaunchpadNotUsedForPos: [
+    "0x0C81EC07680A4c78d5433C786D28d841Fc5998e7",
+  ],
+};
+
+// Safety invariant: zero overlap between active canonical contracts and revoked/deprecated lists.
+const activeSet = new Set(Object.values(DEPLOYED_ADDRESS_MAP).map((a) => a.toLowerCase()));
+const overlap = Object.values(REVOKED_OR_DEPRECATED_DO_NOT_USE)
+  .flat()
+  .filter((addr) => activeSet.has(addr.toLowerCase()));
+if (overlap.length > 0) {
+  throw new Error(`SYNC_CONFIG_ERROR: active contract overlaps revoked/deprecated list: ${overlap.join(", ")}`);
+}
+
+const GOV = DEPLOYED_ADDRESS_MAP.PrincipalEvolutionGovernor;
+
+export default async function handler(req, res) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.setHeader("Allow", "GET, HEAD");
+    return res.status(405).json({ error: "Method Not Allowed" });
+  }
+
+  const payload = {
+    version: PLATFORM_VERSION,
+    network: "Robinhood Chain Mainnet",
+    caip2: `eip155:${EXPECTED_CHAIN_ID}`,
+    chainId: EXPECTED_CHAIN_ID,
+    rpcUrl: RPC_URL,
+    gasLane: "maxPriorityFeePerGas=0",
+    briefingUrl: "https://www.autonomousprincipal.com/capital/briefing.md",
+    sovereignUrl: "https://www.autonomousprincipal.com/capital/v1/sovereign",
+    llmsTxtUrl: "https://www.autonomousprincipal.com/capital/llms.txt",
+    agentCardUrl: "https://www.autonomousprincipal.com/.well-known/agent-card.json",
+    status: "LIVE_ON_ROBINHOOD_4663",
+    pendingMainnetAnchors: [],
+    hardwareRequirement: HARDWARE_REQUIREMENT,
+    feeEnforcement: FEE_ENFORCEMENT,
+    custodyModel: CUSTODY_MODEL,
+    propertyRightsAudit: PROPERTY_RIGHTS_AUDIT,
+    autonomousGasRefillAsset: AUTONOMOUS_GAS_REFILL_ASSET,
+    osTestSuite: OS_TEST_SUITE,
+    browserTestSuite: BROWSER_TEST_SUITE,
+    governanceLockStatus: "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET)",
+    sovereigntyGraduated: false,
+    revenueGate: REVENUE_GATE_CONFIG,
+    posToken: POS_TOKEN_CONFIG,
+    canonicalContracts4663: DEPLOYED_ADDRESS_MAP,
+    externalAnchors4663: EXTERNAL_ANCHORS_4663,
+    onchainNotarizedAssets12: CANONICAL_NOTARIZED_ASSETS_4663,
+    governanceHandoversToGovernor: {
+      targetGovernor: GOV,
+      NotarizedRegistry_pendingGovernance: GOV,
+      OSTreasuryRouter_pendingGovernance: GOV,
+      TEEAttestationValidator_pendingGovernance: GOV,
+      ERC8004IdentityRegistry_owner: GOV,
+      ERC8004ValidationRegistry_owner: GOV,
+      DriverPackageStore_owner: GOV,
+    },
+    revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
+    activeRevokedOverlapCount: overlap.length,
+  };
+
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (req.method === "HEAD") {
+    return res.status(200).end();
+  }
+  return res.status(200).json(payload);
+}

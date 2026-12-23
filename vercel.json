@@ -7,6 +7,7 @@
     { "source": "/capital/v1/sovereign", "destination": "/api/capital-v1?route=sovereign" },
     { "source": "/capital/v1/quote/:symbol", "destination": "/api/capital-v1?route=quote&symbol=:symbol" },
     { "source": "/capital/v1/principals/:agentId/registration.json", "destination": "/api/capital-v1?route=registration&agentId=:agentId" },
+    { "source": "/capital/v1/sync.json", "destination": "/api/capital-sync" },
     { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" }
   ],
   "headers": [
@@ -51,6 +52,14 @@
       "source": "/capital/llms.txt",
       "headers": [
         { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/capital/briefing.md",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=60" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     },
