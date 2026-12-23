@@ -103,10 +103,10 @@ function renderStack() {
   }
   return `
     <article class="x-item">
-      <h3>Human Web3 Browser vs. AI Principal Capital Browser</h3>
+      <h3>Human Web3 Browser vs. Principal Web</h3>
       <div class="scroll-x" style="margin-top:8px">
         <table class="tbl">
-          <thead><tr><th>Primitive</th><th>Human Browser</th><th>Principal Browser</th></tr></thead>
+          <thead><tr><th>Primitive</th><th>Human Browser</th><th>Principal Web</th></tr></thead>
           <tbody>
             <tr><td class="hi">Discovery</td><td>URLs, DNS, frontends</td><td>Registries, ABIs, ERC-8004</td></tr>
             <tr><td class="hi">Rendering</td><td>HTML / CSS / JS pixels</td><td>Typed state graphs &amp; order books</td></tr>

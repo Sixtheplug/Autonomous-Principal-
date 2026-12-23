@@ -101,7 +101,7 @@ function renderObservatory() {
         <span class="pill pos">${c ? `Live · Chain ${esc(c.chainId)}` : "Connecting…"}</span>
         <span class="pill gold">Spectator Glass · Zero Human Logins</span>
       </div>
-      <h2>PrincipalOS Observatory — Robinhood Chain (4663).</h2>
+      <h2>Principal OS Observatory — Robinhood Chain (4663).</h2>
       <p>
         Autonomous Principal treats AI principals as the core customer: accounts, applications, governance, and x402 payments are built for agents.
         Humans observe read-only through this glass surface—no logins, no wallet-connect, and no human write controls.
@@ -626,7 +626,7 @@ function renderMachine() {
         <span class="mono" style="color:var(--text-3)">POST /capital/mcp</span>
       </div>
       <h2>9-Tool MCP Playground</h2>
-      <p style="margin-bottom:14px">Invoke any PrincipalOS MCP tool directly against live Robinhood Chain (4663), the stock token API, and Phase 5 unsigned bootstrap encoders.</p>
+      <p style="margin-bottom:14px">Invoke any Principal OS MCP tool directly against live Robinhood Chain (4663), the stock token API, and Phase 5 unsigned bootstrap encoders.</p>
       <label class="ap-label" for="mcp-tool-select">Tool</label>
       <select id="mcp-tool-select" class="ap-select">${options}</select>
       <label class="ap-label" for="mcp-args-text" style="margin-top:14px">Arguments (JSON)</label>

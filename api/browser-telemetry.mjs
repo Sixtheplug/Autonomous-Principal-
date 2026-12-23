@@ -23,7 +23,7 @@ const ANCHORS = [
   ["principalRiskKernel", "PrincipalRiskKernel", DEPLOYED_4663.PrincipalRiskKernel.address],
   ["browserPolicyModule", "PrincipalBrowserPolicyModule", DEPLOYED_4663.PrincipalBrowserPolicyModule.address],
   ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", DEPLOYED_4663.MorphoYieldDriver.address],
-  ["notarizedRegistry", "PrincipalOS Gatekeeper (NotarizedRegistry)", DEPLOYED_4663.NotarizedRegistry.address],
+  ["notarizedRegistry", "Principal OS Gatekeeper (NotarizedRegistry)", DEPLOYED_4663.NotarizedRegistry.address],
   ["evolutionGovernor", "PrincipalEvolutionGovernor", DEPLOYED_4663.PrincipalEvolutionGovernor.address],
   ["accountFactory", "PrincipalAccountFactory", DEPLOYED_4663.PrincipalAccountFactory.address],
   ["creditBus", "PrincipalCreditBus", DEPLOYED_4663.PrincipalCreditBus.address],

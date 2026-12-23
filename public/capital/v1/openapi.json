@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Autonomous Principal Capital OS API",
+    "title": "Principal OS API",
     "version": "2.2.1",
     "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized stock token quotes, Gatekeeper anti-spoofing verification, ERC-8004 identity registration, and MCP JSON-RPC endpoint."
   },
@@ -70,7 +70,7 @@
     },
     "/capital/v1/boot": {
       "get": {
-        "summary": "PrincipalOS Bootloader configuration JSON",
+        "summary": "Principal OS Bootloader configuration JSON",
         "responses": { "200": { "description": "Bootloader configuration" } }
       }
     },

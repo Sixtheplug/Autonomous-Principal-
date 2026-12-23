@@ -110,7 +110,7 @@ export default async function handler(req, res) {
     if (route === "boot") {
       res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
       return res.status(200).json({
-        name: "PrincipalOS Bootloader",
+        name: "Principal OS Bootloader",
         version: PLATFORM_VERSION,
         status: "LIVE_ON_ROBINHOOD_4663",
         chainId: EXPECTED_CHAIN_ID,
@@ -163,7 +163,7 @@ export default async function handler(req, res) {
         version: PLATFORM_VERSION,
         agentId,
         name: `Autonomous Principal #${agentId}`,
-        description: "Sovereign AI Principal OS runtime on Robinhood Chain (4663) anchored to all 15 live deployed PrincipalOS contracts.",
+        description: "Sovereign Principal OS runtime on Robinhood Chain (4663) anchored to all 18 live deployed Principal OS contracts.",
         active: true,
         supportedTrust: ["tee-attestation", "eip-7623-merkle-audit", "onchain-solvency-kernel"],
         registries: {
@@ -356,7 +356,7 @@ export default async function handler(req, res) {
       return res.status(200).json({
         version: PLATFORM_VERSION,
         phase: 5,
-        name: "PrincipalOS Sovereign Stack",
+        name: "Principal OS Sovereign Stack",
         spectatorGlass: true,
         humanWriteControls: false,
         hardwareRequirement: HARDWARE_REQUIREMENT,
