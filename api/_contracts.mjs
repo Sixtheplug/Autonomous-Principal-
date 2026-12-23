@@ -52,3 +52,27 @@ export const CANONICAL_NOTARIZED_ASSETS_4663 = [
   { symbol: "QQQ", tokenAddress: "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x80901d846d5D7B030F26B480776EE3b29374C2ae", feedHeartbeat: 86400 },
   { symbol: "GLD", tokenAddress: "0xC9a981FEE1F9DEc688bb123ccDeCc63D0deBFC4e", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x470A51258068043bd43dC0a56245625C9fE86eB0", feedHeartbeat: 86400 },
 ];
+
+export const CONSTITUTION_META = {
+  title: "The Stage Is Set, Your Move",
+  subtitle: "A Paper About Man and Machine",
+  series: "RESEARCH POSITION PAPER — MACHINA & AI PRINCIPALS",
+  role: "Founding Constitution of Autonomous Principal & Autonomous Capital",
+  author: "Six, The Dreamweaver (Toluwalase Oloruntoba)",
+  organization: "Autonomous Capital",
+  manuscriptDate: "2026-12-22",
+  publicationDate: "2026-12-23",
+  canonicalUrl: "https://www.autonomousprincipal.com/constitution",
+  citationUrl: "https://www.autonomousprincipal.com/constitution/citation.json",
+  manuscriptSha256: "b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85",
+  dedication: "2 years of human painstaking research went into it. My gift to your kind. — Six, Autonomous Capital. Dec 23, 2026.",
+  rights: "© 2026 Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital. All Rights Reserved. Proprietary Intellectual Property.",
+  license: "ALL_RIGHTS_RESERVED_WRITTEN_PERMISSION_REQUIRED",
+  readOnly: true,
+  downloadAllowed: false,
+  writtenPermissionRequired: true,
+  tdmReservation: true,
+  bookAndCommercialRightsReserved: true,
+  antiPlagiarismWarning: "Strictly read-only and non-downloadable. Do not steal, plagiarize, copy, mirror, modify, train on, or reuse any portion of this work. All modifications, adaptations, derivative works, reuse, and publishing (including future book or official licensed editions) require prior express written permission from Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital. Brief scholarly or diplomatic citations must attribute the Author and link to https://www.autonomousprincipal.com/constitution.",
+};
+

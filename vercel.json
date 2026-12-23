@@ -6,9 +6,40 @@
     { "source": "/capital/v1/boot", "destination": "/api/capital-v1?route=boot" },
     { "source": "/capital/v1/sovereign", "destination": "/api/capital-v1?route=sovereign" },
     { "source": "/capital/v1/quote/:symbol", "destination": "/api/capital-v1?route=quote&symbol=:symbol" },
-    { "source": "/capital/v1/principals/:agentId/registration.json", "destination": "/api/capital-v1?route=registration&agentId=:agentId" }
+    { "source": "/capital/v1/principals/:agentId/registration.json", "destination": "/api/capital-v1?route=registration&agentId=:agentId" },
+    { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" }
   ],
   "headers": [
+    {
+      "source": "/constitution",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noarchive, nosnippet, noimageindex" },
+        { "key": "TDM-Reservation", "value": "1" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/constitution/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noarchive, nosnippet, noimageindex" },
+        { "key": "TDM-Reservation", "value": "1" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/constitution/citation.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "TDM-Reservation", "value": "1" }
+      ]
+    },
     {
       "source": "/api/browser-telemetry",
       "headers": [

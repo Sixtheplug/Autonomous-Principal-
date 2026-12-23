@@ -7,6 +7,7 @@ import {
   DEPLOYED_ADDRESS_MAP,
   EXTERNAL_ANCHORS_4663,
   CANONICAL_NOTARIZED_ASSETS_4663,
+  CONSTITUTION_META,
 } from "./_contracts.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
@@ -573,6 +574,7 @@ async function querySovereignState(args = {}) {
       requiresGatekeeperNotarizedCollateral: true,
       settlement: "pull-over-push",
     },
+    constitution: CONSTITUTION_META,
   };
 }
 

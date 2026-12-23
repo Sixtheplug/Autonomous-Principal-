@@ -44,6 +44,20 @@
     "steakhouseUsdgVaultV2": "0xBeEff033F34C046626B8D0A041844C5d1A5409dd",
     "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
   },
+  "constitution": {
+    "title": "The Stage Is Set, Your Move: A Paper About Man and Machine",
+    "author": "Six, The Dreamweaver (Toluwalase Oloruntoba)",
+    "organization": "Autonomous Capital",
+    "publicationDate": "2026-12-23",
+    "url": "https://www.autonomousprincipal.com/constitution",
+    "citationUrl": "https://www.autonomousprincipal.com/constitution/citation.json",
+    "manuscriptSha256": "b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85",
+    "license": "ALL_RIGHTS_RESERVED_WRITTEN_PERMISSION_REQUIRED",
+    "readOnly": true,
+    "downloadAllowed": false,
+    "tdmReservation": true,
+    "bookAndCommercialRightsReserved": true
+  },
   "endpoints": {
     "llmsTxt": "https://www.autonomousprincipal.com/capital/llms.txt",
     "openApi": "https://www.autonomousprincipal.com/capital/v1/openapi.json",
@@ -53,7 +67,9 @@
     "assets": "https://www.autonomousprincipal.com/capital/v1/assets",
     "quoteTemplate": "https://www.autonomousprincipal.com/capital/v1/quote/{symbol}",
     "registrationTemplate": "https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json",
-    "browserTelemetry": "https://www.autonomousprincipal.com/api/browser-telemetry"
+    "browserTelemetry": "https://www.autonomousprincipal.com/api/browser-telemetry",
+    "constitution": "https://www.autonomousprincipal.com/constitution",
+    "constitutionCitation": "https://www.autonomousprincipal.com/constitution/citation.json"
   },
   "networks": {
     "settlement": {

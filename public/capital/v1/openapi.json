@@ -85,6 +85,12 @@
         "summary": "Live read-only Robinhood Chain (4663) browser telemetry snapshot",
         "responses": { "200": { "description": "Live chain snapshot and verified anchors" } }
       }
+    },
+    "/constitution/citation.json": {
+      "get": {
+        "summary": "Bibliographic citation, section anchor directory, and IP rights metadata for the Founding Constitution (never full text)",
+        "responses": { "200": { "description": "Metadata-only citation and provenance record" } }
+      }
     }
   }
 }

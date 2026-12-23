@@ -1,2 +1,48 @@
 User-agent: *
 Allow: /
+
+# Proprietary IP: AI training and bulk scraping bots are disallowed from the
+# Founding Constitution full text while citation metadata remains discoverable.
+User-agent: GPTBot
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: CCBot
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: ClaudeBot
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: anthropic-ai
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: Google-Extended
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: Bytespider
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: Amazonbot
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: Meta-ExternalAgent
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: Applebot-Extended
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: Diffbot
+Allow: /constitution/citation.json
+Disallow: /constitution
+
+User-agent: Omgilibot
+Allow: /constitution/citation.json
+Disallow: /constitution

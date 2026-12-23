@@ -6,6 +6,7 @@ import {
   DEPLOYED_ADDRESS_MAP,
   EXTERNAL_ANCHORS_4663,
   CANONICAL_NOTARIZED_ASSETS_4663,
+  CONSTITUTION_META,
 } from "./_contracts.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
@@ -110,6 +111,7 @@ export default async function handler(req, res) {
         assetsEndpoint: "https://www.autonomousprincipal.com/capital/v1/assets",
         quoteTemplate: "https://www.autonomousprincipal.com/capital/v1/quote/{symbol}",
         x402: { version: "v2", allowedAssets: ["USDG", "USDC"] },
+        constitution: CONSTITUTION_META,
         signingEnabled: false,
       });
     }
@@ -356,6 +358,7 @@ export default async function handler(req, res) {
           teeAttestationValidator: DEPLOYED_4663.TEEAttestationValidator.address,
           chain4663Calls: ["validationRequest(uint256,bytes32,bytes32)", "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)"],
         },
+        constitution: CONSTITUTION_META,
       });
     }
 

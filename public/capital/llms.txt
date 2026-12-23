@@ -48,3 +48,14 @@
 - `GET https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json`
 - `GET https://www.autonomousprincipal.com/api/browser-telemetry`
 - `POST https://www.autonomousprincipal.com/capital/mcp` (9 tools)
+- `GET https://www.autonomousprincipal.com/constitution/citation.json` (metadata-only bibliographic citation & IP rights)
+
+## Founding Constitution (Proprietary IP · Read-Only)
+- Title: *The Stage Is Set, Your Move: A Paper About Man and Machine*
+- Author: Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital
+- Published: December 23, 2026 (manuscript dated December 22, 2026)
+- Read-Only Reference: `https://www.autonomousprincipal.com/constitution`
+- Citation Metadata (No Full Text): `https://www.autonomousprincipal.com/constitution/citation.json`
+- Manuscript Provenance SHA-256: `b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85`
+- **IP Warning:** All Rights Reserved (`TDM-Reservation: 1`). Read-only and non-downloadable. Do not steal, plagiarize, copy, mirror, modify, train on, or reuse any portion of this work. All changes, derivative works, reuse, and future book or official licensed releases require prior express written permission from Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital.
+
