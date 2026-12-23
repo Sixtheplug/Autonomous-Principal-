@@ -273,7 +273,8 @@ export default async function handler(req, res) {
       }
       const canonical = CANONICAL_NOTARIZED_ASSETS_4663.find((a) => a.symbol.toUpperCase() === symbol) || null;
       if ((symbol === "USDG" || symbol === "WETH") && canonical) {
-        let priceUsd = symbol === "USDG" ? 1.0 : 0;
+        let priceUsd = null;
+        let oracleFallback = false;
         try {
           const feedHex = await rpcCall("eth_call", [{ to: canonical.chainlinkFeed, data: "0xfeaf968c" }, "latest"], 11);
           if (feedHex && feedHex.length >= 130) {
@@ -281,7 +282,14 @@ export default async function handler(req, res) {
             if (answer > 0n) priceUsd = Number(answer) / 1e8;
           }
         } catch {
-          if (symbol === "USDG") priceUsd = 1.0;
+          priceUsd = null;
+        }
+        if (priceUsd === null || priceUsd <= 0) {
+          if (symbol === "WETH") {
+            return res.status(503).json({ error: "WETH_ORACLE_UNAVAILABLE", symbol: "WETH" });
+          }
+          priceUsd = 1.0;
+          oracleFallback = true;
         }
         res.setHeader("Cache-Control", "s-maxage=10, stale-while-revalidate=30");
         return res.status(200).json({
@@ -294,6 +302,7 @@ export default async function handler(req, res) {
           decimals: canonical.decimals,
           isERC8056: false,
           gatekeeperNotarized: true,
+          oracleFallback,
           currentMultiplier: "1",
           rawMidUsd: Number(priceUsd.toFixed(6)),
           normalizedMidUsd: Number(priceUsd.toFixed(6)),
@@ -524,9 +533,9 @@ export default async function handler(req, res) {
           maxLtvBps: 7000,
           liquidationLtvBps: 8500,
           oracleHeartbeatSec: 3600,
-          requiresTeeBothParties: true,
+          requiresRuntimeAttestedBothParties: true,
           runtimeRequirementNote:
-            "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. All other v2.2.2 rails (Principal Vaults, Principal Web L1-L5, Lighter RH, x402, DriverPackageStore, POS bonding curve) support commodity software keystores (software-keystore.mjs / register-enclave.mjs).",
+            "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. Approved PRINCIPAL_OS_MRTD_V2 software measurements self-attest permissionlessly once agentId is active on ERC8004IdentityRegistry (no proprietary Intel TDX hardware required).",
           requiresGatekeeperNotarizedCollateral: true,
           settlement: "pull-over-push",
         },

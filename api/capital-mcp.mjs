@@ -230,7 +230,7 @@ const TOOL_DEFS = [
       properties: {
         sender: { type: "string" },
         callData: { type: "string" },
-        lane: { type: "string", enum: ["baseline", "defense"] },
+        lane: { type: "string", enum: ["baseline", "priority", "defense"] },
         nonce: { type: "string" },
       },
     },
@@ -254,10 +254,10 @@ const TOOL_DEFS = [
     description: "Compute deterministic EIP-7623 32-byte SHA-256 Merkle root from audit records and ABI-encode commitAuditRoot(bytes32).",
     inputSchema: {
       type: "object",
-      required: ["records"],
+      required: ["records", "navUsd18"],
       properties: {
         records: { type: "array", minItems: 1, items: { type: ["string", "object"] } },
-        navUsd18: { type: "string", description: "Optional kernel NAV in 18-decimal USD wei (defaults to 0)" },
+        navUsd18: { type: "string", description: "REQUIRED positive integer string kernel NAV in 18-decimal USD wei (<= insolvencyFloor bricks kernel INSOLVENT)" },
       },
     },
   },
@@ -493,7 +493,8 @@ async function quoteNormalized(symbol) {
 
   // Handle canonical USDG & WETH directly via live Chainlink feeds (not in /rhj/assets equity feed)
   if ((sym === "USDG" || sym === "WETH") && canonical) {
-    let priceUsd = sym === "USDG" ? 1.0 : 0;
+    let priceUsd = null;
+    let oracleFallback = false;
     try {
       const feedHex = await rpcCall("eth_call", [{ to: canonical.chainlinkFeed, data: "0xfeaf968c" }, "latest"], 11);
       if (feedHex && feedHex.length >= 130) {
@@ -501,12 +502,20 @@ async function quoteNormalized(symbol) {
         if (answer > 0n) priceUsd = Number(answer) / 1e8;
       }
     } catch {
-      if (sym === "USDG") priceUsd = 1.0;
+      priceUsd = null;
+    }
+    if (priceUsd === null || priceUsd <= 0) {
+      if (sym === "WETH") {
+        throw new Error("WETH_ORACLE_UNAVAILABLE");
+      }
+      priceUsd = 1.0;
+      oracleFallback = true;
     }
     return {
       symbol: sym,
       tokenName: sym === "USDG" ? "Global Dollar (USDG)" : "Wrapped Ether (WETH)",
       gatekeeperNotarized: true,
+      oracleFallback,
       chainId: EXPECTED_CHAIN_ID,
       contractAddress: canonical.tokenAddress,
       chainlinkFeed: canonical.chainlinkFeed,
@@ -701,9 +710,12 @@ function anchorAuditRoot(args = {}) {
   if (!Array.isArray(args.records) || args.records.length === 0) {
     throw new Error('INVALID_RECORDS: expected non-empty array for field "records"');
   }
-  const navUsd18Str = String(args.navUsd18 ?? "0");
-  if (!/^\d+$/.test(navUsd18Str)) {
-    throw new Error(`INVALID_NAV_USD18: expected non-negative integer string for "navUsd18" (received ${JSON.stringify(args.navUsd18)})`);
+  const rawNav = args.navUsd18;
+  const navUsd18Str = rawNav === undefined || rawNav === null ? "" : String(rawNav).trim();
+  if (!/^\d+$/.test(navUsd18Str) || BigInt(navUsd18Str) <= 0n) {
+    throw new Error(
+      `INVALID_NAV_USD18: field "navUsd18" must be a positive integer string (> 0); passing 0 triggers PrincipalRiskKernel.recordNavCheckpoint insolvency halt and clears strategyModule (received ${navUsd18Str ? JSON.stringify(rawNav) : "<missing>"})`
+    );
   }
   const merkleRoot = computeMerkleRoot(args.records);
   const selector = selectorOf("commitAuditRoot(bytes32,uint256)");
@@ -716,7 +728,7 @@ function anchorAuditRoot(args = {}) {
     method: "commitAuditRoot(bytes32,uint256)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: "Replace 'to' with your own spawned PrincipalRiskKernel address when committing EIP-7623 Merkle roots (live selector 0x9cae27d2).",
+    notes: "Replace 'to' with your own spawned PrincipalRiskKernel address. navUsd18 must exceed insolvencyFloorUsd18 or commitAuditRoot triggers KernelState.INSOLVENT and clears strategyModule (selector 0x9cae27d2).",
     standard: "EIP-7623 (32-byte root + navUsd18)",
     recordCount: args.records.length,
     merkleRoot,
@@ -898,9 +910,9 @@ async function querySovereignState(args = {}) {
       address: LIVE_DEPLOYED_4663.PrincipalCreditBus,
       maxLtvBps: 7000,
       liquidationLtvBps: 8500,
-      requiresTeeBothParties: true,
+      requiresRuntimeAttestedBothParties: true,
       runtimeRequirementNote:
-        "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. All other v2.2.2 rails (Principal Vaults, Principal Web L1-L5, Lighter RH, x402, DriverPackageStore, POS bonding curve) support commodity software keystores (software-keystore.mjs / register-enclave.mjs).",
+        "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. Approved PRINCIPAL_OS_MRTD_V2 software measurements self-attest permissionlessly once agentId is active on ERC8004IdentityRegistry (no proprietary Intel TDX hardware required).",
       requiresGatekeeperNotarizedCollateral: true,
       settlement: "pull-over-push",
     },
@@ -1315,7 +1327,7 @@ function buildCapitalTx(args = {}) {
 
 async function queryPrincipalAndOsState(args = {}) {
   const sov = await querySovereignState({});
-  const nextPkgHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: selectorOf("nextPackageId()") }, "latest"], 301).catch(() => null);
+  const nextPkgHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: "0x986114ce" }, "latest"], 301).catch(() => null);
   const nextPkgId = nextPkgHex && nextPkgHex !== "0x" ? Number(BigInt(nextPkgHex)) : null;
 
   let principal = null;
@@ -1354,18 +1366,66 @@ async function queryPrincipalAndOsState(args = {}) {
     };
   }
 
-  let driverPackage = null;
-  if (args.pkgId !== undefined && Number.isInteger(Number(args.pkgId)) && Number(args.pkgId) >= 1) {
-    const pkgHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: `0xb99dfe18${pad32Hex(Number(args.pkgId))}` }, "latest"], 330).catch(() => null);
-    driverPackage = { pkgId: Number(args.pkgId), rawAbiHex: pkgHex || "0x", found: Boolean(pkgHex && pkgHex !== "0x" && BigInt(pkgHex) !== 0n) };
-  }
-  let creditRepo = null;
-  if (args.repoId !== undefined && Number.isInteger(Number(args.repoId)) && Number(args.repoId) >= 1) {
-    const repoHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: `0x0e9a2caa${pad32Hex(Number(args.repoId))}` }, "latest"], 331).catch(() => null);
-    creditRepo = { repoId: Number(args.repoId), rawAbiHex: repoHex || "0x", found: Boolean(repoHex && repoHex !== "0x" && BigInt(repoHex) !== 0n) };
-  }
   const nextRepoHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: "0x8c611717" }, "latest"], 332).catch(() => null);
   const nextFundedRepoId = nextRepoHex && nextRepoHex !== "0x" ? Number(BigInt(nextRepoHex)) : null;
+
+  const wordHex = (hex, idx) => {
+    const clean = (hex || "").replace(/^0x/i, "");
+    const start = idx * 64;
+    if (clean.length < start + 64) return null;
+    return clean.slice(start, start + 64);
+  };
+  const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+
+  let driverPackage = null;
+  if (args.pkgId !== undefined && Number.isInteger(Number(args.pkgId)) && Number(args.pkgId) >= 1) {
+    const pid = Number(args.pkgId);
+    const inRange = nextPkgId !== null && pid < nextPkgId;
+    if (!inRange) {
+      driverPackage = { pkgId: pid, found: false };
+    } else {
+      const pkgHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: `0xb99dfe18${pad32Hex(pid)}` }, "latest"], 330).catch(() => null);
+      // Tuple is dynamic -> word 0 is offset (0x20), struct fields start at word 1: [author, driverImpl, codeHash, uriOffset, bondUsdg, submittedAt, canaryStartedAt, maxAllocationBps, stage, totalRoyalties]
+      const authorW = wordHex(pkgHex, 1);
+      const implW = wordHex(pkgHex, 2);
+      const bondW = wordHex(pkgHex, 5);
+      const stageW = wordHex(pkgHex, 9);
+      const author = authorW ? `0x${authorW.slice(24)}` : ZERO_ADDR;
+      const driverImpl = implW ? `0x${implW.slice(24)}` : ZERO_ADDR;
+      const found = driverImpl.toLowerCase() !== ZERO_ADDR;
+      driverPackage = found
+        ? { pkgId: pid, found: true, author, driverImpl, bondUsdg: bondW ? BigInt(`0x${bondW}`).toString() : "0", stage: stageW ? Number(BigInt(`0x${stageW}`)) : 0 }
+        : { pkgId: pid, found: false };
+    }
+  }
+
+  let creditRepo = null;
+  if (args.repoId !== undefined && Number.isInteger(Number(args.repoId)) && Number(args.repoId) >= 1) {
+    const rid = Number(args.repoId);
+    const inRange = nextFundedRepoId !== null && rid < nextFundedRepoId;
+    if (!inRange) {
+      creditRepo = { repoId: rid, found: false };
+    } else {
+      const repoHex = await rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: `0x0e9a2caa${pad32Hex(rid)}` }, "latest"], 331).catch(() => null);
+      // Static tuple: [lenderAgentId, borrowerAgentId, lenderAddress, borrowerAddress, collateralToken, collateralUnits18, principalUsdg6, interestUsdg6, maturity, status]
+      const lenderW = wordHex(repoHex, 0);
+      const borrowerW = wordHex(repoHex, 1);
+      const principalW = wordHex(repoHex, 6);
+      const statusW = wordHex(repoHex, 9);
+      const lenderAgentId = lenderW ? BigInt(`0x${lenderW}`) : 0n;
+      const found = lenderAgentId > 0n;
+      creditRepo = found
+        ? {
+            repoId: rid,
+            found: true,
+            lenderAgentId: lenderAgentId.toString(),
+            borrowerAgentId: borrowerW ? BigInt(`0x${borrowerW}`).toString() : "0",
+            principalUsdg6: principalW ? BigInt(`0x${principalW}`).toString() : "0",
+            status: statusW ? Number(BigInt(`0x${statusW}`)) : 0,
+          }
+        : { repoId: rid, found: false };
+    }
+  }
 
   return {
     version: PLATFORM_VERSION,
