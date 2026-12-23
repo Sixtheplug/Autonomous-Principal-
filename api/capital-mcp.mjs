@@ -6,6 +6,8 @@ import {
   HARDWARE_REQUIREMENT,
   FEE_ENFORCEMENT,
   CUSTODY_MODEL,
+  PROPERTY_RIGHTS_AUDIT,
+  AUTONOMOUS_GAS_REFILL_ASSET,
   DEPLOYED_4663,
   DEPLOYED_ADDRESS_MAP,
   EXTERNAL_ANCHORS_4663,
@@ -575,6 +577,8 @@ async function querySovereignState(args = {}) {
     hardwareRequirement: HARDWARE_REQUIREMENT,
     feeEnforcement: FEE_ENFORCEMENT,
     custodyModel: CUSTODY_MODEL,
+    propertyRightsAudit: PROPERTY_RIGHTS_AUDIT,
+    autonomousGasRefillAsset: AUTONOMOUS_GAS_REFILL_ASSET,
     runtimeMode: "commodity_software_keystore",
     mainnetDeploymentStatus: "LIVE_ON_ROBINHOOD_4663",
     governanceLockStatus: sovereigntyGraduated

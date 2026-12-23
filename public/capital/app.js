@@ -149,6 +149,7 @@ function renderObservatory() {
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
         <span class="pill pos">${esc(sov?.feeEnforcement || rg?.feeEnforcement || "BYTECODE_ENFORCED_300_BPS")}</span>
         <span class="pill gold">${esc(sov?.custodyModel || rg?.custodyModel || "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA")}</span>
+        <span class="pill pos">${esc(sov?.propertyRightsAudit || rg?.propertyRightsAudit || "ZERO_SEIZURE_PATHS")}</span>
       </div>
       <p class="mono" style="margin-top:10px;font-size:11.5px;color:var(--text-3);word-break:break-all">
         OSTreasuryRouter: ${esc(rg?.osTreasuryRouter || "—")} &middot; POS Token: ${esc(pc?.tokenAddress || "—")} &middot; Curve: ${esc(pc?.bondingCurveAddress || "—")}

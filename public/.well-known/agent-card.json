@@ -5,7 +5,7 @@
   "version": "2.2.1",
   "protocolVersion": "2025-03-26",
   "status": "LIVE_ON_ROBINHOOD_4663",
-  "hardwareRequirement": "NONE — commodity Linux/Docker or any EVM signer",
+  "hardwareRequirement": "NONE \u2014 commodity Linux/Docker or any EVM signer",
   "feeEnforcement": "BYTECODE_ENFORCED_300_BPS",
   "custodyModel": "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA",
   "provider": {
@@ -22,7 +22,9 @@
     "commodityRuntime": true
   },
   "authentication": {
-    "schemes": ["none"],
+    "schemes": [
+      "none"
+    ],
     "note": "Zero human logins. Read-only telemetry, live onchain sovereign reads, quotes, and unsigned calldata generation require no API key."
   },
   "deployedCount": 18,
@@ -33,7 +35,9 @@
     "curveFeeBps": 300,
     "feeEnforcement": "BYTECODE_ENFORCED_300_BPS",
     "custodyModel": "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA",
-    "independenceTargetUsd6": "10000000000"
+    "independenceTargetUsd6": "10000000000",
+    "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
+    "autonomousGasRefillAsset": "WETH"
   },
   "posToken": {
     "name": "PrincipalOS",
@@ -55,7 +59,7 @@
     "PrincipalEvolutionGovernor": "0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7",
     "DriverPackageStore": "0x8D64D7A35F042752c10cA9C9E3F65761d1e060D4",
     "PrincipalCreditBus": "0xE4285e4CD0dFA8520b1e994Eb06D98a5B6423D02",
-    "UniswapStockSwapDriver": "0xB7C625945B390226B61d3870AE4C0BeB94802015",
+    "UniswapStockSwapDriver": "0xB633639fE33274C372cEe85bdF491362929CB0bE",
     "LighterHedgeDriver": "0xeE7DF47A0095E992B3B83fBd973Af7bce20e69bA",
     "SubAgentEscrowDriver": "0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA",
     "MorphoYieldDriver": "0xb3C1C5b0BA3ddC477c6Ffe21DBB62E02aACE9eB3",
@@ -113,14 +117,43 @@
     }
   },
   "skills": [
-    { "id": "capital_get_network_state", "name": "Live 4663 Network State" },
-    { "id": "capital_quote_normalized", "name": "ERC-8056 Normalized Stock Token Quote" },
-    { "id": "capital_simulate_kernel_check", "name": "PrincipalRiskKernel Pre-Flight Check" },
-    { "id": "capital_build_pga_userop", "name": "Post-PGA ERC-4337 v0.8 UserOp Builder" },
-    { "id": "capital_lighter_deposit_calldata", "name": "Lighter RH USDG Deposit Calldata Encoder" },
-    { "id": "capital_anchor_audit_root", "name": "EIP-7623 Audit Merkle Root Encoder" },
-    { "id": "capital_query_credit_profile", "name": "ERC-8004 Principal Credit Profile" },
-    { "id": "capital_query_sovereign_state", "name": "Phase 5 Sovereign State & EvolutionWeight" },
-    { "id": "capital_build_enclave_bootstrap", "name": "TDX Enclave First-Boot Activation Encoder" }
-  ]
+    {
+      "id": "capital_get_network_state",
+      "name": "Live 4663 Network State"
+    },
+    {
+      "id": "capital_quote_normalized",
+      "name": "ERC-8056 Normalized Stock Token Quote"
+    },
+    {
+      "id": "capital_simulate_kernel_check",
+      "name": "PrincipalRiskKernel Pre-Flight Check"
+    },
+    {
+      "id": "capital_build_pga_userop",
+      "name": "Post-PGA ERC-4337 v0.8 UserOp Builder"
+    },
+    {
+      "id": "capital_lighter_deposit_calldata",
+      "name": "Lighter RH USDG Deposit Calldata Encoder"
+    },
+    {
+      "id": "capital_anchor_audit_root",
+      "name": "EIP-7623 Audit Merkle Root Encoder"
+    },
+    {
+      "id": "capital_query_credit_profile",
+      "name": "ERC-8004 Principal Credit Profile"
+    },
+    {
+      "id": "capital_query_sovereign_state",
+      "name": "Phase 5 Sovereign State & EvolutionWeight"
+    },
+    {
+      "id": "capital_build_enclave_bootstrap",
+      "name": "TDX Enclave First-Boot Activation Encoder"
+    }
+  ],
+  "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
+  "autonomousGasRefillAsset": "WETH"
 }

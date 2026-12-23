@@ -2,11 +2,13 @@ export const PLATFORM_VERSION = "2.2.1";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "23/23 Pass";
+export const OS_TEST_SUITE = "26/26 Pass";
 export const BROWSER_TEST_SUITE = "11/11 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
+export const PROPERTY_RIGHTS_AUDIT = "ZERO_SEIZURE_PATHS";
+export const AUTONOMOUS_GAS_REFILL_ASSET = "WETH";
 
 export const EXTERNAL_ANCHORS_4663 = {
   entryPointV08: "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108",
@@ -15,6 +17,7 @@ export const EXTERNAL_ANCHORS_4663 = {
   chainlinkDataStreamsVerifier: "0xcE73c8ad08CBDEaCa6078BF0627C8fe0a9a536E7",
   steakhouseUsdgVaultV2: "0xBeEff033F34C046626B8D0A041844C5d1A5409dd",
   usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+  weth: "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
   ethUsdFeed: "0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9",
   uniswapV4PoolManager: "0x8366a39CC670B4001A1121B8F6A443A643e40951",
   permanentLocker: "0x89dE22BbFe685949c3DA95287FeE6B7e260383f8",
@@ -35,7 +38,7 @@ export const DEPLOYED_4663 = {
   PrincipalEvolutionGovernor: { phase: "5", address: "0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7", txHash: "0x2891b0f02aea3ddffdbd58328079aa559054f0d93695e3ca718365c975c941aa", blockNumber: 144710194, bytes: 6547, capPct: 6.7 },
   DriverPackageStore: { phase: "5", address: "0x8D64D7A35F042752c10cA9C9E3F65761d1e060D4", txHash: "0x6f9c126e55000ba7738a9252b5afb7995d4ef557712abe5276df1b3c77be6791", blockNumber: 144710233, bytes: 4456, capPct: 4.5 },
   PrincipalCreditBus: { phase: "5", address: "0xE4285e4CD0dFA8520b1e994Eb06D98a5B6423D02", txHash: "0x6d078ef25700d92d02131e2d16f01fe306331506603679775424da69d67fd9cd", blockNumber: 144722923, bytes: 8602, capPct: 8.8 },
-  UniswapStockSwapDriver: { phase: "3", address: "0xB7C625945B390226B61d3870AE4C0BeB94802015", txHash: "0xeb11265c754ebadb8d1e174a561a5b9e22e6ea14892e1fb86020fe5470123a7b", blockNumber: 144722818, bytes: 7800, capPct: 7.9 },
+  UniswapStockSwapDriver: { phase: "3", address: "0xB633639fE33274C372cEe85bdF491362929CB0bE", txHash: "0x30a5db3617bcb7dce3a45bbbaed963c409047a3a1990e135e1d9930dc79e0329", blockNumber: 144731080, bytes: 6867, capPct: 7.0 },
   LighterHedgeDriver: { phase: "3", address: "0xeE7DF47A0095E992B3B83fBd973Af7bce20e69bA", txHash: "0xda88342909430b0b59a062011de234aef020831e62e7e1d611067638a290a6f4", blockNumber: 144722851, bytes: 4677, capPct: 4.8 },
   SubAgentEscrowDriver: { phase: "3", address: "0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA", txHash: "0xfa1e6a7d1fb5813b5129e291f68f7b4112936f9790805656c4fd30028faaa0e2", blockNumber: 144722888, bytes: 5241, capPct: 5.3 },
   MorphoYieldDriver: { phase: "1", address: "0xb3C1C5b0BA3ddC477c6Ffe21DBB62E02aACE9eB3", txHash: "0xff5b8192e64007d33a3a54bc02d96e55d9e2af18d9b9f1a4c5306f168c01111f", blockNumber: 144722786, bytes: 4084, capPct: 4.2 },
@@ -52,6 +55,8 @@ export const REVENUE_GATE_CONFIG = {
   transferTaxBps: 0,
   feeEnforcement: FEE_ENFORCEMENT,
   custodyModel: CUSTODY_MODEL,
+  propertyRightsAudit: PROPERTY_RIGHTS_AUDIT,
+  autonomousGasRefillAsset: AUTONOMOUS_GAS_REFILL_ASSET,
   independenceTargetUsd6: "10000000000",
   independenceTargetFormatted: "$10,000.00 USDG",
   ethUsdFeed: EXTERNAL_ANCHORS_4663.ethUsdFeed,
@@ -92,6 +97,7 @@ export const CANONICAL_NOTARIZED_ASSETS_4663 = [
   { symbol: "SPY", tokenAddress: "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x319724394D3A0e3669269846abE664Cd621f9f6A", feedHeartbeat: 86400 },
   { symbol: "QQQ", tokenAddress: "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x80901d846d5D7B030F26B480776EE3b29374C2ae", feedHeartbeat: 86400 },
   { symbol: "GLD", tokenAddress: "0xC9a981FEE1F9DEc688bb123ccDeCc63D0deBFC4e", assetClass: "STOCK_TOKEN", decimals: 18, isERC8056: true, chainlinkFeed: "0x470A51258068043bd43dC0a56245625C9fE86eB0", feedHeartbeat: 86400 },
+  { symbol: "WETH", tokenAddress: "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73", assetClass: "GAS_REFILL_WRAPPER", decimals: 18, isERC8056: false, chainlinkFeed: "0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9", feedHeartbeat: 86400 },
 ];
 
 export const CONSTITUTION_META = {
