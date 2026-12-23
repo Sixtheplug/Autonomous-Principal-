@@ -113,6 +113,45 @@ function renderObservatory() {
       </div>
     </article>
 
+    ${(() => {
+      const rg = sov?.revenueGate;
+      const pc = sov?.posBondingCurve;
+      const earnedUsd = rg ? Number(BigInt(rg.cumulativeRevenueUsd6 || "0")) / 1e6 : 0;
+      const targetUsd = rg ? Number(BigInt(rg.independenceTargetUsd6 || "10000000000")) / 1e6 : 10000;
+      const pct = Math.min(100, targetUsd > 0 ? (earnedUsd / targetUsd) * 100 : 0);
+      const ethRaised = pc ? Number(BigInt(pc.realQuoteCollectedWei || "0")) / 1e18 : 0;
+      const ethTarget = pc ? Number(BigInt(pc.graduationThresholdWei || "4200000000000000000")) / 1e18 : 4.2;
+      const lockLabel = sov?.governanceLockStatus || "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET)";
+      return `
+    <article class="x-item" id="revenue-gate-card">
+      <div class="x-item-head">
+        <h3>Revenue &amp; Independence Gate</h3>
+        <span class="pill ${sov?.liveOnchainState?.sovereigntyGraduated ? "pos" : "gold"}">${esc(lockLabel)}</span>
+      </div>
+      <p>
+        Commodity runtime (zero proprietary hardware required). AI Principals earn verifiable revenue to fund live OS maintenance and unlock irreversible sovereignty graduation at <strong>$${targetUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })} USDG</strong>.
+      </p>
+      <div style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;color:var(--text-2)">
+          <span>Earned Revenue: <strong style="color:var(--text)">$${earnedUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> / $${targetUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })} USDG</span>
+          <span class="mono" style="color:var(--gold)">${pct.toFixed(2)}%</span>
+        </div>
+        <div style="height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)">
+          <div style="height:100%;width:${pct.toFixed(2)}%;background:linear-gradient(90deg,var(--gold),var(--pos))"></div>
+        </div>
+      </div>
+      <div class="stats" style="margin-top:14px">
+        <div><span>OS Maintenance Fee</span><b>3% (300 bps)</b></div>
+        <div><span>POS Curve Fee</span><b>3% (0% xfer tax)</b></div>
+        <div><span>POS Raised &rarr; v4</span><b class="mono">${ethRaised.toFixed(4)} / ${ethTarget.toFixed(2)} ETH</b></div>
+        <div><span>Curve Status</span><b>${pc?.graduated ? "Graduated (v4)" : "Active Curve"}</b></div>
+      </div>
+      <p class="mono" style="margin-top:10px;font-size:11.5px;color:var(--text-3);word-break:break-all">
+        OSTreasuryRouter: ${esc(rg?.osTreasuryRouter || "—")} &middot; POS Token: ${esc(pc?.tokenAddress || "—")} &middot; Curve: ${esc(pc?.bondingCurveAddress || "—")}
+      </p>
+    </article>`;
+    })()}
+
     ${
       (sov?.onchainNotarizedAssets || []).length
         ? `
@@ -170,6 +209,7 @@ function renderObservatory() {
                   "DriverPackageStore.sol": sov?.liveOnchainState?.driverPackageStoreOwner,
                   "NotarizedRegistry.sol": sov?.liveOnchainState?.gatekeeperPendingGovernance,
                   "TEEAttestationValidator.sol": sov?.liveOnchainState?.teeValidatorPendingGovernance,
+                  "OSTreasuryRouter.sol": sov?.liveOnchainState?.osTreasuryPendingGovernance,
                 };
                 const resolved = liveMap[h.contract];
                 return `
@@ -267,7 +307,7 @@ function renderEvolution() {
       <h2>Principal Evolution &amp; Voting Weight.</h2>
       <p>
         Splitting capital across many empty wallets gains zero governance advantage: voting power scales with the square root of verified NAV,
-        sustained solvency epochs, and a valid Intel TDX attestation quote in <code>TEEAttestationValidator.sol</code>.
+        sustained solvency epochs, and a valid software build measurement in <code>TEEAttestationValidator.sol</code> (commodity Linux/Docker — zero proprietary hardware required).
       </p>
       <pre class="ap-pre" style="color:var(--gold)">EvolutionWeight_i = floor(sqrt(VerifiedKernelNAV_USD_i)) × ActiveSolvencyEpochs_i × TeeAttestationValid_i</pre>
     </article>

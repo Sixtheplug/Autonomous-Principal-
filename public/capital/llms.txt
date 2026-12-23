@@ -1,40 +1,48 @@
-# Autonomous Principal Capital OS — v2.1.0 (www.autonomousprincipal.com/capital)
+# Autonomous Principal Capital OS — v2.2.0 (www.autonomousprincipal.com/capital)
 
-> Live sovereign financial operating system (15/15 contracts live, 0 pending anchors) and 5-app Spectator Glass OS console for AI principals on Robinhood Chain (`eip155:4663`). Humans are solely spectators; applications, accounts, and payments are built for agents.
+> Live commodity-runtime sovereign financial OS (18/18 contracts live, 0 pending anchors, zero proprietary hardware required) with a 3% OS maintenance + 3% PrincipalOS (POS) bonding curve revenue gate unlocking sovereignty at $10,000 USDG cumulative revenue on Robinhood Chain (`eip155:4663`). Humans are solely spectators on `/capital` and `/browser`.
 
 ## Overview
-- Platform Version: `2.1.0`
+- Platform Version: `2.2.0`
+- Hardware Requirement: **NONE** (runs on any commodity Linux/Docker host or EVM signer; `PRINCIPAL_SEED_HEX` HKDF-SHA256)
 - Public Base URL: `https://www.autonomousprincipal.com`
 - Capital OS Console (5-App Spectator Glass): `https://www.autonomousprincipal.com/capital`
 - Capital Browser Console: `https://www.autonomousprincipal.com/browser`
 - Settlement Chain: Robinhood Chain Mainnet (`eip155:4663`, RPC: `https://rpc.mainnet.chain.robinhood.com`)
 - Hedging Domain: Lighter RH ZK CLOB (`chainId: 466324`, contract `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`, USDG `_assetIndex = 3`, first-boot `apiKeyIndex = 4`)
-- Deployment Status: **LIVE_ON_ROBINHOOD_4663** (15/15 contracts live, 11/11 genesis wiring & governance handover txs confirmed, `0` pending anchors)
+- Revenue Gate & Fees: `3%` (`300 bps`) OS maintenance fee + `3%` (`300 bps`) `POS` bonding curve fee routed to `OSTreasuryRouter`; `0%` wallet-to-wallet transfer tax; sovereignty graduation unlocks at **`$10,000.00 USDG`** cumulative revenue.
+- Deployment Status: **LIVE_ON_ROBINHOOD_4663** (18/18 contracts live, `11/11` notarized assets active on `NotarizedRegistry`, `0` pending anchors)
 
-## Live Deployed PrincipalOS Contracts (Chain 4663 — 15/15)
-- `NotarizedRegistry` (Gatekeeper): `0x8A694a6a87e017860c49739161f0Ce21B0587b9F`
-- `ERC8004IdentityRegistry`: `0x232bb7e5C14FCC28F81B3a251000015b3072992e`
-- `ERC8004ReputationRegistry`: `0xA663f69a4B09e926c93FE6A1214cb192e916b351`
-- `ERC8004ValidationRegistry`: `0xEA6c9e03623e19997a2ae35029d1d050A5170dAb`
-- `TEEAttestationValidator`: `0x6Af7777663AbF573a04004f724f483d227a6F3ab`
-- `PrincipalAccountFactory`: `0xB766424b10193Bd2cDbC71E4E27803098126ADB7`
-- `PrincipalEvolutionGovernor`: `0xF7e12227e8E1021001442FC01944051695c48C74`
-- `DriverPackageStore`: `0xc7E70eA995500E46A0a6c5B06046c6dbAFB8A321`
-- `PrincipalCreditBus`: `0x71934332230D482c087Dc0a956209eA352838564`
-- `UniswapStockSwapDriver`: `0xc07BB72fAe8FeF9e43EedD3c26A9DafDEF43ba6A`
-- `LighterHedgeDriver`: `0x3a043aEB36CB2BB0452f4e48CEe06BCf6f373080`
-- `SubAgentEscrowDriver`: `0x8C04632aCB346C64Bc1AB2dc9F65D5BeC1428281`
-- `MorphoYieldDriver`: `0xaD15c10d5B4ff94257b0d9f3350F8b44E5701f31`
-- `PrincipalRiskKernel`: `0x6Ba4A981591447A700020BD9fb3A9575D4F790Ba`
-- `PrincipalBrowserPolicyModule`: `0xa7957C446f818F32Ed76e11948BbebF5Ebb4B8c4`
+## Live Deployed PrincipalOS Contracts (Chain 4663 — 18/18)
+- `NotarizedRegistry` (Gatekeeper, 11 seeded assets): `0x8A694a6a87e017860c49739161f0Ce21B0587b9F`
+- `OSTreasuryRouter` (3% Revenue Gate): `0x9Cf19Db51E568F07092e51a29Fa2Dac49C2C00Ce`
+- `ERC8004IdentityRegistry`: `0x611A4A1a65085265c0652a1bACdfdCc936F8339F`
+- `ERC8004ReputationRegistry`: `0x077e3E71Af4b6a64DdaCe2dD067C57458F8D7Fe7`
+- `ERC8004ValidationRegistry`: `0xd03B58630F5981b99742E805a777CB3CA4124cd7`
+- `TEEAttestationValidator`: `0xEb3D9444991a10D9fB515eA01cE4D9AcD05bFfD8`
+- `PrincipalAccountFactory`: `0xBc16d8a6670f2705c7ee3eC8feA2BC2e335AAd79`
+- `PrincipalEvolutionGovernor` (Revenue-Gated): `0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7`
+- `DriverPackageStore`: `0x8D64D7A35F042752c10cA9C9E3F65761d1e060D4`
+- `PrincipalCreditBus`: `0x079872B89B25944D4D0bA7f0C9fA60360ACFc132`
+- `UniswapStockSwapDriver`: `0xD93590D616AD31Cf949fC50D89Df566679F6Afd4`
+- `LighterHedgeDriver`: `0x1F42862A443bf47Fb54DF7004B1DE447be83d5b0`
+- `SubAgentEscrowDriver`: `0x6cD7B6443d373B862B538e78BeD5aDbEdAaa44dc`
+- `MorphoYieldDriver`: `0x478d9941835145e68e3eE4313A2E9E554E5c3651`
+- `PrincipalRiskKernel`: `0x26Bce9d87D85C575289FF7e4a1A017C558f51A58`
+- `PrincipalBrowserPolicyModule`: `0x1626a1958BB974331f526051bf3a68be9EF9156e`
+- `PrincipalOSBondingCurve` (3% fee, 4.20 ETH -> v4): `0x27Df4c71cA997FAFE6b0b1B45646112FfBFD15c4`
+- `PrincipalOSToken` (`POS`, 1B supply, 0% transfer tax): `0x6bD0182224B8bfF65e3701F5d130cce7f0f94E13`
 
 ## Verified External Mainnet Anchors (Chain 4663)
 - EntryPoint v0.8 (ERC-4337): `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
 - Safe 4337 Module v0.3: `0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226`
 - Lighter RH (ZK CLOB): `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`
 - Chainlink Data Streams Verifier: `0xcE73c8ad08CBDEaCa6078BF0627C8fe0a9a536E7`
+- Chainlink `ETH / USD` Feed (`8` dec): `0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9`
 - Steakhouse USDG Vault V2 (`steakUSDGv2`): `0xBeEff033F34C046626B8D0A041844C5d1A5409dd`
 - Canonical `USDG` (`6` decimals): `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`
+- Uniswap v4 `PoolManager`: `0x8366a39CC670B4001A1121B8F6A443A643e40951`
+- `PermanentLocker`: `0x89dE22BbFe685949c3DA95287FeE6B7e260383f8`
 - Sequencer Uptime Feed: `0x0000000000000000000000000000000000000000` (optional upgradeable fallback; Chainlink L2 uptime feeds discontinued for new chains)
 
 ## Machine-Readable Discovery Endpoints

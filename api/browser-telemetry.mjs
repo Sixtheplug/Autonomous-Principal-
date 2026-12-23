@@ -18,6 +18,8 @@ const ANCHORS = [
   ["lighterRh", "Lighter RH (ZK CLOB)", EXTERNAL_ANCHORS_4663.lighterDomain],
   ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", EXTERNAL_ANCHORS_4663.chainlinkDataStreamsVerifier],
   ["steakhouseUsdgVaultV2", "Steakhouse USDG Vault V2 (steakUSDGv2)", EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2],
+  ["ethUsdFeed", "Chainlink ETH/USD Feed", EXTERNAL_ANCHORS_4663.ethUsdFeed],
+  ["osTreasuryRouter", "OSTreasuryRouter (3% Gate)", DEPLOYED_4663.OSTreasuryRouter.address],
   ["principalRiskKernel", "PrincipalRiskKernel", DEPLOYED_4663.PrincipalRiskKernel.address],
   ["browserPolicyModule", "PrincipalBrowserPolicyModule", DEPLOYED_4663.PrincipalBrowserPolicyModule.address],
   ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", DEPLOYED_4663.MorphoYieldDriver.address],
@@ -25,6 +27,8 @@ const ANCHORS = [
   ["evolutionGovernor", "PrincipalEvolutionGovernor", DEPLOYED_4663.PrincipalEvolutionGovernor.address],
   ["accountFactory", "PrincipalAccountFactory", DEPLOYED_4663.PrincipalAccountFactory.address],
   ["creditBus", "PrincipalCreditBus", DEPLOYED_4663.PrincipalCreditBus.address],
+  ["posBondingCurve", "PrincipalOSBondingCurve (3% Fee)", DEPLOYED_4663.PrincipalOSBondingCurve.address],
+  ["posToken", "PrincipalOSToken (POS)", DEPLOYED_4663.PrincipalOSToken.address],
 ];
 
 function isPrimaryLiquidityOpen(date = new Date()) {

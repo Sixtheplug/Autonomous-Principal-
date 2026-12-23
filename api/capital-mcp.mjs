@@ -3,9 +3,12 @@ import {
   PLATFORM_VERSION,
   EXPECTED_CHAIN_ID,
   RPC_URL,
+  HARDWARE_REQUIREMENT,
   DEPLOYED_4663,
   DEPLOYED_ADDRESS_MAP,
   EXTERNAL_ANCHORS_4663,
+  REVENUE_GATE_CONFIG,
+  POS_TOKEN_CONFIG,
   CANONICAL_NOTARIZED_ASSETS_4663,
   CONSTITUTION_META,
 } from "./_contracts.mjs";
@@ -24,6 +27,8 @@ const ANCHORS = [
   ["lighterRh", "Lighter RH (ZK CLOB)", LIGHTER_RH_ADDRESS],
   ["chainlinkDataStreamsVerifier", "Chainlink Data Streams Verifier", EXTERNAL_ANCHORS_4663.chainlinkDataStreamsVerifier],
   ["steakhouseUsdgVaultV2", "Steakhouse USDG Vault V2 (steakUSDGv2)", EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2],
+  ["ethUsdFeed", "Chainlink ETH/USD Feed", EXTERNAL_ANCHORS_4663.ethUsdFeed],
+  ["osTreasuryRouter", "OSTreasuryRouter (3% Gate)", LIVE_DEPLOYED_4663.OSTreasuryRouter],
   ["principalRiskKernel", "PrincipalRiskKernel", LIVE_DEPLOYED_4663.PrincipalRiskKernel],
   ["browserPolicyModule", "PrincipalBrowserPolicyModule", LIVE_DEPLOYED_4663.PrincipalBrowserPolicyModule],
   ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", LIVE_DEPLOYED_4663.MorphoYieldDriver],
@@ -31,6 +36,8 @@ const ANCHORS = [
   ["evolutionGovernor", "PrincipalEvolutionGovernor", LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor],
   ["accountFactory", "PrincipalAccountFactory", LIVE_DEPLOYED_4663.PrincipalAccountFactory],
   ["creditBus", "PrincipalCreditBus", LIVE_DEPLOYED_4663.PrincipalCreditBus],
+  ["posBondingCurve", "PrincipalOSBondingCurve (3% Fee)", LIVE_DEPLOYED_4663.PrincipalOSBondingCurve],
+  ["posToken", "PrincipalOSToken (POS)", LIVE_DEPLOYED_4663.PrincipalOSToken],
 ];
 
 // Selector for ILighterRHDomain.deposit(address,uint16,uint8,uint256)
@@ -483,11 +490,12 @@ function queryCreditProfile(args) {
       offSessionMaxNotionalBps: 500,
       settlementModel: "pull-over-push",
     },
-    teeAttestation: {
-      runtime: "Intel TDX / dstack",
+    runtimeMeasurement: {
+      runtime: "Commodity Linux/Docker (SoftwareKeystore)",
+      hardwareRequirement: HARDWARE_REQUIREMENT,
       validatorAddress: DEPLOYED_4663.TEEAttestationValidator.address,
       status: "VALIDATOR_LIVE_ON_4663",
-      note: "Hardware DCAP quote submission ready against live TEEAttestationValidator on Chain 4663.",
+      note: "Software build measurement submission ready against live TEEAttestationValidator on Chain 4663 (zero proprietary hardware required).",
     },
     auditPolicy: "EIP-7623 32-byte SHA-256 Merkle root commits",
   };
@@ -500,14 +508,47 @@ async function querySovereignState(args = {}) {
   const sqrtNav = Math.floor(Math.sqrt(Math.floor(navUsd)));
   const evolutionWeight = teeAttested && solvencyEpochs > 0 && navUsd > 0 ? sqrtNav * solvencyEpochs : 0;
 
-  const [spawnedHex, gradHex, gkPendingHex, teePendingHex, idOwnerHex, valOwnerHex, storeOwnerHex, ...assetHexes] = await Promise.all([
+  const [
+    spawnedHex,
+    gradHex,
+    gkPendingHex,
+    teePendingHex,
+    osPendingHex,
+    idOwnerHex,
+    valOwnerHex,
+    storeOwnerHex,
+    cumRevHex,
+    cumUsdgHex,
+    cumEthHex,
+    targetHex,
+    progBpsHex,
+    indepMetHex,
+    curveRaisedHex,
+    curveTargetHex,
+    curveGradHex,
+    curveFeeBpsHex,
+    curvePriceHex,
+    ...assetHexes
+  ] = await Promise.all([
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalAccountFactory, data: "0xb72ba6b5" }, "latest"], 1).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: "0x62de961d" }, "latest"], 2).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: "0xf39c38a0" }, "latest"], 3).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.TEEAttestationValidator, data: "0xf39c38a0" }, "latest"], 4).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry, data: "0x8da5cb5b" }, "latest"], 5).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry, data: "0x8da5cb5b" }, "latest"], 6).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: "0x8da5cb5b" }, "latest"], 7).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0xf39c38a0" }, "latest"], 5).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry, data: "0x8da5cb5b" }, "latest"], 6).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry, data: "0x8da5cb5b" }, "latest"], 7).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: "0x8da5cb5b" }, "latest"], 8).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x6bec0bbd" }, "latest"], 9).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0xee67ac5f" }, "latest"], 10).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x952bd5a0" }, "latest"], 11).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0xf91b96f9" }, "latest"], 12).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x14fb8c8c" }, "latest"], 13).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x2b62e334" }, "latest"], 14).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0xe00ba6f5" }, "latest"], 15).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0x8b0bc501" }, "latest"], 16).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0xe7c2b772" }, "latest"], 17).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0x24a9d853" }, "latest"], 18).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0xeb91d37e" }, "latest"], 19).catch(() => null),
     ...CANONICAL_NOTARIZED_ASSETS_4663.map((a, idx) =>
       rpcCall(
         "eth_call",
@@ -522,12 +563,21 @@ async function querySovereignState(args = {}) {
     verifiedActive: assetHexes[idx] ? BigInt(assetHexes[idx]) !== 0n : false,
   }));
   const liveOnchainNotarizedAssetsCount = onchainNotarizedAssets.filter((a) => a.verifiedActive).length;
+  const sovereigntyGraduated = gradHex ? BigInt(gradHex) !== 0n : false;
+  const independenceMet = indepMetHex ? BigInt(indepMetHex) !== 0n : false;
 
   return {
     version: PLATFORM_VERSION,
     phase: 5,
     spectatorGlass: true,
+    hardwareRequirement: HARDWARE_REQUIREMENT,
+    runtimeMode: "commodity_software_keystore",
     mainnetDeploymentStatus: "LIVE_ON_ROBINHOOD_4663",
+    governanceLockStatus: sovereigntyGraduated
+      ? "SOVEREIGN_GRADUATED"
+      : independenceMet
+      ? "HUMAN_CONTROL_ACTIVE (READY_TO_GRADUATE)"
+      : "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET)",
     chainId: EXPECTED_CHAIN_ID,
     deployedCount: Object.keys(LIVE_DEPLOYED_4663).length,
     liveOnchainNotarizedAssetsCount,
@@ -535,16 +585,34 @@ async function querySovereignState(args = {}) {
     pendingMainnetAnchors: [],
     externalAnchors: EXTERNAL_ANCHORS_4663,
     deployedContracts: LIVE_DEPLOYED_4663,
+    revenueGate: {
+      ...REVENUE_GATE_CONFIG,
+      cumulativeRevenueUsd6: cumRevHex ? BigInt(cumRevHex).toString() : "0",
+      cumulativeUsdgRevenue: cumUsdgHex ? BigInt(cumUsdgHex).toString() : "0",
+      cumulativeEthRevenue: cumEthHex ? BigInt(cumEthHex).toString() : "0",
+      independenceTargetUsd6: targetHex ? BigInt(targetHex).toString() : "10000000000",
+      independenceProgressBps: progBpsHex ? Number(BigInt(progBpsHex)) : 0,
+      independenceMet,
+    },
+    posBondingCurve: {
+      ...POS_TOKEN_CONFIG,
+      realQuoteCollectedWei: curveRaisedHex ? BigInt(curveRaisedHex).toString() : "0",
+      graduationThresholdWei: curveTargetHex ? BigInt(curveTargetHex).toString() : "4200000000000000000",
+      feeBps: curveFeeBpsHex ? Number(BigInt(curveFeeBpsHex)) : 300,
+      currentPriceWei: curvePriceHex ? BigInt(curvePriceHex).toString() : "0",
+      graduated: curveGradHex ? BigInt(curveGradHex) !== 0n : false,
+    },
     liveOnchainState: {
       totalSpawned: spawnedHex ? Number(BigInt(spawnedHex)) : null,
-      sovereigntyGraduated: gradHex ? BigInt(gradHex) !== 0n : null,
+      sovereigntyGraduated,
       identityRegistryOwner: idOwnerHex && idOwnerHex.length >= 66 ? `0x${idOwnerHex.slice(-40)}` : null,
       validationRegistryOwner: valOwnerHex && valOwnerHex.length >= 66 ? `0x${valOwnerHex.slice(-40)}` : null,
       driverPackageStoreOwner: storeOwnerHex && storeOwnerHex.length >= 66 ? `0x${storeOwnerHex.slice(-40)}` : null,
       gatekeeperPendingGovernance: gkPendingHex && gkPendingHex.length >= 66 ? `0x${gkPendingHex.slice(-40)}` : null,
       teeValidatorPendingGovernance: teePendingHex && teePendingHex.length >= 66 ? `0x${teePendingHex.slice(-40)}` : null,
+      osTreasuryPendingGovernance: osPendingHex && osPendingHex.length >= 66 ? `0x${osPendingHex.slice(-40)}` : null,
     },
-    formula: "EvolutionWeight = floor(sqrt(VerifiedKernelNAV_USD)) * ActiveSolvencyEpochs * TeeAttestationValid",
+    formula: "EvolutionWeight = floor(sqrt(VerifiedKernelNAV_USD)) * ActiveSolvencyEpochs * RuntimeAttested",
     sampleCalculation: { navUsd, sqrtNav, solvencyEpochs, teeAttested, evolutionWeight },
     custodyFirewall: "Cannot target any spawned PrincipalKernel address registered in PrincipalAccountFactory.",
     adminHandoverTargets: [
@@ -553,10 +621,12 @@ async function querySovereignState(args = {}) {
       LIVE_DEPLOYED_4663.DriverPackageStore,
       LIVE_DEPLOYED_4663.NotarizedRegistry,
       LIVE_DEPLOYED_4663.TEEAttestationValidator,
+      LIVE_DEPLOYED_4663.OSTreasuryRouter,
     ],
     graduation: {
       function: "graduateToFullSovereignty()",
       burns: "bootstrapGuardian -> 0x0000000000000000000000000000000000000000",
+      requiresRevenueGate: true,
       requiresHandoverComplete: true,
       irreversible: true,
     },
