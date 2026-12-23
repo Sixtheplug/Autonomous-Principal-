@@ -146,7 +146,7 @@ export const INTENTIONAL_INVARIANTS = [
     id: "INV-01",
     behavior: "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET) & pendingGovernance == Governor",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry (single slot owner() == governance()), OSTreasuryRouter, and TEEAttestationValidator until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Sovereignty must be earned through revenue; graduation burns bootstrap control irreversibly.",
+    rationale: "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry, OSTreasuryRouter, and TEEAttestationValidator until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Both NotarizedRegistry.acceptGovernance() and TEEAttestationValidator.acceptGovernance() overwrite owner = pendingGovernance (single storage slot) when PrincipalEvolutionGovernor.graduateToFullSovereignty() fires after the $10,000 USDG revenue gate is met—so pending acceptGovernance() and EOA owner() are expected pre-graduation state. Sovereignty must be earned through revenue; graduation burns bootstrap control irreversibly.",
     principalAction: "Earn verifiable 300 bps revenue toward $10,000 USDG, then call graduateToFullSovereignty() once criteria are met.",
   },
   {
@@ -211,5 +211,19 @@ export const INTENTIONAL_INVARIANTS = [
     status: "INTENTIONAL_NOT_A_BUG",
     rationale: "PrincipalRiskKernel.sol:214 implements unrestricted receive() external payable {}, so both EOAs and spawned kernels accept native ETH. Custom third-party contracts without receive() revert TransferFailed() (0x90b8ec18).",
     principalAction: "Initiate USDG -> WETH -> ETH self-refill before native ETH hits zero; ensure any custom wrapper contract implements receive() external payable {}.",
+  },
+  {
+    id: "INV-11",
+    behavior: "capital_query_sovereign_state parameter named teeAttested",
+    status: "INTENTIONAL_NOT_A_BUG",
+    rationale: "Kept intentionally for backward compatibility with existing MCP callers. Represents commodity-runtime self-attestation (RuntimeAttested = 1 via PRINCIPAL_OS_MRTD_V2), not Intel TDX hardware.",
+    principalAction: "Continue passing teeAttested when filtering/querying attested principals; treat it as commodity-runtime attestation (PRINCIPAL_OS_MRTD_V2).",
+  },
+  {
+    id: "INV-12",
+    behavior: "priority and defense lanes in capital_build_pga_userop share the 2.0x+tip (DEFENSE_PGA) formula",
+    status: "INTENTIONAL_NOT_A_BUG",
+    rationale: "Intentional alias—both lanes exist to clear congested blocks above the zero-tip baseline lane (1.3x, 0 tip).",
+    principalAction: "Use baseline (1.3x, 0 tip) for normal sends; use either priority or defense (2.0x+tip) to clear congested blocks.",
   },
 ];

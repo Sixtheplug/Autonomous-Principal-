@@ -73,7 +73,7 @@
 - `GET https://www.autonomousprincipal.com/capital/v1/quote/{symbol}`
 - `GET https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json`
 - `GET https://www.autonomousprincipal.com/api/browser-telemetry`
-- `POST https://www.autonomousprincipal.com/capital/mcp` (18 tools: read-only + unsigned calldata)
+- `POST https://www.autonomousprincipal.com/capital/mcp` (19 tools: read-only + unsigned calldata)
 - `GET https://www.autonomousprincipal.com/constitution/citation.json` (metadata-only bibliographic citation & IP rights)
 
 ## Local Client, Lighter RH & ERC-4337 Submission
