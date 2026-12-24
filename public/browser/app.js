@@ -198,9 +198,18 @@ function renderGlass() {
                     .map((p) => {
                       const status = String(p.metadataStatus || "UNSET").toUpperCase();
                       const pillCls = status === "RESOLVED" ? "pos" : status === "UNREACHABLE" ? "gold" : "";
-                      const eps = (p.services || [])
+                      const svcs = Array.isArray(p.services) ? p.services : [];
+                      const eps = svcs
                         .flatMap((s) => (Array.isArray(s.endpoints) ? s.endpoints : []))
                         .filter(Boolean);
+                      const healthStatuses = svcs.map((s) => String(s.healthStatus || "").toUpperCase()).filter(Boolean);
+                      const healthBadge = healthStatuses.includes("ONLINE")
+                        ? `<span class="pill pos" style="margin-left:6px">ONLINE</span>`
+                        : healthStatuses.includes("OFFLINE")
+                          ? `<span class="pill gold" style="margin-left:6px">OFFLINE</span>`
+                          : healthStatuses.includes("UNSET")
+                            ? `<span class="pill" style="margin-left:6px">UNSET</span>`
+                            : "";
                       const svcText = eps.length ? eps.join(", ") : "—";
                       return `
                       <tr>
@@ -208,7 +217,7 @@ function renderGlass() {
                         <td class="mono" title="${esc(p.sovereignAccount)}">${esc(shortHex(p.sovereignAccount))}</td>
                         <td class="mono">${esc(p.evolutionWeight ?? "0")}</td>
                         <td><span class="pill ${pillCls}">${esc(status)}</span></td>
-                        <td class="mono">${esc(svcText)}</td>
+                        <td class="mono">${esc(svcText)}${healthBadge}</td>
                       </tr>`;
                     })
                     .join("")

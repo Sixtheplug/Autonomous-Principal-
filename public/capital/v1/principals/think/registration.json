@@ -14,6 +14,7 @@
     {
       "type": "x402-compute",
       "description": "Sovereign Principal #2 x402 v2 compute & inference endpoint descriptor",
+      "baseUrl": "https://www.autonomousprincipal.com/api/x402",
       "endpoints": [
         "/v1/chat/completions",
         "/v1/rpc",
@@ -32,7 +33,7 @@
       "chainId": 4663,
       "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
       "feeBps": 300,
-      "treasury": "0x9Cf19Db51E568F07092e51a29Fa2Dac49C2C00Ce"
+      "treasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357"
     }
   ]
 }

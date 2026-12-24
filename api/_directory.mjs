@@ -177,9 +177,53 @@ function parseDataJsonUri(rawUri) {
   }
 }
 
+const HEALTH_PROBE_TIMEOUT_MS = 1200;
+
+async function probeServiceHealth(baseUrl, fetchFn = fetch) {
+  if (!baseUrl || typeof baseUrl !== "string") return "UNSET";
+  const checked = validateSafeAgentUri(baseUrl);
+  if (!checked.ok) return "OFFLINE";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), HEALTH_PROBE_TIMEOUT_MS);
+  try {
+    const headRes = await fetchFn(checked.url, {
+      method: "HEAD",
+      redirect: "manual",
+      signal: controller.signal,
+    });
+    if (headRes.status > 0 && headRes.status < 500) return "ONLINE";
+    const getRes = await fetchFn(checked.url, {
+      method: "GET",
+      redirect: "manual",
+      signal: controller.signal,
+    });
+    return getRes.status > 0 && getRes.status < 500 ? "ONLINE" : "OFFLINE";
+  } catch {
+    return "OFFLINE";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function annotateServicesHealth(services, fetchFn = fetch) {
+  if (!Array.isArray(services) || services.length === 0) return [];
+  return Promise.all(
+    services.map(async (s) => {
+      const baseUrl = s.baseUrl || s.computeGatewayUrl || null;
+      const healthStatus = await probeServiceHealth(baseUrl, fetchFn);
+      return { ...s, baseUrl, healthStatus };
+    })
+  );
+}
+
 export async function fetchAgentMetadata(rawUri, fetchFn = fetch) {
   const inline = parseDataJsonUri(rawUri);
-  if (inline) return inline;
+  if (inline) {
+    return {
+      ...inline,
+      services: await annotateServicesHealth(inline.services, fetchFn),
+    };
+  }
 
   const checked = validateSafeAgentUri(rawUri);
   if (!checked.ok) {
@@ -210,10 +254,11 @@ export async function fetchAgentMetadata(rawUri, fetchFn = fetch) {
       return { metadataStatus: "UNREACHABLE", metadataReason: "PAYLOAD_TOO_LARGE", services: [] };
     }
     const parsed = JSON.parse(text);
+    const services = await annotateServicesHealth(extractServicesFromMetadata(parsed), fetchFn);
     return {
       metadataStatus: "RESOLVED",
       metadataReason: null,
-      services: extractServicesFromMetadata(parsed),
+      services,
     };
   } catch {
     return { metadataStatus: "UNREACHABLE", metadataReason: "FETCH_FAILED", services: [] };
