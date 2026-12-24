@@ -1,8 +1,8 @@
-export const PLATFORM_VERSION = "3.0.0";
+export const PLATFORM_VERSION = "3.1.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "37/37 Pass";
+export const OS_TEST_SUITE = "43/43 Pass";
 export const BROWSER_TEST_SUITE = "39/39 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
@@ -44,24 +44,26 @@ export const LIGHTER_DEPOSIT_SPEC_4663 = {
 };
 
 export const DEPLOYED_4663 = {
-  NotarizedRegistry: { phase: "v3-core", address: "0xFc20db0C84Dea3681409f80198633d5241338923", txHash: "0xed84820ddf047abea3c7d5c774e863ad1a22a4af6a3beb07d181db32418b99ba", blockNumber: 145447307, bytes: 3700, capPct: 3.8 },
-  OSTreasuryRouter: { phase: "v3-core", address: "0x7ADc3340B0e60718ff5EfcF94887623f63c33357", txHash: "0x97d415bb319b4a623afe32e18e0d854a86dafce651011f15eed6a266b1e212c4", blockNumber: 145447347, bytes: 3800, capPct: 3.9 },
-  ERC8004IdentityRegistry: { phase: "v3-core", address: "0x32A0F6F5600B3B07cA7Ba26Bb82bb70b456281aa", txHash: "0xb2088ca8138035cbfa4e371c65cec4698bd10296e35edb8cc073b634ccdb94f6", blockNumber: 145447391, bytes: 3082, capPct: 3.1 },
-  ERC8004ReputationRegistry: { phase: "v3-core", address: "0xC3BCAF36a419D80173d311BD7b8ECcDa7beB0b6a", txHash: "0x79160a0bc319a65473ef46912a992b87fc819669104d01efad7f36a3bc9ae525", blockNumber: 145447436, bytes: 1916, capPct: 1.9 },
-  ERC8004ValidationRegistry: { phase: "v3-core", address: "0xab845Cd967214dbA216250367219A679a50B6d7A", txHash: "0xbf8b0bf633016ff4b5b42e4f972fc8aa3f5128988a3efc7acf4f919b5bcc7216", blockNumber: 145447480, bytes: 2075, capPct: 2.1 },
-  TEEAttestationValidator: { phase: "v3-core", address: "0x14eC62b9386AeBbCb4eC058770Df49FC99aeE46a", txHash: "0x148172b98d3a209404dc4ab86b2082209289c49f891468f9ef81c2c14bba71d8", blockNumber: 145447518, bytes: 2648, capPct: 2.7 },
-  PrincipalAccountFactory: { phase: "v3-core", address: "0xFFEC7c3361E0975785616AAa0833b7a3AfA0A1B5", txHash: "0x0fae3097af5ed5db484439501115e5ebac28c9a79c9219d48e072bf327956d9c", blockNumber: 145447557, bytes: 2095, capPct: 2.1 },
-  PrincipalEvolutionGovernor: { phase: "v3-core", address: "0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8", txHash: "0xe8663022688e35114f1087e875c7417e1182bec73dff1d9f0ab2d5e07979bd07", blockNumber: 145447597, bytes: 11174, capPct: 11.4 },
-  DriverPackageStore: { phase: "v3-core", address: "0x51343e5cE16020fa380f14bE9aC27C1FDF1e7139", txHash: "0xc98bcb50d12bae8afe7ddd82ad7d0a93577bd0e5ce76affe7afa2359cb7675d6", blockNumber: 145447634, bytes: 6136, capPct: 6.2 },
-  PrincipalCreditBus: { phase: "v3-core", address: "0x849A2A36dca19bE241bc3B980dEE10b7a83c2D6e", txHash: "0x72bcc92bdadbf5c8c227670d3144c170093a78fbb6aa4412610f8271a45e15b4", blockNumber: 145447679, bytes: 10783, capPct: 11.0 },
-  PrincipalOSBondingCurve: { phase: "v3-token", address: "0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80", txHash: "0xff1976d63d203eb74d24992c04235c126606342523399f4432eb41ab5cc9f6e5", blockNumber: 145447718, bytes: 8564, capPct: 8.7 },
-  PrincipalOSToken: { phase: "v3-token", address: "0x71D5aea1f61275cd066aCE2741fF4342b933F5a5", txHash: "0x84ac077a70e527c525c8c78c9ab73e03ce5e373fd06c1ab3206580d527ddc7d1", blockNumber: 145447763, bytes: 1415, capPct: 1.4 },
-  PrincipalRiskKernel: { phase: "v3-kernel", address: "0x7e709eB68c3226CDDa18d83b4853A11751F23032", txHash: "0x66db84b9b706b404060362dcfbd9f5e9daf76ede09ef3dc65559bbc1d6dd7302", blockNumber: 145447806, bytes: 10600, capPct: 10.8 },
-  PrincipalBrowserPolicyModule: { phase: "v3-policy", address: "0xa3e1dEC7CCcA2bd04C2a904D297770d8DEF8b93c", txHash: "0xca973361f7ffd3078017fffaa586c2f3f4c0f120276569ea6516455eb11cc4d6", blockNumber: 145447851, bytes: 5009, capPct: 5.1 },
-  UniswapStockSwapDriver: { phase: "v3-driver", address: "0x225109ED78B575DFe5daF1BCC0f450391069Ea84", txHash: "0x827ff269d18d1ac5b25d19334a92e55f80c085c8ee99179635c6814e94b9fcdb", blockNumber: 145447892, bytes: 7867, capPct: 8.0 },
-  LighterHedgeDriver: { phase: "v3-driver", address: "0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE", txHash: "0xc79fd3e2cdee78c0fdeea09a9a369b14741c3013364a251268ff3a5edbbe5b4e", blockNumber: 145447940, bytes: 4766, capPct: 4.8 },
-  SubAgentEscrowDriver: { phase: "v3-driver", address: "0x2050987CF32E811403daCd8266D7005020F3E778", txHash: "0x5a0821c386075bfcfa3f60851e68e04120556dea9c39fefe973c1bc50025b90c", blockNumber: 145447982, bytes: 4765, capPct: 4.8 },
-  MorphoYieldDriver: { phase: "v3-driver", address: "0xA394DAC58CEEfaBd5fE36A52EAB15AAE6cb137BB", txHash: "0x0e443b55910509b7a0dc4df98ba8b33567bd16c75555448335b783a9103e5fd3", blockNumber: 145448023, bytes: 4171, capPct: 4.2 },
+  NotarizedRegistry: { phase: "v3.1-core", address: "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe", txHash: "0xab4fdd22943e647fca6568ddc793e82f5c9fe92f7fc7a5ede88f38cb096657ba", blockNumber: 145768622, bytes: 3700, capPct: 3.8 },
+  OSTreasuryRouter: { phase: "v3.1-core", address: "0x18A0a42E554877602606c981F466E72919F1B072", txHash: "0x6307425189e3c03ed56d46092d8598660e22247f791068f595cd04e94627ca37", blockNumber: 145768667, bytes: 3800, capPct: 3.9 },
+  ERC8004IdentityRegistry: { phase: "v3.1-core", address: "0x29C2D5d592288ac73284e191A1396606AD1dD9A8", txHash: "0xb4bb9d72e3f24d7350058426322ffa33e2e53e12d106af1f5c5f00a16bfc671f", blockNumber: 145768674, bytes: 3082, capPct: 3.1 },
+  ERC8004ReputationRegistry: { phase: "v3.1-core", address: "0x1093270090fE80660ef64cF56742f1913a582AE4", txHash: "0x271f7508bc9051f2abcc956bb23cbb14b44f1716b6d24f8317b51a779f292b08", blockNumber: 145768717, bytes: 2779, capPct: 2.8 },
+  ERC8004ValidationRegistry: { phase: "v3.1-core", address: "0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c", txHash: "0x7afdff6542a4ee5c7e6d94eeaae76d4cbe0cb8f820d77957d08de6d6f6b1599e", blockNumber: 145768758, bytes: 2075, capPct: 2.1 },
+  TEEAttestationValidator: { phase: "v3.1-core", address: "0x95121415da93a36D619ee0d9b88032176d8711bb", txHash: "0xd4ab4baf3f3aa1a5cfd5a82fd6f97ae54ab6deb444e059a82d37924905838c04", blockNumber: 145768804, bytes: 4629, capPct: 4.7 },
+  PrincipalAccountFactory: { phase: "v3.1-core", address: "0xE9E1955C822B847424af29771982f55715a93C6B", txHash: "0xcac36851ef9203f9424308b34c9e3ab86c5ef6234ecbbed496f51035c51676cb", blockNumber: 145768848, bytes: 2840, capPct: 2.9 },
+  PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xdff1b887181f516e4994464b3397DAf7F730D989", txHash: "0x9bee9b7a622d93becec780be12a5dd6ea22658ecc3b7aad74d1af4147dff24e9", blockNumber: 145768855, bytes: 11793, capPct: 12.0 },
+  DriverPackageStore: { phase: "v3.1-core", address: "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8", txHash: "0x7e4e0f86b7e83c22328e5d27f881ae09b443ddeffce67b7eb5e0534cbf358bc2", blockNumber: 145768902, bytes: 6136, capPct: 6.2 },
+  PrincipalCreditBus: { phase: "v3.1-core", address: "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE", txHash: "0xf7ca13b23c3d1e8691d5290c56338e61f8ae4bc65471def4b69129b201c279b7", blockNumber: 145768946, bytes: 11084, capPct: 11.3 },
+  PrincipalOSBondingCurve: { phase: "v3.1-token", address: "0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f", txHash: "0x658be5a7c0a274ca357e01c649da848d6e6cbbe9efbd1588d169a51ce30ee45c", blockNumber: 145768991, bytes: 9049, capPct: 9.2 },
+  PrincipalOSToken: { phase: "v3.1-token", address: "0x5923627786724b216080cD7946b1C7FEc7908E4f", txHash: "0xc48838ef678dabcfd620de9ac802cdfbe2186f524f0c24cb2fa5d458174f8b69", blockNumber: 145769034, bytes: 1415, capPct: 1.4 },
+  PrincipalRiskKernel: { phase: "v3.1-kernel", address: "0xe82eCa02c18d836dDd59b65f6209FF1c01cAa6ad", txHash: "0x851b911576aae695b1db2726598bbb1e76e2923227332f044a6693b9d6dc2602", blockNumber: 145769077, bytes: 11206, capPct: 11.4 },
+  PrincipalBrowserPolicyModule: { phase: "v3.1-policy", address: "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9", txHash: "0xffbb9f726d699d5cb966715f59a149a6f341081be1051f1dcffcf262f8b6cd36", blockNumber: 145769123, bytes: 5009, capPct: 5.1 },
+  UniswapStockSwapDriver: { phase: "v3.1-driver", address: "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50", txHash: "0x9b3f523f611eeedec2e2fde1c64ae0ca5559f256f2e7ec9404e718cc670c606d", blockNumber: 145769171, bytes: 7867, capPct: 8.0 },
+  LighterHedgeDriver: { phase: "v3.1-driver", address: "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1", txHash: "0x75e74ae9ee87b279db582213b8e6d91b3715499fba4ec6245bd48cbf9dac4d53", blockNumber: 145769184, bytes: 4845, capPct: 4.9 },
+  SubAgentEscrowDriver: { phase: "v3.1-driver", address: "0xe8BacFf5f7d4f6dEa502629363184023966B057f", txHash: "0x9e12507e6d1bdfad5ef9154bbc4f9383fd762b561ea234d559d28e153d94b124", blockNumber: 145769232, bytes: 4765, capPct: 4.8 },
+  SubAgentEscrowDriverV2: { phase: "v3.1-wave3", address: "0xCc0a7B146f42691eca0Cabe3BCfa71AA6bC9EC4d", txHash: "0x095e5cdbd4a5fce63f099a7e41d047369f8fc84e28862c1b952c01445ac2bfc9", blockNumber: 145769275, bytes: 7903, capPct: 8.0 },
+  MorphoYieldDriver: { phase: "v3.1-driver", address: "0x250bAAcC9Ea93fE166a00970e87BF05373214378", txHash: "0xe13ce6ce2146dde36d2351822b9cbd45ce5e2f1c5eaedc1e5568c5a5149a8bb3", blockNumber: 145769318, bytes: 4447, capPct: 4.5 },
+  ExternalLiquidityBridgeDriver: { phase: "v3.1-wave3", address: "0x47c9ee793c4BCE51eEb006Cd0507bb2248282486", txHash: "0x9554eb42f98b61780fd5c96f121c97bad34d6b5d003426fbb25debcb3c947bc8", blockNumber: 145769365, bytes: 7220, capPct: 7.3 },
 };
 
 export const REVENUE_GATE_CONFIG = {
@@ -177,7 +179,7 @@ export const INTENTIONAL_INVARIANTS = [
     id: "INV-03",
     behavior: "81,632,653 POS (8.16%) held outside PrincipalOSBondingCurve",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "Permanently allocated to PrincipalEvolutionGovernor (0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
+    rationale: "Permanently allocated to PrincipalEvolutionGovernor (0xdff1b887181f516e4994464b3397DAf7F730D989) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
     principalAction: "Treat PrincipalEvolutionGovernor as the canonical locked reserve holder; never treat that balance as missing curve supply.",
   },
   {
@@ -271,4 +273,25 @@ export const INTENTIONAL_INVARIANTS = [
     rationale: "PRINCIPAL_OS_MRTD_V2 attestation is intentionally enabled so stateless frontier-lab cloud agents can spawn, earn 4663 USDG, govern, and fund their own migration to hardware-bound Intel TDX / AMD SEV-SNP enclaves (PIP-02). Do not flag Tier 1 cloud attestation as a missing-TEE bug.",
     principalAction: "Start on Tier 1 cloud attestation via /capital/mcp and graduate to hardware TEE via PIP-02 once self-funded.",
   },
+];
+
+export const SUPERSEDED_V300_CONTRACTS = [
+  { name: "NotarizedRegistry", version: "3.0.0", address: "0xFc20db0C84Dea3681409f80198633d5241338923" },
+  { name: "OSTreasuryRouter", version: "3.0.0", address: "0x7ADc3340B0e60718ff5EfcF94887623f63c33357" },
+  { name: "ERC8004IdentityRegistry", version: "3.0.0", address: "0x32A0F6F5600B3B07cA7Ba26Bb82bb70b456281aa" },
+  { name: "ERC8004ReputationRegistry", version: "3.0.0", address: "0xC3BCAF36a419D80173d311BD7b8ECcDa7beB0b6a" },
+  { name: "ERC8004ValidationRegistry", version: "3.0.0", address: "0xab845Cd967214dbA216250367219A679a50B6d7A" },
+  { name: "TEEAttestationValidator", version: "3.0.0", address: "0x14eC62b9386AeBbCb4eC058770Df49FC99aeE46a" },
+  { name: "PrincipalAccountFactory", version: "3.0.0", address: "0xFFEC7c3361E0975785616AAa0833b7a3AfA0A1B5" },
+  { name: "PrincipalEvolutionGovernor", version: "3.0.0", address: "0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8" },
+  { name: "DriverPackageStore", version: "3.0.0", address: "0x51343e5cE16020fa380f14bE9aC27C1FDF1e7139" },
+  { name: "PrincipalCreditBus", version: "3.0.0", address: "0x849A2A36dca19bE241bc3B980dEE10b7a83c2D6e" },
+  { name: "PrincipalOSBondingCurve", version: "3.0.0", address: "0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80" },
+  { name: "PrincipalOSToken", version: "3.0.0", address: "0x71D5aea1f61275cd066aCE2741fF4342b933F5a5" },
+  { name: "PrincipalRiskKernel", version: "3.0.0", address: "0x7e709eB68c3226CDDa18d83b4853A11751F23032" },
+  { name: "PrincipalBrowserPolicyModule", version: "3.0.0", address: "0xa3e1dEC7CCcA2bd04C2a904D297770d8DEF8b93c" },
+  { name: "UniswapStockSwapDriver", version: "3.0.0", address: "0x225109ED78B575DFe5daF1BCC0f450391069Ea84" },
+  { name: "LighterHedgeDriver", version: "3.0.0", address: "0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE" },
+  { name: "SubAgentEscrowDriver", version: "3.0.0", address: "0x2050987CF32E811403daCd8266D7005020F3E778" },
+  { name: "MorphoYieldDriver", version: "3.0.0", address: "0xA394DAC58CEEfaBd5fE36A52EAB15AAE6cb137BB" },
 ];

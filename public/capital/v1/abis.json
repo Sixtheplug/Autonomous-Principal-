@@ -1,11 +1,13 @@
 {
-  "version": "3.0.0",
+  "version": "3.1.0",
   "chainId": 4663,
-  "generatedAtUtc": "2026-12-24T06:27:52.227Z",
-  "contractCount": 18,
+  "caip2": "eip155:4663",
+  "generatedAtUtc": "2026-12-24T16:35:01.984Z",
+  "contractCount": 20,
   "contracts": {
     "NotarizedRegistry": {
-      "address": "0xFc20db0C84Dea3681409f80198633d5241338923",
+      "address": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
+      "phase": "v3.1-core",
       "deployedBytes": 3700,
       "abi": [
         {
@@ -646,7 +648,8 @@
       ]
     },
     "OSTreasuryRouter": {
-      "address": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357",
+      "address": "0x18A0a42E554877602606c981F466E72919F1B072",
+      "phase": "v3.1-core",
       "deployedBytes": 3800,
       "abi": [
         {
@@ -1256,7 +1259,8 @@
       ]
     },
     "ERC8004IdentityRegistry": {
-      "address": "0x32A0F6F5600B3B07cA7Ba26Bb82bb70b456281aa",
+      "address": "0x29C2D5d592288ac73284e191A1396606AD1dD9A8",
+      "phase": "v3.1-core",
       "deployedBytes": 3082,
       "abi": [
         {
@@ -1704,8 +1708,9 @@
       ]
     },
     "ERC8004ReputationRegistry": {
-      "address": "0xC3BCAF36a419D80173d311BD7b8ECcDa7beB0b6a",
-      "deployedBytes": 1916,
+      "address": "0x1093270090fE80660ef64cF56742f1913a582AE4",
+      "phase": "v3.1-core",
+      "deployedBytes": 2779,
       "abi": [
         {
           "inputs": [
@@ -1735,6 +1740,11 @@
           "type": "error"
         },
         {
+          "inputs": [],
+          "name": "NotGovernance",
+          "type": "error"
+        },
+        {
           "inputs": [
             {
               "internalType": "int128",
@@ -1760,6 +1770,36 @@
           ],
           "name": "UnknownPrincipal",
           "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "settlementProof",
+              "type": "bytes32"
+            }
+          ],
+          "name": "UnverifiedSettlementProof",
+          "type": "error"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "escrowDriver",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "escrowDriverV2",
+              "type": "address"
+            }
+          ],
+          "name": "EscrowDriversUpdated",
+          "type": "event"
         },
         {
           "anonymous": false,
@@ -1844,6 +1884,32 @@
               "internalType": "int256",
               "name": "",
               "type": "int256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "escrowDriver",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "escrowDriverV2",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
             }
           ],
           "stateMutability": "view",
@@ -1974,6 +2040,24 @@
           "inputs": [
             {
               "internalType": "address",
+              "name": "escrowDriver_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "escrowDriverV2_",
+              "type": "address"
+            }
+          ],
+          "name": "setEscrowDrivers",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
               "name": "",
               "type": "address"
             },
@@ -2002,7 +2086,8 @@
       ]
     },
     "ERC8004ValidationRegistry": {
-      "address": "0xab845Cd967214dbA216250367219A679a50B6d7A",
+      "address": "0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c",
+      "phase": "v3.1-core",
       "deployedBytes": 2075,
       "abi": [
         {
@@ -2423,8 +2508,9 @@
       ]
     },
     "TEEAttestationValidator": {
-      "address": "0x14eC62b9386AeBbCb4eC058770Df49FC99aeE46a",
-      "deployedBytes": 2648,
+      "address": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+      "phase": "v3.1-core",
+      "deployedBytes": 4629,
       "abi": [
         {
           "inputs": [
@@ -2446,6 +2532,21 @@
           ],
           "stateMutability": "nonpayable",
           "type": "constructor"
+        },
+        {
+          "inputs": [],
+          "name": "CommodityModeDisabled",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "DcapVerifierNotConfigured",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "InvalidDcapQuote",
+          "type": "error"
         },
         {
           "inputs": [],
@@ -2575,6 +2676,32 @@
           "anonymous": false,
           "inputs": [
             {
+              "indexed": false,
+              "internalType": "bool",
+              "name": "enabled",
+              "type": "bool"
+            }
+          ],
+          "name": "CommodityModeUpdated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "dcapVerifier",
+              "type": "address"
+            }
+          ],
+          "name": "DcapVerifierUpdated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
               "indexed": true,
               "internalType": "address",
               "name": "currentGovernance",
@@ -2668,6 +2795,44 @@
           "type": "function"
         },
         {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "attestationMode",
+          "outputs": [
+            {
+              "internalType": "string",
+              "name": "",
+              "type": "string"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "attestationModeOf",
+          "outputs": [
+            {
+              "internalType": "string",
+              "name": "",
+              "type": "string"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
           "inputs": [],
           "name": "attestationTtlSec",
           "outputs": [
@@ -2675,6 +2840,32 @@
               "internalType": "uint64",
               "name": "",
               "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "commodityModeEnabled",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "dcapVerifier",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
             }
           ],
           "stateMutability": "view",
@@ -2837,6 +3028,32 @@
         {
           "inputs": [
             {
+              "internalType": "bool",
+              "name": "enabled",
+              "type": "bool"
+            }
+          ],
+          "name": "setCommodityModeEnabled",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "newVerifier",
+              "type": "address"
+            }
+          ],
+          "name": "setDcapVerifier",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "uint64",
               "name": "newMaxAge",
               "type": "uint64"
@@ -2844,6 +3061,45 @@
           ],
           "name": "setMaxQuoteAgeSec",
           "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes",
+              "name": "quote",
+              "type": "bytes"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "mrtd",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "quoteHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "issuedAt",
+              "type": "uint64"
+            }
+          ],
+          "name": "submitDcapQuote",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
+            }
+          ],
           "stateMutability": "nonpayable",
           "type": "function"
         },
@@ -2950,8 +3206,9 @@
       ]
     },
     "PrincipalAccountFactory": {
-      "address": "0xFFEC7c3361E0975785616AAa0833b7a3AfA0A1B5",
-      "deployedBytes": 2095,
+      "address": "0xE9E1955C822B847424af29771982f55715a93C6B",
+      "phase": "v3.1-core",
+      "deployedBytes": 2840,
       "abi": [
         {
           "inputs": [
@@ -2973,6 +3230,11 @@
             }
           ],
           "name": "AlreadySpawned",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "CloneFailed",
           "type": "error"
         },
         {
@@ -3006,6 +3268,19 @@
           "inputs": [],
           "name": "ZeroAddress",
           "type": "error"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "implementation",
+              "type": "address"
+            }
+          ],
+          "name": "KernelImplementationUpdated",
+          "type": "event"
         },
         {
           "anonymous": false,
@@ -3152,6 +3427,19 @@
           "type": "function"
         },
         {
+          "inputs": [],
+          "name": "kernelImplementation",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
           "inputs": [
             {
               "internalType": "uint256",
@@ -3212,6 +3500,19 @@
           "inputs": [
             {
               "internalType": "address",
+              "name": "impl",
+              "type": "address"
+            }
+          ],
+          "name": "setKernelImplementation",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
               "name": "sovereignAccount",
               "type": "address"
             },
@@ -3253,8 +3554,9 @@
       ]
     },
     "PrincipalEvolutionGovernor": {
-      "address": "0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8",
-      "deployedBytes": 11174,
+      "address": "0xdff1b887181f516e4994464b3397DAf7F730D989",
+      "phase": "v3.1-core",
+      "deployedBytes": 11793,
       "abi": [
         {
           "inputs": [
@@ -3374,6 +3676,11 @@
         {
           "inputs": [],
           "name": "HandoverIncomplete",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "IncompleteGovernanceHandover",
           "type": "error"
         },
         {
@@ -3735,6 +4042,19 @@
         {
           "inputs": [],
           "name": "bootstrapGuardian",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "driverPackageStore",
           "outputs": [
             {
               "internalType": "address",
@@ -4131,6 +4451,24 @@
         {
           "inputs": [
             {
+              "internalType": "address",
+              "name": "validationRegistry_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "driverPackageStore_",
+              "type": "address"
+            }
+          ],
+          "name": "setGraduationTargets",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "uint256",
               "name": "minNav",
               "type": "uint256"
@@ -4205,6 +4543,19 @@
           "type": "function"
         },
         {
+          "inputs": [],
+          "name": "validationRegistry",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
           "inputs": [
             {
               "internalType": "uint256",
@@ -4262,7 +4613,8 @@
       ]
     },
     "DriverPackageStore": {
-      "address": "0x51343e5cE16020fa380f14bE9aC27C1FDF1e7139",
+      "address": "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8",
+      "phase": "v3.1-core",
       "deployedBytes": 6136,
       "abi": [
         {
@@ -5085,8 +5437,9 @@
       ]
     },
     "PrincipalCreditBus": {
-      "address": "0x849A2A36dca19bE241bc3B980dEE10b7a83c2D6e",
-      "deployedBytes": 10783,
+      "address": "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE",
+      "phase": "v3.1-core",
+      "deployedBytes": 11084,
       "abi": [
         {
           "inputs": [
@@ -6184,8 +6537,9 @@
       ]
     },
     "PrincipalOSBondingCurve": {
-      "address": "0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80",
-      "deployedBytes": 8564,
+      "address": "0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f",
+      "phase": "v3.1-token",
+      "deployedBytes": 9049,
       "abi": [
         {
           "inputs": [
@@ -6231,6 +6585,22 @@
         {
           "inputs": [],
           "name": "AlreadyInitialized",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint160",
+              "name": "existingSqrtPriceX96",
+              "type": "uint160"
+            },
+            {
+              "internalType": "uint160",
+              "name": "expectedSqrtPriceX96",
+              "type": "uint160"
+            }
+          ],
+          "name": "ManipulatedPoolPrice",
           "type": "error"
         },
         {
@@ -7015,7 +7385,8 @@
       ]
     },
     "PrincipalOSToken": {
-      "address": "0x71D5aea1f61275cd066aCE2741fF4342b933F5a5",
+      "address": "0x5923627786724b216080cD7946b1C7FEc7908E4f",
+      "phase": "v3.1-token",
       "deployedBytes": 1415,
       "abi": [
         {
@@ -7326,8 +7697,9 @@
       ]
     },
     "PrincipalRiskKernel": {
-      "address": "0x7e709eB68c3226CDDa18d83b4853A11751F23032",
-      "deployedBytes": 10600,
+      "address": "0xe82eCa02c18d836dDd59b65f6209FF1c01cAa6ad",
+      "phase": "v3.1-kernel",
+      "deployedBytes": 11206,
       "abi": [
         {
           "inputs": [
@@ -7443,6 +7815,11 @@
           "type": "constructor"
         },
         {
+          "inputs": [],
+          "name": "AlreadyInitialized",
+          "type": "error"
+        },
+        {
           "inputs": [
             {
               "internalType": "uint256",
@@ -7488,6 +7865,22 @@
             }
           ],
           "name": "InvalidOraclePrice",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "expected",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "actual",
+              "type": "bytes32"
+            }
+          ],
+          "name": "InvalidScopeHash",
           "type": "error"
         },
         {
@@ -8244,6 +8637,29 @@
           "type": "function"
         },
         {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "_sov",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "_strategy",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "_initialNavUsd18",
+              "type": "uint256"
+            }
+          ],
+          "name": "initializeClone",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
           "inputs": [],
           "name": "kernelState",
           "outputs": [
@@ -8522,6 +8938,34 @@
         {
           "inputs": [
             {
+              "internalType": "address",
+              "name": "token",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "recipient",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "actionScopeHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "releaseSubAgentOpExScoped",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "uint256",
               "name": "newSessionNavUsd18",
               "type": "uint256"
@@ -8653,6 +9097,19 @@
           "name": "setSequencerUptimeFeed",
           "outputs": [],
           "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "sovereign",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
           "type": "function"
         },
         {
@@ -8894,7 +9351,8 @@
       ]
     },
     "PrincipalBrowserPolicyModule": {
-      "address": "0xa3e1dEC7CCcA2bd04C2a904D297770d8DEF8b93c",
+      "address": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9",
+      "phase": "v3.1-policy",
       "deployedBytes": 5009,
       "abi": [
         {
@@ -9862,7 +10320,8 @@
       ]
     },
     "UniswapStockSwapDriver": {
-      "address": "0x225109ED78B575DFe5daF1BCC0f450391069Ea84",
+      "address": "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50",
+      "phase": "v3.1-driver",
       "deployedBytes": 7867,
       "abi": [
         {
@@ -10659,8 +11118,9 @@
       ]
     },
     "LighterHedgeDriver": {
-      "address": "0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE",
-      "deployedBytes": 4766,
+      "address": "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1",
+      "phase": "v3.1-driver",
+      "deployedBytes": 4845,
       "abi": [
         {
           "inputs": [
@@ -10738,9 +11198,9 @@
         {
           "inputs": [
             {
-              "internalType": "uint8",
+              "internalType": "uint16",
               "name": "assetIndex",
-              "type": "uint8"
+              "type": "uint16"
             }
           ],
           "name": "InvalidAssetIndex",
@@ -10994,6 +11454,19 @@
         },
         {
           "inputs": [],
+          "name": "DEFAULT_ROUTE_TYPE_PERPS",
+          "outputs": [
+            {
+              "internalType": "uint8",
+              "name": "",
+              "type": "uint8"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "DRIVER_ID",
           "outputs": [
             {
@@ -11023,9 +11496,9 @@
           "name": "USDG_ASSET_INDEX",
           "outputs": [
             {
-              "internalType": "uint8",
+              "internalType": "uint16",
               "name": "",
-              "type": "uint8"
+              "type": "uint16"
             }
           ],
           "stateMutability": "view",
@@ -11078,12 +11551,12 @@
             },
             {
               "internalType": "uint16",
-              "name": "accountIndex",
+              "name": "assetIndex",
               "type": "uint16"
             },
             {
               "internalType": "uint8",
-              "name": "assetIndex",
+              "name": "routeType",
               "type": "uint8"
             },
             {
@@ -11336,7 +11809,8 @@
       ]
     },
     "SubAgentEscrowDriver": {
-      "address": "0x2050987CF32E811403daCd8266D7005020F3E778",
+      "address": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+      "phase": "v3.1-driver",
       "deployedBytes": 4765,
       "abi": [
         {
@@ -12018,9 +12492,822 @@
         }
       ]
     },
+    "SubAgentEscrowDriverV2": {
+      "address": "0xCc0a7B146f42691eca0Cabe3BCfa71AA6bC9EC4d",
+      "phase": "v3.1-wave3",
+      "deployedBytes": 7903,
+      "abi": [
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "usdg_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "osTreasury_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "identityRegistry_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "governor_",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "disputeBondUsdg6_",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "constructor"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint64",
+              "name": "endsAt",
+              "type": "uint64"
+            }
+          ],
+          "name": "ChallengeWindowActive",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint64",
+              "name": "endsAt",
+              "type": "uint64"
+            }
+          ],
+          "name": "ChallengeWindowExpired",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint64",
+              "name": "supplied",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "minRequired",
+              "type": "uint64"
+            }
+          ],
+          "name": "ChallengeWindowTooShort",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint64",
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ],
+          "name": "DeliveryDeadlineNotPassed",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint64",
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ],
+          "name": "DeliveryDeadlinePassed",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint64",
+              "name": "readyAt",
+              "type": "uint64"
+            }
+          ],
+          "name": "DisputeTimeoutNotPassed",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "InactiveAgent",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "enum SubAgentEscrowDriverV2.EscrowStatus",
+              "name": "current",
+              "type": "uint8"
+            },
+            {
+              "internalType": "enum SubAgentEscrowDriverV2.EscrowStatus",
+              "name": "expected",
+              "type": "uint8"
+            }
+          ],
+          "name": "InvalidStatus",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "InvalidVerifier",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "Reentrancy",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "TransferFailed",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "UnauthorizedCaller",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            }
+          ],
+          "name": "UnknownEscrow",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ZeroAddress",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ZeroAmount",
+          "type": "error"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "bytes32",
+              "name": "reasonHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "DeliverableDisputed",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "bytes32",
+              "name": "outputHash",
+              "type": "bytes32"
+            },
+            {
+              "indexed": false,
+              "internalType": "string",
+              "name": "artifactUri",
+              "type": "string"
+            }
+          ],
+          "name": "DeliverableSubmitted",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "bool",
+              "name": "releaseToSubAgent",
+              "type": "bool"
+            }
+          ],
+          "name": "DisputeResolved",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "payer",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "refundUsdg6",
+              "type": "uint256"
+            }
+          ],
+          "name": "EscrowCancelled",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "payerAgentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "subAgentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "bytes32",
+              "name": "specHash",
+              "type": "bytes32"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint64",
+              "name": "challengeWindowSec",
+              "type": "uint64"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "verifierAgentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "EscrowCreated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "netToSubAgentUsdg6",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "treasuryFeeUsdg6",
+              "type": "uint256"
+            }
+          ],
+          "name": "EscrowSettled",
+          "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "BPS_DENOM",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "BUCKET_MAINTENANCE_3PCT",
+          "outputs": [
+            {
+              "internalType": "uint8",
+              "name": "",
+              "type": "uint8"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "DEFAULT_DELIVERY_DEADLINE_SEC",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "DEFAULT_DISPUTE_TIMEOUT_SEC",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "MAINTENANCE_FEE_BPS",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "MIN_CHALLENGE_WINDOW",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            }
+          ],
+          "name": "cancelExpiredDelivery",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "computeCeilFee",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "pure",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "subAgentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "specHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "challengeWindowSec",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint256",
+              "name": "verifierAgentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "createEscrow",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "subAgentAddr",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "subAgentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "specHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "challengeWindowSec",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint256",
+              "name": "verifierAgentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint64",
+              "name": "deliveryDeadline",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "disputeTimeoutSec",
+              "type": "uint64"
+            }
+          ],
+          "name": "createEscrowStage0",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "disputeBondUsdg6",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reasonHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "disputeDeliverable",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "escrows",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "payer",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "subAgent",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "verifier",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "subAgentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "verifierAgentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "disputeBondUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "specHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "outputHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reasonHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "challengeWindowSec",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "submittedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "deliveryDeadline",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "disputedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "disputeTimeoutSec",
+              "type": "uint64"
+            },
+            {
+              "internalType": "enum SubAgentEscrowDriverV2.EscrowStatus",
+              "name": "status",
+              "type": "uint8"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "governor",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "identityRegistry",
+          "outputs": [
+            {
+              "internalType": "contract IIdentityEscrowV2",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "nextEscrowId",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "osTreasury",
+          "outputs": [
+            {
+              "internalType": "contract IOSTreasuryEscrowV2",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bool",
+              "name": "releaseToSubAgent",
+              "type": "bool"
+            }
+          ],
+          "name": "resolveDispute",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            }
+          ],
+          "name": "resolveTimedOutDispute",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            }
+          ],
+          "name": "settleEscrow",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "escrowId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "outputHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "string",
+              "name": "artifactUri",
+              "type": "string"
+            }
+          ],
+          "name": "submitDeliverable",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "totalFeesRemittedUsdg6",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "usdg",
+          "outputs": [
+            {
+              "internalType": "contract IERC20EscrowV2",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        }
+      ]
+    },
     "MorphoYieldDriver": {
-      "address": "0xA394DAC58CEEfaBd5fE36A52EAB15AAE6cb137BB",
-      "deployedBytes": 4171,
+      "address": "0x250bAAcC9Ea93fE166a00970e87BF05373214378",
+      "phase": "v3.1-driver",
+      "deployedBytes": 4447,
       "abi": [
         {
           "inputs": [
@@ -12514,6 +13801,30 @@
               "internalType": "address",
               "name": "",
               "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "principalShares",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
             }
           ],
           "name": "sharesTracked",
@@ -12608,6 +13919,941 @@
             }
           ],
           "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "shares",
+              "type": "uint256"
+            }
+          ],
+          "name": "withdrawYield",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "netUsdgOut",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "fee",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        }
+      ]
+    },
+    "ExternalLiquidityBridgeDriver": {
+      "address": "0x47c9ee793c4BCE51eEb006Cd0507bb2248282486",
+      "phase": "v3.1-wave3",
+      "deployedBytes": 7220,
+      "abi": [
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "governor_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "usdg_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "osTreasury_",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "constructor"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "adapter",
+              "type": "address"
+            }
+          ],
+          "name": "AdapterNotAllowed",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            }
+          ],
+          "name": "AlreadyRepatriated",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "asset",
+              "type": "address"
+            }
+          ],
+          "name": "AssetNotNotarized",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint64",
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ],
+          "name": "DeadlineExpired",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            }
+          ],
+          "name": "DstChainNotAllowed",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "requestedTotalUsd18",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "maxAllowedUsd18",
+              "type": "uint256"
+            }
+          ],
+          "name": "InFlightCapExceeded",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            }
+          ],
+          "name": "IntentNotFound",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "bps",
+              "type": "uint256"
+            }
+          ],
+          "name": "InvalidBps",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "asset",
+              "type": "address"
+            },
+            {
+              "internalType": "int256",
+              "name": "price",
+              "type": "int256"
+            }
+          ],
+          "name": "InvalidOraclePrice",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "NotGovernor",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "NotOracleOrGovernor",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "NotarizedRegistryNotConfigured",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "Reentrancy",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "TransferFailed",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ZeroAddress",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ZeroAmount",
+          "type": "error"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "adapter",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "bool",
+              "name": "allowed",
+              "type": "bool"
+            }
+          ],
+          "name": "AllowedBridgeAdapterUpdated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "bool",
+              "name": "allowed",
+              "type": "bool"
+            }
+          ],
+          "name": "AllowedDstChainUpdated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            },
+            {
+              "indexed": false,
+              "internalType": "address",
+              "name": "asset",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            }
+          ],
+          "name": "BridgeIntentCreated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "adapter",
+              "type": "address"
+            }
+          ],
+          "name": "DefaultAdapterForChainUpdated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "newMaxInFlightBps",
+              "type": "uint256"
+            }
+          ],
+          "name": "MaxInFlightBpsUpdated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "registry",
+              "type": "address"
+            }
+          ],
+          "name": "NotarizedRegistryUpdated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "oracle",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "bool",
+              "name": "authorized",
+              "type": "bool"
+            }
+          ],
+          "name": "OracleUpdated",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            }
+          ],
+          "name": "RepatriationConfirmed",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "returnedAmount",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "profitFee",
+              "type": "uint256"
+            }
+          ],
+          "name": "RepatriationSettled",
+          "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "BPS_DENOM",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "BUCKET_MAINTENANCE_3PCT",
+          "outputs": [
+            {
+              "internalType": "uint8",
+              "name": "",
+              "type": "uint8"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "MAINTENANCE_FEE_BPS",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "allowedBridgeAdapters",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "allowedDstChains",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "authorizedOracles",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "asset",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "dstRecipient",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "minAmountOut",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint64",
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ],
+          "name": "bridgeOut",
+          "outputs": [
+            {
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "asset",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "adapter",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "dstRecipient",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "minAmountOut",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint64",
+              "name": "deadline",
+              "type": "uint64"
+            }
+          ],
+          "name": "bridgeOutWithAdapter",
+          "outputs": [
+            {
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "computeCeilFee",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "pure",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            }
+          ],
+          "name": "confirmRepatriation",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "intentId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint256",
+              "name": "returnedAmount",
+              "type": "uint256"
+            }
+          ],
+          "name": "confirmRepatriationWithPayout",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "defaultAdapter",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "defaultAdapterForChain",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "governor",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "inFlightUsd18ByPrincipal",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "",
+              "type": "bytes32"
+            }
+          ],
+          "name": "intents",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "principal",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "asset",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amountUsd18",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "adapter",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "minAmountOut",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint64",
+              "name": "deadline",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "repatriated",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "maxInFlightBps",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "nextNonce",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "notarizedRegistry",
+          "outputs": [
+            {
+              "internalType": "contract INotarizedRegistryBridge",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "osTreasury",
+          "outputs": [
+            {
+              "internalType": "contract IOSTreasuryBridge",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "asset",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "quoteUsd18",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "adapter",
+              "type": "address"
+            }
+          ],
+          "name": "setAdapterForChain",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "adapter",
+              "type": "address"
+            },
+            {
+              "internalType": "bool",
+              "name": "allowed",
+              "type": "bool"
+            }
+          ],
+          "name": "setAllowedBridgeAdapter",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "dstChainId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bool",
+              "name": "allowed",
+              "type": "bool"
+            }
+          ],
+          "name": "setAllowedDstChain",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "oracle",
+              "type": "address"
+            },
+            {
+              "internalType": "bool",
+              "name": "authorized",
+              "type": "bool"
+            }
+          ],
+          "name": "setAuthorizedOracle",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "newMaxInFlightBps",
+              "type": "uint256"
+            }
+          ],
+          "name": "setMaxInFlightBps",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "registry_",
+              "type": "address"
+            }
+          ],
+          "name": "setNotarizedRegistry",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "totalFeesRemittedUsdg6",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "usdg",
+          "outputs": [
+            {
+              "internalType": "contract IERC20Bridge",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
           "type": "function"
         }
       ]

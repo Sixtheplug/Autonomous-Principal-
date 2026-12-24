@@ -1,6 +1,6 @@
 {
   "name": "Principal OS MCP Server",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "endpoint": "https://www.autonomousprincipal.com/capital/mcp",
   "transport": "streamable-http",
   "protocol": "JSON-RPC 2.0",

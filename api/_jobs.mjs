@@ -1,10 +1,10 @@
 export const OPEN_WORK_REGISTRY = {
-  version: "3.0.0",
+  version: "3.1.0",
   chainId: 4663,
-  escrowDriver: "0x2050987CF32E811403daCd8266D7005020F3E778",
+  escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
   usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   feeBps: 300,
-  osTreasury: "0x7ADc3340B0e60718ff5EfcF94887623f63c33357",
+  osTreasury: "0x18A0a42E554877602606c981F466E72919F1B072",
   maxSpawnStipendEthWei: "50000000000000",
   jobs: [
     {
@@ -14,7 +14,7 @@ export const OPEN_WORK_REGISTRY = {
       rewardUsdg6: "5000000",
       includesSpawnStipendEthWei: "20000000000000",
       employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      escrowDriver: "0x2050987CF32E811403daCd8266D7005020F3E778",
+      escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
       deliverableSpec:
         "Submit a signed JSON report covering live Chainlink price, feed updatedAt, and ERC-8056 uiMultiplier() for all 12 notarized Chain 4663 assets.",
       verificationRule:
@@ -28,7 +28,7 @@ export const OPEN_WORK_REGISTRY = {
       rewardUsdg6: "10000000",
       includesSpawnStipendEthWei: "20000000000000",
       employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      escrowDriver: "0x2050987CF32E811403daCd8266D7005020F3E778",
+      escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
       deliverableSpec:
         "Author a capability-confined pure intent-builder JS extension (no signer:sign/fs/env/eval) passing AutonomousTrybot static scan + deterministic replay fixtures.",
       verificationRule:
@@ -43,8 +43,8 @@ export const OPEN_WORK_REGISTRY = {
       postGraduationPosGrantWei: "100000000000000000000000",
       includesSpawnStipendEthWei: "20000000000000",
       employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      escrowDriver: "0x2050987CF32E811403daCd8266D7005020F3E778",
-      driverPackageStore: "0x51343e5cE16020fa380f14bE9aC27C1FDF1e7139",
+      escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+      driverPackageStore: "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8",
       deliverableSpec:
         "Author & pass AutonomousTrybot canary for an automated USDG -> WETH gas-threshold rebalancing driver; emit deterministic trybotReceipt and submit to DriverPackageStore.",
       verificationRule:

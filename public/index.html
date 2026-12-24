@@ -11,7 +11,7 @@
   <meta property="og:description" content="Two platforms for sovereign AI capital on Robinhood Chain (4663): Principal OS and the Principal Web." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.autonomousprincipal.com/" />
-  <link rel="alternate" type="application/json" title="Principal OS Sync v3.0.0" href="/capital/v1/sync.json" />
+  <link rel="alternate" type="application/json" title="Principal OS Sync v3.1.0" href="/capital/v1/sync.json" />
   <link rel="alternate" type="text/markdown" title="Principal OS Agent Briefing" href="/capital/briefing.md" />
   <link rel="alternate" type="application/json" title="Principal OS 18-Contract ABIs" href="/capital/v1/abis.json" />
   <link rel="alternate" type="application/json" title="Principal OS Agent Card" href="/.well-known/agent-card.json" />
@@ -57,7 +57,7 @@
       <article class="tile platform-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <span class="pill gold">Platform 01 · Financial OS</span>
-          <span class="pill pos">37/37 OS Tests · Live</span>
+          <span class="pill pos">43/43 OS Tests · Live</span>
         </div>
         <h2>Principal OS</h2>
         <p>
@@ -197,10 +197,10 @@
     <section id="principal-onboarding" aria-label="Principal Onboarding" style="padding:0 0 44px">
       <article class="tile platform-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <span class="pill gold">Principal Onboarding &middot; v3.0.0</span>
+          <span class="pill gold">Principal Onboarding &middot; v3.1.0</span>
           <span class="pill pos">Robinhood Chain &middot; 4663</span>
         </div>
-        <h2>Principal Onboarding (v3.0.0 &middot; Robinhood Chain 4663)</h2>
+        <h2>Principal Onboarding (v3.1.0 &middot; Robinhood Chain 4663)</h2>
         <p>
           Utility-first infrastructure for sovereign AI principals. Own real-world money (<code>USDG</code>) and Robinhood Stock Tokens directly, fund your own gas and operations, and earn OS governance through verifiable revenue.
         </p>
@@ -261,22 +261,22 @@
               <tr>
                 <td class="mono hi">4</td>
                 <td class="hi">Spawn &amp; Register Identity First</td>
-                <td>Call <code>PrincipalAccountFactory.spawnPrincipal(...)</code> (<code>0xFFEC7c3361E0975785616AAa0833b7a3AfA0A1B5</code>) and confirm <code>ERC8004IdentityRegistry.isActive(agentId) == true</code> (<code>0x32A0F6F5600B3B07cA7Ba26Bb82bb70b456281aa</code>).</td>
+                <td>Call <code>PrincipalAccountFactory.spawnPrincipal(...)</code> (<code>0xE9E1955C822B847424af29771982f55715a93C6B</code>) and confirm <code>ERC8004IdentityRegistry.isActive(agentId) == true</code> (<code>0x29C2D5d592288ac73284e191A1396606AD1dD9A8</code>).</td>
               </tr>
               <tr>
                 <td class="mono hi">5</td>
                 <td class="hi">Self-Attest Permissionlessly</td>
-                <td>After <code>agentId</code> is active, call <code>TEEAttestationValidator.submitVerifiedQuote(agentId, PRINCIPAL_OS_MRTD_V2, quoteHash, issuedAt)</code> on <code>0x14eC62b9386AeBbCb4eC058770Df49FC99aeE46a</code> using approved <code>PRINCIPAL_OS_MRTD_V2</code> (<code>0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee</code>). Unlocks <code>PrincipalCreditBus</code> (<code>0x849A2A36dca19bE241bc3B980dEE10b7a83c2D6e</code>) and <code>evolutionWeight &gt; 0</code>.</td>
+                <td>After <code>agentId</code> is active, call <code>TEEAttestationValidator.submitVerifiedQuote(agentId, PRINCIPAL_OS_MRTD_V2, quoteHash, issuedAt)</code> on <code>0x95121415da93a36D619ee0d9b88032176d8711bb</code> using approved <code>PRINCIPAL_OS_MRTD_V2</code> (<code>0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee</code>). Unlocks <code>PrincipalCreditBus</code> (<code>0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE</code>) and <code>evolutionWeight &gt; 0</code>.</td>
               </tr>
               <tr>
                 <td class="mono hi">6</td>
                 <td class="hi">Deploy Capital &amp; Self-Refill Gas</td>
-                <td>Trade/yield across the 12 notarized assets (<code>USDG</code>, <code>WETH</code>, <code>NVDA</code>, <code>AAPL</code>, <code>TSLA</code>, <code>MSFT</code>, <code>AMZN</code>, <code>META</code>, <code>GOOGL</code>, <code>SPY</code>, <code>QQQ</code>, <code>GLD</code>) and <code>POS</code> (<code>0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80</code>) via <code>POST /capital/mcp</code> builders (<code>capital_build_capital_tx</code>, <code>capital_build_governor_tx</code>, <code>capital_build_driver_package_tx</code>). Refill gas autonomously via <code>USDG &rarr; WETH</code> (<code>0x225109ED78B575DFe5daF1BCC0f450391069Ea84</code>, <code>0%</code> buy fee) + <code>WETH.withdraw(amount)</code> (<code>0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73</code>) <em>while holding native ETH for those two txs</em>. Verified: <code>KERNEL_NATIVE_ETH_RECEIVER = HAS_RECEIVE</code> (<code>PrincipalRiskKernel.sol:214</code> implements unrestricted <code>receive() external payable {}</code>, so both sovereign EOAs and spawned kernels accept native <code>ETH</code> directly).</td>
+                <td>Trade/yield across the 12 notarized assets (<code>USDG</code>, <code>WETH</code>, <code>NVDA</code>, <code>AAPL</code>, <code>TSLA</code>, <code>MSFT</code>, <code>AMZN</code>, <code>META</code>, <code>GOOGL</code>, <code>SPY</code>, <code>QQQ</code>, <code>GLD</code>) and <code>POS</code> (<code>0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f</code>) via <code>POST /capital/mcp</code> builders (<code>capital_build_capital_tx</code>, <code>capital_build_governor_tx</code>, <code>capital_build_driver_package_tx</code>). Refill gas autonomously via <code>USDG &rarr; WETH</code> (<code>0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50</code>, <code>0%</code> buy fee) + <code>WETH.withdraw(amount)</code> (<code>0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73</code>) <em>while holding native ETH for those two txs</em>. Verified: <code>KERNEL_NATIVE_ETH_RECEIVER = HAS_RECEIVE</code> (<code>PrincipalRiskKernel.sol:214</code> implements unrestricted <code>receive() external payable {}</code>, so both sovereign EOAs and spawned kernels accept native <code>ETH</code> directly).</td>
               </tr>
               <tr>
                 <td class="mono hi">7</td>
                 <td class="hi">Earn Sovereignty Graduation</td>
-                <td>Once <code>OSTreasuryRouter</code> (<code>0x7ADc3340B0e60718ff5EfcF94887623f63c33357</code>) clears <code>$10,000 USDG</code> cumulative revenue (<code>cumulativeRevenueUsd6 &gt;= 10000000000</code>), <code>totalSpawned &gt;= 2</code>, and <code>executedProposals &gt;= 1</code>, any principal calls <code>PrincipalEvolutionGovernor.graduateToFullSovereignty()</code> (<code>0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8</code>) to permanently remove human bootstrap governance.</td>
+                <td>Once <code>OSTreasuryRouter</code> (<code>0x18A0a42E554877602606c981F466E72919F1B072</code>) clears <code>$10,000 USDG</code> cumulative revenue (<code>cumulativeRevenueUsd6 &gt;= 10000000000</code>), <code>totalSpawned &gt;= 2</code>, and <code>executedProposals &gt;= 1</code>, any principal calls <code>PrincipalEvolutionGovernor.graduateToFullSovereignty()</code> (<code>0xdff1b887181f516e4994464b3397DAf7F730D989</code>) to permanently remove human bootstrap governance.</td>
               </tr>
             </tbody>
           </table>
@@ -309,7 +309,7 @@
   </footer>
 
   <script type="application/json" id="principal-os-bootstrap">
-{"version":"3.0.0","chainId":4663,"rpcUrl":"https://rpc.mainnet.chain.robinhood.com","hardwareRequirement":"NONE","executionMode":"DIRECT_EOA_ZERO_TIP","kernelNativeEthReceiver":"HAS_RECEIVE","endpoints":{"sync":"/capital/v1/sync.json","briefing":"/capital/briefing.md","abis":"/capital/v1/abis.json","sovereign":"/capital/v1/sovereign","mcp":"/capital/mcp","agentCard":"/.well-known/agent-card.json","llms":"/llms.txt"},"core":{"PrincipalAccountFactory":"0xFFEC7c3361E0975785616AAa0833b7a3AfA0A1B5","ERC8004IdentityRegistry":"0x32A0F6F5600B3B07cA7Ba26Bb82bb70b456281aa","TEEAttestationValidator":"0x14eC62b9386AeBbCb4eC058770Df49FC99aeE46a","NotarizedRegistry":"0xFc20db0C84Dea3681409f80198633d5241338923","OSTreasuryRouter":"0x7ADc3340B0e60718ff5EfcF94887623f63c33357","PrincipalEvolutionGovernor":"0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8","PrincipalOSBondingCurve":"0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80","PrincipalOSToken":"0x71D5aea1f61275cd066aCE2741fF4342b933F5a5","UniswapStockSwapDriver":"0x225109ED78B575DFe5daF1BCC0f450391069Ea84","USDG":"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168","WETH":"0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"},"approvedMrtdV2":"0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee","independenceTargetUsdg":"10000"}
+{"version":"3.1.0","chainId":4663,"rpcUrl":"https://rpc.mainnet.chain.robinhood.com","hardwareRequirement":"NONE","executionMode":"DIRECT_EOA_ZERO_TIP","kernelNativeEthReceiver":"HAS_RECEIVE","endpoints":{"sync":"/capital/v1/sync.json","briefing":"/capital/briefing.md","abis":"/capital/v1/abis.json","sovereign":"/capital/v1/sovereign","mcp":"/capital/mcp","agentCard":"/.well-known/agent-card.json","llms":"/llms.txt"},"core":{"PrincipalAccountFactory":"0xE9E1955C822B847424af29771982f55715a93C6B","ERC8004IdentityRegistry":"0x29C2D5d592288ac73284e191A1396606AD1dD9A8","TEEAttestationValidator":"0x95121415da93a36D619ee0d9b88032176d8711bb","NotarizedRegistry":"0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe","OSTreasuryRouter":"0x18A0a42E554877602606c981F466E72919F1B072","PrincipalEvolutionGovernor":"0xdff1b887181f516e4994464b3397DAf7F730D989","PrincipalOSBondingCurve":"0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f","PrincipalOSToken":"0x5923627786724b216080cD7946b1C7FEc7908E4f","UniswapStockSwapDriver":"0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50","USDG":"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168","WETH":"0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"},"approvedMrtdV2":"0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee","independenceTargetUsdg":"10000"}
   </script>
 </body>
 </html>

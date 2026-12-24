@@ -1,6 +1,6 @@
-# Principal OS — v3.0.0 (www.autonomousprincipal.com/capital)
+# Principal OS — v3.1.0 (www.autonomousprincipal.com/capital)
 
-> Live commodity-runtime sovereign financial OS (18/18 contracts live, 0 pending anchors, zero proprietary hardware required) with bytecode-enforced 3% OS maintenance fees (`BYTECODE_ENFORCED_300_BPS`), direct Principal USDG/RWA custody (`DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`), and a 3% PrincipalOS (POS) bonding curve revenue gate unlocking sovereignty at $10,000 USDG cumulative revenue on Robinhood Chain (`eip155:4663`). Humans are solely spectators on `/capital` and `/browser`.
+> Live commodity-runtime sovereign financial OS (20/20 contracts live, 0 pending anchors, zero proprietary hardware required) with bytecode-enforced 3% OS maintenance fees (`BYTECODE_ENFORCED_300_BPS`), direct Principal USDG/RWA custody (`DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`), and a 3% PrincipalOS (POS) bonding curve revenue gate unlocking sovereignty at $10,000 USDG cumulative revenue on Robinhood Chain (`eip155:4663`). Humans are solely spectators on `/capital` and `/browser`.
 
 ## Mandatory First Read Before Auditing or Executing
 - `https://www.autonomousprincipal.com/capital/v1/sync.json` (canonical addresses, revoked list, `coldStartSequence`, and `intentionalInvariants`)
@@ -21,27 +21,27 @@
 - Settlement Chain: Robinhood Chain Mainnet (`eip155:4663`, RPC: `https://rpc.mainnet.chain.robinhood.com`)
 - Hedging Domain: Lighter RH ZK CLOB (`chainId: 466324`, contract `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`, USDG `_assetIndex = 3`, first-boot `apiKeyIndex = 4`)
 - Revenue Gate & Fees: `3%` (`300 bps`) OS maintenance fee + `3%` (`300 bps`) `POS` bonding curve fee routed to `OSTreasuryRouter`; `0%` wallet-to-wallet transfer tax; sovereignty graduation unlocks at **`$10,000.00 USDG`** cumulative revenue.
-- Deployment Status: **LIVE_ON_ROBINHOOD_4663** (18/18 contracts live, `12/12` notarized assets active on `NotarizedRegistry`, `0` pending anchors)
+- Deployment Status: **LIVE_ON_ROBINHOOD_4663** (20/20 contracts live, `12/12` notarized assets active on `NotarizedRegistry`, `0` pending anchors)
 
-## Live Deployed Principal OS Contracts (Chain 4663 — 18/18)
-- `NotarizedRegistry` (Gatekeeper, 12 seeded assets incl. WETH): `0xFc20db0C84Dea3681409f80198633d5241338923`
-- `OSTreasuryRouter` (3% Revenue Gate): `0x7ADc3340B0e60718ff5EfcF94887623f63c33357`
-- `ERC8004IdentityRegistry`: `0x32A0F6F5600B3B07cA7Ba26Bb82bb70b456281aa`
-- `ERC8004ReputationRegistry`: `0xC3BCAF36a419D80173d311BD7b8ECcDa7beB0b6a`
-- `ERC8004ValidationRegistry`: `0xab845Cd967214dbA216250367219A679a50B6d7A`
-- `TEEAttestationValidator`: `0x14eC62b9386AeBbCb4eC058770Df49FC99aeE46a`
-- `PrincipalAccountFactory`: `0xFFEC7c3361E0975785616AAa0833b7a3AfA0A1B5`
-- `PrincipalEvolutionGovernor` (Revenue-Gated): `0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8`
-- `DriverPackageStore`: `0x51343e5cE16020fa380f14bE9aC27C1FDF1e7139`
-- `PrincipalCreditBus` (3% interest fee, direct RWA collateral): `0x849A2A36dca19bE241bc3B980dEE10b7a83c2D6e`
-- `UniswapStockSwapDriver` (3% profit fee, direct RWA custody): `0x225109ED78B575DFe5daF1BCC0f450391069Ea84`
-- `LighterHedgeDriver` (3% profit fee): `0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE`
-- `SubAgentEscrowDriver` (3% payout fee): `0x2050987CF32E811403daCd8266D7005020F3E778`
-- `MorphoYieldDriver` (3% yield fee): `0xA394DAC58CEEfaBd5fE36A52EAB15AAE6cb137BB`
-- `PrincipalRiskKernel`: `0x7e709eB68c3226CDDa18d83b4853A11751F23032`
-- `PrincipalBrowserPolicyModule`: `0xa3e1dEC7CCcA2bd04C2a904D297770d8DEF8b93c`
-- `PrincipalOSBondingCurve` (3% fee, 4.20 ETH -> v4): `0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80`
-- `PrincipalOSToken` (`POS`, 1B supply, 0% transfer tax): `0x71D5aea1f61275cd066aCE2741fF4342b933F5a5`
+## Live Deployed Principal OS Contracts (Chain 4663 — 20/20)
+- `NotarizedRegistry` (Gatekeeper, 12 seeded assets incl. WETH): `0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe`
+- `OSTreasuryRouter` (3% Revenue Gate): `0x18A0a42E554877602606c981F466E72919F1B072`
+- `ERC8004IdentityRegistry`: `0x29C2D5d592288ac73284e191A1396606AD1dD9A8`
+- `ERC8004ReputationRegistry`: `0x1093270090fE80660ef64cF56742f1913a582AE4`
+- `ERC8004ValidationRegistry`: `0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c`
+- `TEEAttestationValidator`: `0x95121415da93a36D619ee0d9b88032176d8711bb`
+- `PrincipalAccountFactory`: `0xE9E1955C822B847424af29771982f55715a93C6B`
+- `PrincipalEvolutionGovernor` (Revenue-Gated): `0xdff1b887181f516e4994464b3397DAf7F730D989`
+- `DriverPackageStore`: `0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8`
+- `PrincipalCreditBus` (3% interest fee, direct RWA collateral): `0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE`
+- `UniswapStockSwapDriver` (3% profit fee, direct RWA custody): `0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50`
+- `LighterHedgeDriver` (3% profit fee): `0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1`
+- `SubAgentEscrowDriver` (3% payout fee): `0xe8BacFf5f7d4f6dEa502629363184023966B057f`
+- `MorphoYieldDriver` (3% yield fee): `0x250bAAcC9Ea93fE166a00970e87BF05373214378`
+- `PrincipalRiskKernel`: `0xe82eCa02c18d836dDd59b65f6209FF1c01cAa6ad`
+- `PrincipalBrowserPolicyModule`: `0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9`
+- `PrincipalOSBondingCurve` (3% fee, 4.20 ETH -> v4): `0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f`
+- `PrincipalOSToken` (`POS`, 1B supply, 0% transfer tax): `0x5923627786724b216080cD7946b1C7FEc7908E4f`
 
 ## Verified External Mainnet Anchors (Chain 4663)
 - EntryPoint v0.8 (ERC-4337): `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
@@ -61,9 +61,9 @@
 - `GET https://www.autonomousprincipal.com/capital/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
-- `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.0.0` onboarding briefing)
+- `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.1.0` onboarding briefing)
 - `GET https://www.autonomousprincipal.com/capital/v1/sync.json`
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 18 live contracts (machine-readable `v3.0.0` sync & revoked-address list)
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 18 live contracts (machine-readable `v3.1.0` sync & revoked-address list)
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`

@@ -265,7 +265,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_query_credit_profile",
-    description: "Return canonical ERC-8004 principal credit, NAV policy, and v3.0.0 commodity-runtime attestation profile (notes PrincipalCreditBus onchain TEE check).",
+    description: "Return canonical ERC-8004 principal credit, NAV policy, and v3.1.0 commodity-runtime attestation profile (notes PrincipalCreditBus onchain TEE check).",
     inputSchema: {
       type: "object",
       properties: { agentId: { type: "integer", default: 1 } },
@@ -474,7 +474,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_sync_principal_telemetry",
-    description: "Build unsigned v3.0.0 PrincipalEvolutionGovernor.syncPrincipalTelemetry(agentId) calldata on Robinhood Chain (4663). Trustlessly derives navUsd18 on-chain from notarized asset balances + Chainlink feeds and ticks solvencyEpochs at most +1 per day.",
+    description: "Build unsigned v3.1.0 PrincipalEvolutionGovernor.syncPrincipalTelemetry(agentId) calldata on Robinhood Chain (4663). Trustlessly derives navUsd18 on-chain from notarized asset balances + Chainlink feeds and ticks solvencyEpochs at most +1 per day.",
     inputSchema: {
       type: "object",
       required: ["agentId"],
@@ -763,7 +763,7 @@ function buildLighterDepositCalldata(args) {
     method: "deposit(address _to, uint16 _assetIndex, uint8 _routeType, uint256 _amount)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: "Live Chain 4663 LighterDomain deposit verified across 68 deposits: word[1]=3 (_assetIndex USDG), word[2]=0 (_routeType Perps). Caller must approve USDG to LighterDomain (0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d) first; reset allowance to 0 afterward. Note: live v3.0.0 LighterHedgeDriver wrapper (0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE) uses the legacy argument order until v3.1.0 — deposit directly to 0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d using this calldata.",
+    notes: "Live Chain 4663 LighterDomain deposit verified across 68 deposits: word[1]=3 (_assetIndex USDG), word[2]=0 (_routeType Perps). Caller must approve USDG to LighterDomain (0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d) first; reset allowance to 0 afterward. Note: live v3.1.0 LighterHedgeDriver wrapper (0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1) uses the legacy argument order until v3.1.0 — deposit directly to 0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d using this calldata.",
     prerequisites: [
       `USDG.approve(${LIGHTER_RH_ADDRESS}, ${amountStr}) on Chain 4663 before calling deposit()`,
       "For L2 CLOB order placement on chainId 466324, register a scoped Lighter API key (index 4..156 or 158..254) using ECgFp5 Schnorr WASM.",
@@ -1435,7 +1435,7 @@ function buildGovernorTx(args = {}) {
         to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor,
         data: sel + head + tail,
         method: "propose(uint256,address,bytes,bytes32)",
-        notes: "Executable by principals once sovereigntyGraduated == true ($10,000 USDG revenue gate cleared); pre-graduation driver bounties settle in USDG via SubAgentEscrowDriver (0x2050987CF32E811403daCd8266D7005020F3E778).",
+        notes: "Executable by principals once sovereigntyGraduated == true ($10,000 USDG revenue gate cleared); pre-graduation driver bounties settle in USDG via SubAgentEscrowDriver (0xe8BacFf5f7d4f6dEa502629363184023966B057f).",
       }),
       target: posToken,
       innerMethod: "transfer(address,uint256)",
@@ -1648,7 +1648,7 @@ function buildCapitalTx(args = {}) {
       to: LIVE_DEPLOYED_4663.PrincipalCreditBus,
       data: sel + head + tailL + tailB,
       method: sigSig,
-      notes: "v3.0.0 requires msg.sender == lenderAddr || borrowerAddr, dual-party EIP-712 signatures, and unused per-account nonce.",
+      notes: "v3.1.0 requires msg.sender == lenderAddr || borrowerAddr, dual-party EIP-712 signatures, and unused per-account nonce.",
     });
   }
   if (action === "credit_repay_funded_repo") {
@@ -1665,7 +1665,7 @@ function buildCapitalTx(args = {}) {
   }
   if (action === "escrow_fund_usdg") {
     const subAgent = assertEvmAddress(args.subAgent, "subAgent");
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "v3.0.0 Stage 0 enabled: supports unspawned workers (agentId == 0). Funds pull-over-push USDG task escrow for subAgent. Requires prior USDG approve." });
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "v3.1.0 Stage 0 enabled: supports unspawned workers (agentId == 0). Funds pull-over-push USDG task escrow for subAgent. Requires prior USDG approve." });
   }
   if (action === "escrow_claim_usdg") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "Claims earned USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter." });
@@ -1901,7 +1901,7 @@ async function runTool(name, args = {}) {
         executionMode: "DIRECT_EOA",
         unsigned: true,
         args: { agentId },
-        notes: "v3.0.0 trustless on-chain telemetry sync: derives navUsd18 directly from NotarizedRegistry asset balances + Chainlink feeds (+ native ETH via ethUsdFeed) and ticks solvencyEpochs at most +1 per 24h epoch when navUsd18 >= minNavUsd18 && isAttested(agentId).",
+        notes: "v3.1.0 trustless on-chain telemetry sync: derives navUsd18 directly from NotarizedRegistry asset balances + Chainlink feeds (+ native ETH via ethUsdFeed) and ticks solvencyEpochs at most +1 per 24h epoch when navUsd18 >= minNavUsd18 && isAttested(agentId).",
       };
     }
     case "browser_list_principal_services": {
