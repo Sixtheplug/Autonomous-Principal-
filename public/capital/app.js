@@ -584,8 +584,39 @@ function renderCredit() {
   `;
 }
 
+function ensureMcpToolsLoaded() {
+  if (state.mcpToolsLoaded || state.mcpToolsLoading) return;
+  state.mcpToolsLoading = true;
+  fetch("/capital/mcp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      const list = Array.isArray(j?.result?.tools) ? j.result.tools.map((t) => t.name).filter(Boolean) : [];
+      if (list.length > 0) {
+        state.mcpToolNames = list;
+        if (!list.includes(state.mcpTool)) state.mcpTool = list[0];
+        state.mcpToolsLoaded = true;
+        renderActiveTab();
+      }
+    })
+    .catch(() => {})
+    .finally(() => {
+      state.mcpToolsLoading = false;
+    });
+}
+
 function renderMachine() {
-  const options = Object.keys(MCP_PRESETS)
+  ensureMcpToolsLoaded();
+  const toolNames = Array.isArray(state.mcpToolNames) && state.mcpToolNames.length > 0
+    ? state.mcpToolNames
+    : Object.keys(MCP_PRESETS);
+  const countLabel = Array.isArray(state.mcpToolNames) && state.mcpToolNames.length > 0
+    ? state.mcpToolNames.length
+    : 22;
+  const options = toolNames
     .map((name) => `<option value="${esc(name)}" ${state.mcpTool === name ? "selected" : ""}>${esc(name)}</option>`)
     .join("");
 
@@ -615,7 +646,7 @@ function renderMachine() {
           <code>GET /capital/v1/principals/1/registration.json</code><span class="pill pos">ERC-8004</span>
         </a>
         <a class="ap-endpoint" href="/capital/mcp" target="_blank" rel="noopener">
-          <code>POST /capital/mcp</code><span class="pill gold">9 MCP Tools</span>
+          <code>POST /capital/mcp</code><span class="pill gold">${countLabel} MCP Tools</span>
         </a>
       </div>
     </article>
@@ -625,9 +656,9 @@ function renderMachine() {
         <span class="pill gold">Live JSON-RPC 2.0</span>
         <span class="mono" style="color:var(--text-3)">POST /capital/mcp</span>
       </div>
-      <h2>9-Tool MCP Playground</h2>
+      <h2>${countLabel}-Tool MCP Playground</h2>
       <p style="margin-bottom:14px">Invoke any Principal OS MCP tool directly against live Robinhood Chain (4663), the stock token API, and Phase 5 unsigned bootstrap encoders.</p>
-      <label class="ap-label" for="mcp-tool-select">Tool</label>
+      <label class="ap-label" for="mcp-tool-select">Tool (${countLabel} live)</label>
       <select id="mcp-tool-select" class="ap-select">${options}</select>
       <label class="ap-label" for="mcp-args-text" style="margin-top:14px">Arguments (JSON)</label>
       <textarea id="mcp-args-text" class="ap-textarea">${esc(state.mcpArgsText)}</textarea>

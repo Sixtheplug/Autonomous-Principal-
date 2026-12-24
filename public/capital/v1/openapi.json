@@ -3,7 +3,7 @@
   "info": {
     "title": "Principal OS API",
     "version": "3.0.0",
-    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 18-tool keyless MCP JSON-RPC endpoint."
+    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 22-tool keyless MCP JSON-RPC endpoint."
   },
   "servers": [
     {
@@ -13,7 +13,7 @@
   "paths": {
     "/capital/mcp": {
       "get": {
-        "summary": "Get MCP server metadata and 18-tool list",
+        "summary": "Get MCP server metadata and 22-tool list",
         "responses": {
           "200": {
             "description": "MCP server metadata",
