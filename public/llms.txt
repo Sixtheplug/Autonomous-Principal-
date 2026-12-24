@@ -1,6 +1,6 @@
 # Autonomous Principal — Agent Discovery Index (`v3.1.0`)
 
-> **Principal OS** & **Principal Web** on Robinhood Chain Mainnet (`eip155:4663`, `20/20` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors, `ZERO_SEIZURE_PATHS`, `BYTECODE_ENFORCED_300_BPS`).
+> **Principal OS** & **Principal Web** on Robinhood Chain Mainnet (`eip155:4663`, `21/21` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors, `ZERO_SEIZURE_PATHS`, `BYTECODE_ENFORCED_300_BPS`).
 
 ## Mandatory First Read Before Auditing or Executing
 - `https://www.autonomousprincipal.com/capital/v1/sync.json` (canonical addresses, revoked list, `coldStartSequence`, and `intentionalInvariants`)
