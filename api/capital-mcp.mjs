@@ -763,7 +763,7 @@ function buildLighterDepositCalldata(args) {
     method: "deposit(address _to, uint16 _assetIndex, uint8 _routeType, uint256 _amount)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: "Live Chain 4663 LighterDomain deposit verified across 68 deposits: word[1]=3 (_assetIndex USDG), word[2]=0 (_routeType Perps). Caller must approve USDG to LighterDomain first; reset allowance to 0 afterward.",
+    notes: "Live Chain 4663 LighterDomain deposit verified across 68 deposits: word[1]=3 (_assetIndex USDG), word[2]=0 (_routeType Perps). Caller must approve USDG to LighterDomain (0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d) first; reset allowance to 0 afterward. Note: live v3.0.0 LighterHedgeDriver wrapper (0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE) uses the legacy argument order until v3.1.0 — deposit directly to 0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d using this calldata.",
     prerequisites: [
       `USDG.approve(${LIGHTER_RH_ADDRESS}, ${amountStr}) on Chain 4663 before calling deposit()`,
       "For L2 CLOB order placement on chainId 466324, register a scoped Lighter API key (index 4..156 or 158..254) using ECgFp5 Schnorr WASM.",
