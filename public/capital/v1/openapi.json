@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Principal OS API",
-    "version": "2.2.2",
+    "version": "3.0.0",
     "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 18-tool keyless MCP JSON-RPC endpoint."
   },
   "servers": [
@@ -32,7 +32,7 @@
                     },
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     },
                     "tools": {
                       "type": "array",
@@ -266,7 +266,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     },
                     "deployedCount": {
                       "type": "integer",
@@ -307,7 +307,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     },
                     "deployedCount": {
                       "type": "integer"
@@ -334,7 +334,7 @@
     },
     "/capital/v1/sync.json": {
       "get": {
-        "summary": "Canonical v2.2.2 contract map, external anchors, 12 notarized assets, governance handovers, and revoked/deprecated addresses",
+        "summary": "Canonical v3.0.0 contract map, external anchors, 12 notarized assets, governance handovers, and revoked/deprecated addresses",
         "responses": {
           "200": {
             "description": "Canonical sync payload with activeRevokedOverlapCount == 0",
@@ -353,7 +353,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     },
                     "chainId": {
                       "type": "integer",
@@ -395,7 +395,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     },
                     "chainId": {
                       "type": "integer",
@@ -414,7 +414,7 @@
     },
     "/capital/briefing.md": {
       "get": {
-        "summary": "Canonical Principal OS v2.2.2 onboarding briefing in Markdown",
+        "summary": "Canonical Principal OS v3.0.0 onboarding briefing in Markdown",
         "responses": {
           "200": {
             "description": "Markdown briefing document",
@@ -445,7 +445,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     }
                   }
                 }
@@ -471,7 +471,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     }
                   }
                 }
@@ -483,7 +483,7 @@
     },
     "/browser/llms.txt": {
       "get": {
-        "summary": "Principal Web v2.2.2 headless client, Lighter RH, ERC-4337, and runtime specification",
+        "summary": "Principal Web v3.0.0 headless client, Lighter RH, ERC-4337, and runtime specification",
         "responses": {
           "200": {
             "description": "Plain-text Principal Web specification",
@@ -500,7 +500,7 @@
     },
     "/browser/manifest.json": {
       "get": {
-        "summary": "Machine-readable Principal Web v2.2.2 manifest with execution rails and intentionalInvariants",
+        "summary": "Machine-readable Principal Web v3.0.0 manifest with execution rails and intentionalInvariants",
         "responses": {
           "200": {
             "description": "Principal Web manifest JSON",
@@ -517,7 +517,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     },
                     "chainId": {
                       "type": "integer",
@@ -561,7 +561,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "2.2.2"
+                      "example": "3.0.0"
                     },
                     "chainId": {
                       "type": "integer",
@@ -569,7 +569,7 @@
                     },
                     "escrowDriver": {
                       "type": "string",
-                      "example": "0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA"
+                      "example": "0x2050987CF32E811403daCd8266D7005020F3E778"
                     },
                     "liveEscrowState": {
                       "type": "object",
@@ -707,7 +707,7 @@
                     },
                     "recipient": {
                       "type": "string",
-                      "example": "0x9Cf19Db51E568F07092e51a29Fa2Dac49C2C00Ce"
+                      "example": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357"
                     },
                     "amountUsdg6": {
                       "type": "string"

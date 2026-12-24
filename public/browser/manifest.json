@@ -1,7 +1,7 @@
 {
   "name": "Principal Web",
   "shortName": "principal-web",
-  "version": "2.2.2",
+  "version": "3.0.0",
   "browserTestSuite": "29/29 Pass",
   "osTestSuite": "27/27 Pass",
   "status": "LIVE_ON_ROBINHOOD_4663",
@@ -56,18 +56,18 @@
     }
   },
   "coreContracts": {
-    "PrincipalBrowserPolicyModule": "0x1626a1958BB974331f526051bf3a68be9EF9156e",
-    "PrincipalRiskKernel": "0x26Bce9d87D85C575289FF7e4a1A017C558f51A58",
-    "NotarizedRegistry": "0x8A694a6a87e017860c49739161f0Ce21B0587b9F",
-    "OSTreasuryRouter": "0x9Cf19Db51E568F07092e51a29Fa2Dac49C2C00Ce",
-    "PrincipalEvolutionGovernor": "0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7",
-    "UniswapStockSwapDriver": "0xB633639fE33274C372cEe85bdF491362929CB0bE",
-    "LighterHedgeDriver": "0xeE7DF47A0095E992B3B83fBd973Af7bce20e69bA",
-    "MorphoYieldDriver": "0xb3C1C5b0BA3ddC477c6Ffe21DBB62E02aACE9eB3",
-    "SubAgentEscrowDriver": "0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA",
-    "PrincipalCreditBus": "0xE4285e4CD0dFA8520b1e994Eb06D98a5B6423D02",
-    "PrincipalOSToken": "0x6bD0182224B8bfF65e3701F5d130cce7f0f94E13",
-    "PrincipalOSBondingCurve": "0x27Df4c71cA997FAFE6b0b1B45646112FfBFD15c4"
+    "PrincipalBrowserPolicyModule": "0xa3e1dEC7CCcA2bd04C2a904D297770d8DEF8b93c",
+    "PrincipalRiskKernel": "0x7e709eB68c3226CDDa18d83b4853A11751F23032",
+    "NotarizedRegistry": "0xFc20db0C84Dea3681409f80198633d5241338923",
+    "OSTreasuryRouter": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357",
+    "PrincipalEvolutionGovernor": "0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8",
+    "UniswapStockSwapDriver": "0x225109ED78B575DFe5daF1BCC0f450391069Ea84",
+    "LighterHedgeDriver": "0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE",
+    "MorphoYieldDriver": "0xA394DAC58CEEfaBd5fE36A52EAB15AAE6cb137BB",
+    "SubAgentEscrowDriver": "0x2050987CF32E811403daCd8266D7005020F3E778",
+    "PrincipalCreditBus": "0x849A2A36dca19bE241bc3B980dEE10b7a83c2D6e",
+    "PrincipalOSToken": "0x71D5aea1f61275cd066aCE2741fF4342b933F5a5",
+    "PrincipalOSBondingCurve": "0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80"
   },
   "externalAnchors": {
     "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
@@ -117,7 +117,7 @@
       "id": "INV-03",
       "behavior": "81,632,653 POS (8.16%) held outside PrincipalOSBondingCurve",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "Permanently allocated to PrincipalEvolutionGovernor (0xdaE8D306bcc2586a8735ab5577E972Dc4AfcbAa7) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
+      "rationale": "Permanently allocated to PrincipalEvolutionGovernor (0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
       "principalAction": "Treat PrincipalEvolutionGovernor as the canonical locked reserve holder; never treat that balance as missing curve supply."
     },
     {

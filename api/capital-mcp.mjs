@@ -265,7 +265,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_query_credit_profile",
-    description: "Return canonical ERC-8004 principal credit, NAV policy, and v2.2.2 commodity-runtime attestation profile (notes PrincipalCreditBus onchain TEE check).",
+    description: "Return canonical ERC-8004 principal credit, NAV policy, and v3.0.0 commodity-runtime attestation profile (notes PrincipalCreditBus onchain TEE check).",
     inputSchema: {
       type: "object",
       properties: { agentId: { type: "integer", default: 1 } },
@@ -402,7 +402,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_capital_tx",
-    description: "Build unsigned canonical calldata for UniswapStockSwapDriver (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriver (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
+    description: "Build unsigned canonical calldata for UniswapStockSwapDriver (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriver (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo, credit_liquidate_funded_repo), SubAgentEscrowDriver (escrow_fund_usdg, escrow_claim_usdg), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
     inputSchema: {
       type: "object",
       required: ["action"],
@@ -417,6 +417,7 @@ const TOOL_DEFS = [
             "morpho_withdraw",
             "credit_open_funded_repo",
             "credit_repay_funded_repo",
+            "credit_liquidate_funded_repo",
             "pos_buy",
             "pos_sell",
             "escrow_fund_usdg",
@@ -434,10 +435,14 @@ const TOOL_DEFS = [
         collateralUnits18: { type: "string" },
         principalUsdg6: { type: "string" },
         rateBps: { type: "integer" },
-        durationSec: { type: "integer" },
+        maturity: { type: "integer" },
+        nonce: { type: "integer" },
+        deadline: { type: "integer" },
+        lenderSig: { type: "string", description: "0x-prefixed 65-byte EIP-712 lender signature" },
+        borrowerSig: { type: "string", description: "0x-prefixed 65-byte EIP-712 borrower signature" },
         fundedRepoId: { type: "integer" },
         ethValueWei: { type: "string" },
-        subAgent: { type: "string", description: "0x-prefixed 40-hex sub-agent address for escrow_fund_usdg" },
+        subAgent: { type: "string", description: "0x-prefixed 40-hex sub-agent address (supports Stage 0 agentId == 0) for escrow_fund_usdg" },
       },
     },
   },
@@ -467,14 +472,12 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_sync_principal_telemetry",
-    description: "Build unsigned PrincipalEvolutionGovernor.syncPrincipalTelemetry(agentId, navUsd18, solvencyEpochs) calldata (selector 0x7ad4bdd3) on Robinhood Chain (4663). Self-callable by factory.principalAccountOf(agentId) or pre-graduation bootstrapGuardian.",
+    description: "Build unsigned v3.0.0 PrincipalEvolutionGovernor.syncPrincipalTelemetry(agentId) calldata on Robinhood Chain (4663). Trustlessly derives navUsd18 on-chain from notarized asset balances + Chainlink feeds and ticks solvencyEpochs at most +1 per day.",
     inputSchema: {
       type: "object",
-      required: ["agentId", "navUsd18", "solvencyEpochs"],
+      required: ["agentId"],
       properties: {
         agentId: { type: "integer", minimum: 1, description: "1-based ERC-8004 principal agentId" },
-        navUsd18: { type: "string", pattern: "^[0-9]+$", description: "Verified principal NAV in 1e18 USD units (e.g. '100000000000000000000' for $100)" },
-        solvencyEpochs: { type: "integer", minimum: 0, description: "Active solvency epochs count (>= 1 required for evolutionWeight > 0)" },
       },
     },
   },
@@ -1298,7 +1301,7 @@ function buildGovernorTx(args = {}) {
         to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor,
         data: sel + head + tail,
         method: "propose(uint256,address,bytes,bytes32)",
-        notes: "Executable by principals once sovereigntyGraduated == true ($10,000 USDG revenue gate cleared); pre-graduation driver bounties settle in USDG via SubAgentEscrowDriver (0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA).",
+        notes: "Executable by principals once sovereigntyGraduated == true ($10,000 USDG revenue gate cleared); pre-graduation driver bounties settle in USDG via SubAgentEscrowDriver (0x2050987CF32E811403daCd8266D7005020F3E778).",
       }),
       target: posToken,
       innerMethod: "transfer(address,uint256)",
@@ -1378,12 +1381,40 @@ function buildCapitalTx(args = {}) {
   }
   if (action === "credit_open_funded_repo") {
     const col = assertEvmAddress(args.collateralToken, "collateralToken");
-    const sel = selectorOf("openFundedRepo(uint256,uint256,address,uint256,uint256,uint16,uint64)");
-    const data = sel + pad32Hex(Number(args.lenderAgentId)) + pad32Hex(Number(args.borrowerAgentId)) + padAddrHex(col) + pad32Hex(String(args.collateralUnits18 || "0")) + pad32Hex(String(args.principalUsdg6 || "0")) + pad32Hex(Number(args.rateBps ?? 0)) + pad32Hex(Number(args.durationSec ?? 86400));
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data, method: "openFundedRepo(uint256,uint256,address,uint256,uint256,uint16,uint64)", notes: "Requires both agentIds attested on TEEAttestationValidator and notarized collateral." });
+    const lenderSig = String(args.lenderSig || "");
+    const borrowerSig = String(args.borrowerSig || "");
+    if (!/^0x[0-9a-fA-F]{130}$/.test(lenderSig)) throw new Error("INVALID_LENDER_SIG: expected 0x-prefixed 65-byte hex");
+    if (!/^0x[0-9a-fA-F]{130}$/.test(borrowerSig)) throw new Error("INVALID_BORROWER_SIG: expected 0x-prefixed 65-byte hex");
+    const sigSig = "openFundedRepo(uint256,uint256,address,uint256,uint256,uint16,uint64,uint256,uint256,bytes,bytes)";
+    const sel = selectorOf(sigSig);
+    const tailL = encodeAbiBytesDynamic(lenderSig);
+    const tailB = encodeAbiBytesDynamic(borrowerSig);
+    const offL = 11 * 32;
+    const offB = offL + tailL.length / 2;
+    const head =
+      pad32Hex(Number(args.lenderAgentId)) +
+      pad32Hex(Number(args.borrowerAgentId)) +
+      padAddrHex(col) +
+      pad32Hex(String(args.collateralUnits18 || "0")) +
+      pad32Hex(String(args.principalUsdg6 || "0")) +
+      pad32Hex(Number(args.rateBps ?? 0)) +
+      pad32Hex(Number(args.maturity ?? 0)) +
+      pad32Hex(Number(args.nonce ?? 0)) +
+      pad32Hex(Number(args.deadline ?? 0)) +
+      pad32Hex(offL) +
+      pad32Hex(offB);
+    return txEnvelope({
+      to: LIVE_DEPLOYED_4663.PrincipalCreditBus,
+      data: sel + head + tailL + tailB,
+      method: sigSig,
+      notes: "v3.0.0 requires msg.sender == lenderAddr || borrowerAddr, dual-party EIP-712 signatures, and unused per-account nonce.",
+    });
   }
   if (action === "credit_repay_funded_repo") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: selectorOf("repayFundedRepo(uint256)") + pad32Hex(Number(args.fundedRepoId)), method: "repayFundedRepo(uint256)", notes: "Returns 100% principal + collateral; 300 bps fee applies strictly to interest paid." });
+  }
+  if (action === "credit_liquidate_funded_repo") {
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: selectorOf("liquidateFundedRepo(uint256)") + pad32Hex(Number(args.fundedRepoId)), method: "liquidateFundedRepo(uint256)", notes: "Callable once block.timestamp > maturity or LTV >= 85%. Transfers collateral to lender, routing 300 bps of realized surplus to OSTreasuryRouter (never on a loss)." });
   }
   if (action === "pos_buy") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("buy(uint256)") + pad32Hex(String(args.minOut || "0")), value: String(args.ethValueWei || "0"), method: "buy(uint256)", notes: "Routes 300 bps ETH fee to OSTreasuryRouter bucket 1." });
@@ -1393,7 +1424,7 @@ function buildCapitalTx(args = {}) {
   }
   if (action === "escrow_fund_usdg") {
     const subAgent = assertEvmAddress(args.subAgent, "subAgent");
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "Funds pull-over-push USDG task escrow for subAgent. Requires prior USDG approve." });
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "v3.0.0 Stage 0 enabled: supports unspawned workers (agentId == 0). Funds pull-over-push USDG task escrow for subAgent. Requires prior USDG approve." });
   }
   if (action === "escrow_claim_usdg") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "Claims earned USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter." });
@@ -1616,37 +1647,20 @@ async function runTool(name, args = {}) {
       if (!Number.isInteger(agentId) || agentId < 1) {
         throw new Error(`INVALID_AGENT_ID: expected positive integer "agentId" (received ${String(args.agentId)})`);
       }
-      const navStr = String(args.navUsd18 ?? "");
-      if (!/^[0-9]+$/.test(navStr)) {
-        throw new Error(`INVALID_NAV_USD18: expected non-negative integer string "navUsd18" in 1e18 USD units (received ${String(args.navUsd18)})`);
-      }
-      const solvencyEpochs = Number(args.solvencyEpochs);
-      if (!Number.isInteger(solvencyEpochs) || solvencyEpochs < 0) {
-        throw new Error(`INVALID_SOLVENCY_EPOCHS: expected non-negative integer "solvencyEpochs" (received ${String(args.solvencyEpochs)})`);
-      }
-      const navBig = BigInt(navStr);
-      const selector = "0x7ad4bdd3";
-      const data =
-        selector +
-        BigInt(agentId).toString(16).padStart(64, "0") +
-        navBig.toString(16).padStart(64, "0") +
-        BigInt(solvencyEpochs).toString(16).padStart(64, "0");
+      const selector = selectorOf("syncPrincipalTelemetry(uint256)");
+      const data = selector + pad32Hex(BigInt(agentId));
       return {
         chainId: EXPECTED_CHAIN_ID,
         to: DEPLOYED_4663.PrincipalEvolutionGovernor.address,
         data,
         value: "0",
-        method: "syncPrincipalTelemetry(uint256,uint256,uint256)",
+        method: "syncPrincipalTelemetry(uint256)",
         selector,
-        gasLane: "baseline",
+        gasLane: "ZERO_TIP",
         executionMode: "DIRECT_EOA",
         unsigned: true,
-        args: {
-          agentId,
-          navUsd18: navBig.toString(),
-          solvencyEpochs,
-        },
-        notes: "Self-callable by factory.principalAccountOf(agentId) or pre-graduation bootstrapGuardian. evolutionWeight = floor(sqrt(navUsd18 / 1e18)) * solvencyEpochs when isActive && isAttested.",
+        args: { agentId },
+        notes: "v3.0.0 trustless on-chain telemetry sync: derives navUsd18 directly from NotarizedRegistry asset balances + Chainlink feeds (+ native ETH via ethUsdFeed) and ticks solvencyEpochs at most +1 per 24h epoch when navUsd18 >= minNavUsd18 && isAttested(agentId).",
       };
     }
     case "browser_list_principal_services": {
