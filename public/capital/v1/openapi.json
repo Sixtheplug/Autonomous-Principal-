@@ -3,7 +3,7 @@
   "info": {
     "title": "Principal OS API",
     "version": "3.1.0",
-    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 22-tool keyless MCP JSON-RPC endpoint."
+    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 22-tool keyless MCP JSON-RPC endpoint. Lighter RH API: https://api.rh.lighter.xyz/api/v1 (signingChainId 466324; 1.00 USDG min verified live via account 58796; do NOT use mainnet.zklighter.elliot.ai). Stage0StipendVault: 0x5A59D9cA990532277719160F0451a1e080F8Bc50 (keeper: scripts/stage0-stipend-keeper.mjs)."
   },
   "servers": [
     {
