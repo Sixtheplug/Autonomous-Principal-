@@ -14,6 +14,8 @@ import {
   REVENUE_GATE_CONFIG,
   POS_TOKEN_CONFIG,
   CANONICAL_NOTARIZED_ASSETS_4663,
+  EXECUTABLE_V3_POOLS_4663,
+  LIGHTER_DEPOSIT_SPEC_4663,
   INTENTIONAL_INVARIANTS,
   COLD_START_SEQUENCE,
   KERNEL_NATIVE_ETH_RECEIVER,
@@ -127,6 +129,9 @@ export default async function handler(req, res) {
     posToken: POS_TOKEN_CONFIG,
     canonicalContracts4663: DEPLOYED_ADDRESS_MAP,
     externalAnchors4663: EXTERNAL_ANCHORS_4663,
+    executableV3Router: EXTERNAL_ANCHORS_4663.executableV3Router,
+    verifiedV3Pools: EXECUTABLE_V3_POOLS_4663,
+    lighterDepositSpec: LIGHTER_DEPOSIT_SPEC_4663,
     onchainNotarizedAssets12: CANONICAL_NOTARIZED_ASSETS_4663,
     governanceHandoversToGovernor: {
       targetGovernor: GOV,

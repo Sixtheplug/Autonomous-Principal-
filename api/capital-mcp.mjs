@@ -412,6 +412,7 @@ const TOOL_DEFS = [
           enum: [
             "swap_buy",
             "swap_sell",
+            "gas_refill_usdg_to_weth",
             "weth_withdraw",
             "morpho_deposit",
             "morpho_withdraw",
@@ -425,8 +426,9 @@ const TOOL_DEFS = [
           ],
         },
         stockToken: { type: "string" },
-        router: { type: "string" },
-        swapCalldata: { type: "string" },
+        router: { type: "string", description: "Defaults to verified Uniswap v3 SwapRouter02 (0xCaf681a66D020601342297493863E78C959E5cb2)" },
+        fee: { type: "integer", description: "Optional V3 pool fee tier (100=0.01% WETH, 500=0.05% NVDA, 3000=0.3% AMZN)" },
+        swapCalldata: { type: "string", description: "Optional override; auto-encoded for SwapRouter02.exactInputSingle when omitted" },
         amount: { type: "string" },
         minOut: { type: "string" },
         lenderAgentId: { type: "integer" },
@@ -730,29 +732,46 @@ async function buildPgaUserOp(args = {}) {
 }
 
 function buildLighterDepositCalldata(args) {
+  const toAddr = assertEvmAddress(args.to, "to");
   const assetIndex = args.assetIndex === undefined ? 3 : Number(args.assetIndex);
   if (assetIndex !== 3) {
     throw new Error(`INVALID_ASSET_INDEX:${assetIndex}: Lighter RH USDG requires _assetIndex=3`);
   }
-  const selector = selectorOf("deposit(address,uint16,uint8,uint256)");
+  const routeType = args.routeType === undefined ? 0 : Number(args.routeType);
+  if (!Number.isInteger(routeType) || routeType < 0 || routeType > 255) {
+    throw new Error(`INVALID_ROUTE_TYPE:${args.routeType}: expected uint8 (0 = Perps)`);
+  }
+  const amountStr = String(args.amount ?? "").trim();
+  if (!/^\d+$/.test(amountStr) || BigInt(amountStr) <= 0n) {
+    throw new Error(`INVALID_AMOUNT: expected positive integer string for "amount"`);
+  }
+  // Live Chain 4663 LighterDomain (0x94bA...fF9d) selector 0x8a857083:
+  //   deposit(address _to, uint16 _assetIndex, uint8 _routeType, uint256 _amount)
+  // Verified across 68 live USDG deposits: word[1] = 3 (USDG), word[2] = 0 (Perps).
+  const selector = "0x8a857083";
   const calldata =
     selector +
-    padAddrHex(args.to) +
-    pad32Hex(Number(args.accountIndex)) +
+    padAddrHex(toAddr) +
     pad32Hex(assetIndex) +
-    pad32Hex(String(args.amount));
+    pad32Hex(routeType) +
+    pad32Hex(amountStr);
   return {
     chainId: EXPECTED_CHAIN_ID,
     to: LIGHTER_RH_ADDRESS,
     data: calldata,
     value: "0",
-    method: "deposit(address,uint16,uint8,uint256)",
+    method: "deposit(address _to, uint16 _assetIndex, uint8 _routeType, uint256 _amount)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: "Deposits USDG (_assetIndex=3) into Lighter RH (466324). Reset USDG allowance to 0 after deposit.",
+    notes: "Live Chain 4663 LighterDomain deposit verified across 68 deposits: word[1]=3 (_assetIndex USDG), word[2]=0 (_routeType Perps). Caller must approve USDG to LighterDomain first; reset allowance to 0 afterward.",
+    prerequisites: [
+      `USDG.approve(${LIGHTER_RH_ADDRESS}, ${amountStr}) on Chain 4663 before calling deposit()`,
+      "For L2 CLOB order placement on chainId 466324, register a scoped Lighter API key (index 4..156 or 158..254) using ECgFp5 Schnorr WASM.",
+    ],
     lighterSigningChainId: 466324,
     selector,
     assetIndex: 3,
+    routeType,
     assetSymbol: "USDG",
     unsigned: true,
   };
@@ -769,18 +788,29 @@ function anchorAuditRoot(args = {}) {
       `INVALID_NAV_USD18: field "navUsd18" must be a positive integer string (> 0); passing 0 triggers PrincipalRiskKernel.recordNavCheckpoint insolvency halt and clears strategyModule (received ${navUsd18Str ? JSON.stringify(rawNav) : "<missing>"})`
     );
   }
+  if (!args.kernelAddress) {
+    throw new Error(
+      'MISSING_KERNEL_ADDRESS: field "kernelAddress" is required. Deploy & bind your own PrincipalRiskKernel via ai-principal-os/scripts/deploy-principal-kernel.mjs first.'
+    );
+  }
+  const kernelAddress = assertEvmAddress(args.kernelAddress, "kernelAddress");
+  if (kernelAddress.toLowerCase() === LIVE_DEPLOYED_4663.PrincipalRiskKernel.toLowerCase()) {
+    throw new Error(
+      `SHARED_TEMPLATE_KERNEL_UNAUTHORIZED: ${LIVE_DEPLOYED_4663.PrincipalRiskKernel} is the shared bootstrap template kernel owned by the deployer. Deploy & bind your own PrincipalRiskKernel via ai-principal-os/scripts/deploy-principal-kernel.mjs before anchoring audit roots.`
+    );
+  }
   const merkleRoot = computeMerkleRoot(args.records);
   const selector = selectorOf("commitAuditRoot(bytes32,uint256)");
   const calldata = selector + padBytes32Hex(merkleRoot) + pad32Hex(navUsd18Str);
   return {
     chainId: EXPECTED_CHAIN_ID,
-    to: LIVE_DEPLOYED_4663.PrincipalRiskKernel,
+    to: kernelAddress,
     data: calldata,
     value: "0",
     method: "commitAuditRoot(bytes32,uint256)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: "Replace 'to' with your own spawned PrincipalRiskKernel address. navUsd18 must exceed insolvencyFloorUsd18 or commitAuditRoot triggers KernelState.INSOLVENT and clears strategyModule (selector 0x9cae27d2).",
+    notes: "Targets your principal-owned PrincipalRiskKernel. navUsd18 must exceed insolvencyFloorUsd18 or commitAuditRoot triggers KernelState.INSOLVENT and clears strategyModule (selector 0x9cae27d2).",
     standard: "EIP-7623 (32-byte root + navUsd18)",
     recordCount: args.records.length,
     merkleRoot,
@@ -1354,21 +1384,128 @@ function buildDriverPackageTx(args = {}) {
   throw new Error(`UNKNOWN_DRIVER_PACKAGE_ACTION:${action}`);
 }
 
+const V3_DEFAULT_FEE_BY_TOKEN = {
+  "0x0bd7d308f8e1639fab988df18a8011f41eacad73": 100, // WETH/USDG 0.01%
+  "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec": 500, // NVDA/USDG 0.05%
+  "0x12f190a9f9d7d37a250758b26824b97ce941bf54": 3000, // AMZN/USDG 0.3%
+};
+
+function encodeSwapRouter02ExactInputSingle({ tokenIn, tokenOut, fee, recipient, amountIn, amountOutMinimum = "0", sqrtPriceLimitX96 = "0" }) {
+  // exactInputSingle((address,address,uint24,address,uint256,uint256,uint160)) = 0x04e45aaf
+  return (
+    "0x04e45aaf" +
+    padAddrHex(tokenIn) +
+    padAddrHex(tokenOut) +
+    pad32Hex(Number(fee)) +
+    padAddrHex(recipient) +
+    pad32Hex(String(amountIn || "0")) +
+    pad32Hex(String(amountOutMinimum || "0")) +
+    pad32Hex(String(sqrtPriceLimitX96 || "0"))
+  );
+}
+
+function resolveExecutableV3Router(rawRouter) {
+  const defaultRouter = EXTERNAL_ANCHORS_4663.executableV3Router || "0xCaf681a66D020601342297493863E78C959E5cb2";
+  const router = rawRouter ? assertEvmAddress(rawRouter, "router") : defaultRouter;
+  if (router.toLowerCase() === String(EXTERNAL_ANCHORS_4663.uniswapV4PoolManager || "").toLowerCase()) {
+    throw new Error(
+      `NON_CALLABLE_POOL_MANAGER: ${router} is UniswapV4PoolManager and is revoked on UniswapStockSwapDriver. Use executableV3Router ${defaultRouter}.`
+    );
+  }
+  return router;
+}
+
 function buildCapitalTx(args = {}) {
   const action = String(args.action || "");
-  if (action === "swap_buy") {
-    const stockToken = assertEvmAddress(args.stockToken, "stockToken");
-    const router = assertEvmAddress(args.router, "router");
+  if (action === "swap_buy" || action === "gas_refill_usdg_to_weth") {
+    const isGasRefill = action === "gas_refill_usdg_to_weth";
+    const stockToken = isGasRefill
+      ? EXTERNAL_ANCHORS_4663.weth
+      : assertEvmAddress(args.stockToken, "stockToken");
+    const router = resolveExecutableV3Router(args.router);
+    const amountStr = String(args.amount || "0");
+    const minOutStr = String(args.minOut || "0");
+    const fee = args.fee !== undefined ? Number(args.fee) : (V3_DEFAULT_FEE_BY_TOKEN[stockToken.toLowerCase()] ?? 500);
+    let swapCalldata;
+    if (args.swapCalldata && args.swapCalldata !== "0x") {
+      swapCalldata = String(args.swapCalldata).trim();
+      if (!/^0x[0-9a-fA-F]*$/.test(swapCalldata) || swapCalldata.length % 2 !== 0) {
+        throw new Error('INVALID_SWAP_CALLDATA: expected even-length 0x-prefixed hex string');
+      }
+    } else {
+      swapCalldata = encodeSwapRouter02ExactInputSingle({
+        tokenIn: EXTERNAL_ANCHORS_4663.usdg,
+        tokenOut: stockToken,
+        fee,
+        recipient: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+        amountIn: amountStr,
+        amountOutMinimum: minOutStr,
+      });
+    }
     const sel = selectorOf("buyStockToken(address,address,bytes,uint256,uint256)");
-    const head = padAddrHex(stockToken) + padAddrHex(router) + pad32Hex(160) + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0"));
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver, data: sel + head + encodeAbiBytesDynamic(args.swapCalldata || "0x"), method: "buyStockToken(address,address,bytes,uint256,uint256)", notes: "0% fee on USDG -> RWA/WETH buy; 100% delivered directly to Principal. Requires prior USDG approve." });
+    const head = padAddrHex(stockToken) + padAddrHex(router) + pad32Hex(160) + pad32Hex(amountStr) + pad32Hex(minOutStr);
+    const envelope = txEnvelope({
+      to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+      data: sel + head + encodeAbiBytesDynamic(swapCalldata),
+      method: "buyStockToken(address,address,bytes,uint256,uint256)",
+      notes: isGasRefill
+        ? `Autonomous USDG -> WETH gas refill via verified Uniswap v3 SwapRouter02 (${router}, fee=${fee}). Follow with followUpUnwrapTx (WETH.withdraw) to receive native ETH.`
+        : `0% fee on USDG -> RWA/WETH buy via verified Uniswap v3 SwapRouter02 (${router}, fee=${fee}); 100% delivered directly to Principal. Requires prior USDG approve.`,
+    });
+    return {
+      ...envelope,
+      router,
+      fee,
+      stockToken,
+      swapCalldata,
+      ...(isGasRefill
+        ? {
+            followUpUnwrapTx: txEnvelope({
+              to: EXTERNAL_ANCHORS_4663.weth,
+              data: selectorOf("withdraw(uint256)") + pad32Hex(minOutStr),
+              method: "withdraw(uint256)",
+              notes: "Unwraps bought WETH into native ETH for gas self-refill.",
+            }),
+          }
+        : {}),
+    };
   }
   if (action === "swap_sell") {
     const stockToken = assertEvmAddress(args.stockToken, "stockToken");
-    const router = assertEvmAddress(args.router, "router");
+    const router = resolveExecutableV3Router(args.router);
+    const amountStr = String(args.amount || "0");
+    const minOutStr = String(args.minOut || "0");
+    const fee = args.fee !== undefined ? Number(args.fee) : (V3_DEFAULT_FEE_BY_TOKEN[stockToken.toLowerCase()] ?? 500);
+    let swapCalldata;
+    if (args.swapCalldata && args.swapCalldata !== "0x") {
+      swapCalldata = String(args.swapCalldata).trim();
+      if (!/^0x[0-9a-fA-F]*$/.test(swapCalldata) || swapCalldata.length % 2 !== 0) {
+        throw new Error('INVALID_SWAP_CALLDATA: expected even-length 0x-prefixed hex string');
+      }
+    } else {
+      swapCalldata = encodeSwapRouter02ExactInputSingle({
+        tokenIn: stockToken,
+        tokenOut: EXTERNAL_ANCHORS_4663.usdg,
+        fee,
+        recipient: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+        amountIn: amountStr,
+        amountOutMinimum: minOutStr,
+      });
+    }
     const sel = selectorOf("sellStockToken(address,address,bytes,uint256,uint256)");
-    const head = padAddrHex(stockToken) + padAddrHex(router) + pad32Hex(160) + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0"));
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver, data: sel + head + encodeAbiBytesDynamic(args.swapCalldata || "0x"), method: "sellStockToken(address,address,bytes,uint256,uint256)", notes: "Atomically routes 300 bps (3%) of realized USDG profit to OSTreasuryRouter; 0% on break-even/loss." });
+    const head = padAddrHex(stockToken) + padAddrHex(router) + pad32Hex(160) + pad32Hex(amountStr) + pad32Hex(minOutStr);
+    return {
+      ...txEnvelope({
+        to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+        data: sel + head + encodeAbiBytesDynamic(swapCalldata),
+        method: "sellStockToken(address,address,bytes,uint256,uint256)",
+        notes: `Atomically routes 300 bps (3%) of realized USDG profit to OSTreasuryRouter via verified SwapRouter02 (${router}, fee=${fee}); 0% on break-even/loss.`,
+      }),
+      router,
+      fee,
+      stockToken,
+      swapCalldata,
+    };
   }
   if (action === "weth_withdraw") {
     return txEnvelope({ to: EXTERNAL_ANCHORS_4663.weth, data: selectorOf("withdraw(uint256)") + pad32Hex(String(args.amount || "0")), method: "withdraw(uint256)", notes: "Unwraps canonical WETH to native ETH for autonomous gas self-refill. KERNEL_NATIVE_ETH_RECEIVER=HAS_RECEIVE (PrincipalRiskKernel implements receive() external payable {})." });

@@ -19,11 +19,28 @@ export const EXTERNAL_ANCHORS_4663 = {
   usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   weth: "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
   ethUsdFeed: "0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9",
+  uniswapV3Factory: "0x1f7d7550B1b028f7571E69A784071F0205FD2EfA",
+  executableV3Router: "0xCaf681a66D020601342297493863E78C959E5cb2",
   uniswapV4PoolManager: "0x8366a39CC670B4001A1121B8F6A443A643e40951",
   permanentLocker: "0x89dE22BbFe685949c3DA95287FeE6B7e260383f8",
   sequencerUptimeFeed: "0x0000000000000000000000000000000000000000",
   arbSys: "0x0000000000000000000000000000000000000064",
   arbGasInfo: "0x000000000000000000000000000000000000006C",
+};
+
+export const EXECUTABLE_V3_POOLS_4663 = {
+  "WETH/USDG": { pool: "0x52e65B17fB6E5BA00Ed806f37Afcd2DaA50271Ca", fee: 100, feePct: "0.01%", altPool: "0x69BfaF19C9f377BB306a89aEd9F6B07e2c1a8d9a", altFee: 500 },
+  "NVDA/USDG": { pool: "0xd4EB21209C4D6093f80B5b84f5C45cc093EA14a3", fee: 500, feePct: "0.05%" },
+  "AMZN/USDG": { pool: "0x8AC92DA74AB5F3b1d024Dc1943Ad7e15Dc4179Ef", fee: 3000, feePct: "0.3%" },
+};
+
+export const LIGHTER_DEPOSIT_SPEC_4663 = {
+  target: "0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d",
+  selector: "0x8a857083",
+  signature: "deposit(address _to, uint16 _assetIndex, uint8 _routeType, uint256 _amount)",
+  usdgAssetIndex: 3,
+  defaultRouteType: 0,
+  routeTypeLabel: "0 = Perps",
 };
 
 export const DEPLOYED_4663 = {
