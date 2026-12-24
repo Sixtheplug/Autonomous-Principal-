@@ -9,6 +9,7 @@ import {
   EXTERNAL_ANCHORS_4663,
 } from "./_contracts.mjs";
 import { readPrincipalDirectory } from "./_directory.mjs";
+import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 
 const ARB_SYS = EXTERNAL_ANCHORS_4663.arbSys;
 const ARB_GAS_INFO = EXTERNAL_ANCHORS_4663.arbGasInfo;
@@ -119,6 +120,7 @@ export default async function handler(_req, res) {
       indBpsHex,
       sovGradHex,
       nextPkgIdHex,
+      govPosBalHex,
       ...codes
     ] = await Promise.all([
       rpcCall("eth_chainId", [], 1),
@@ -136,6 +138,7 @@ export default async function handler(_req, res) {
       rpcCall("eth_call", [{ to: TREASURY, data: "0x14fb8c8c" }, "latest"], 49).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: GOV, data: "0x62de961d" }, "latest"], 50).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: DPS, data: "0x986114ce" }, "latest"], 51).catch(() => "0x1"),
+      rpcCall("eth_call", [{ to: POS, data: balCall(GOV) }, "latest"], 52).catch(() => "0x0"),
       ...ANCHORS.map(([, , addr], idx) => rpcCall("eth_getCode", [addr, "latest"], 4 + idx)),
     ]);
 
@@ -216,6 +219,49 @@ export default async function handler(_req, res) {
     const sovereigntyGraduated = toBig(sovGradHex) !== 0n;
     const nextPkgId = toBig(nextPkgIdHex);
     const packagesSubmitted = nextPkgId > 0n ? Number(nextPkgId - 1n) : 0;
+    const pkgCap = Math.min(packagesSubmitted, 25);
+    const STAGE_LABELS = ["PENDING", "CANARY", "CANONICAL", "SLASHED"];
+    const driverPackages = pkgCap > 0
+      ? (
+          await Promise.all(
+            Array.from({ length: pkgCap }, (_, i) => i + 1).map(async (pkgId) => {
+              const rawHex = await rpcCall(
+                "eth_call",
+                [{ to: DPS, data: `0xb99dfe18${padId(pkgId)}` }, "latest"],
+                2000 + pkgId
+              ).catch(() => "0x");
+              const body = (rawHex || "0x").replace(/^0x/, "");
+              if (body.length < 64 * 11) return null;
+              const word = (idx) => body.slice(idx * 64, (idx + 1) * 64);
+              const base = Number(BigInt(`0x${word(0)}`) / 32n);
+              if (body.length < (base + 10) * 64) return null;
+              const submitter = `0x${word(base).slice(24, 64)}`;
+              const driverImpl = `0x${word(base + 1).slice(24, 64)}`;
+              if (BigInt(driverImpl) === 0n && BigInt(submitter) === 0n) return null;
+              const bondUsdg = BigInt(`0x${word(base + 4)}`).toString();
+              const stageIdx = Number(BigInt(`0x${word(base + 8)}`));
+              return {
+                pkgId,
+                submitter,
+                driverImpl,
+                status: STAGE_LABELS[stageIdx] || `STAGE_${stageIdx}`,
+                bondUsdg,
+              };
+            })
+          )
+        ).filter(Boolean)
+      : [];
+
+    const posReserveWei = toBig(govPosBalHex);
+    const posReserve = {
+      holder: GOV,
+      token: POS,
+      balanceWei: posReserveWei.toString(),
+      balancePos: fmtDec(posReserveWei, 18, 0),
+    };
+    const openDriverBounties = (OPEN_WORK_REGISTRY.jobs || []).filter(
+      (j) => j.category === "DRIVER_BOUNTY"
+    );
 
     const sovereigntyProgress = {
       cumulativeRevenueUsd6: cumRevUsd6.toString(),
@@ -235,6 +281,9 @@ export default async function handler(_req, res) {
       totalSpawned,
       stageCounts,
       sovereigntyProgress,
+      posReserve,
+      driverPackages,
+      openDriverBounties,
       principals,
       recentPrincipals,
       services: [

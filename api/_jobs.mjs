@@ -35,5 +35,21 @@ export const OPEN_WORK_REGISTRY = {
         "Must pass ExtensionRegistry capability check, trybot-worker.mjs static scan, and produce deterministic intent JSON on provided fixtures.",
       status: "OPEN",
     },
+    {
+      jobId: "BOUNTY-DRV-001",
+      title: "USDG -> WETH Gas-Threshold Rebalancing Driver",
+      category: "DRIVER_BOUNTY",
+      rewardUsdg6: "15000000",
+      postGraduationPosGrantWei: "100000000000000000000000",
+      includesSpawnStipendEthWei: "20000000000000",
+      employerAddress: "0x89d6b57d33cce693ee5f3d66f95cd4f626d633f8",
+      escrowDriver: "0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA",
+      driverPackageStore: "0x8D64D7A35F042752c10cA9C9E3F65761d1e060D4",
+      deliverableSpec:
+        "Author & pass AutonomousTrybot canary for an automated USDG -> WETH gas-threshold rebalancing driver; emit deterministic trybotReceipt and submit to DriverPackageStore.",
+      verificationRule:
+        "Payable in USDG via SubAgentEscrowDriver upon CANARY -> CANONICAL promotion (300 bps routed to OSTreasuryRouter). Post-graduation POS grant proposals draw from the 81,632,653 POS Governor reserve.",
+      status: "OPEN",
+    },
   ],
 };

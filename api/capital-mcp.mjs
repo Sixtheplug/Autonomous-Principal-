@@ -365,8 +365,10 @@ const TOOL_DEFS = [
       type: "object",
       required: ["action"],
       properties: {
-        action: { type: "string", enum: ["propose", "vote", "execute", "graduateToFullSovereignty", "attest"] },
+        action: { type: "string", enum: ["propose", "propose_pos_bounty", "vote", "execute", "graduateToFullSovereignty", "attest"] },
         proposerAgentId: { type: "integer" },
+        authorAddress: { type: "string", description: "Recipient address for propose_pos_bounty POS grant" },
+        posAmountWei: { type: "string", description: "POS token grant amount in 18-decimal wei for propose_pos_bounty" },
         target: { type: "string" },
         callData: { type: "string" },
         descriptionHash: { type: "string" },
@@ -1277,6 +1279,33 @@ function buildGovernorTx(args = {}) {
     const head = pad32Hex(proposerAgentId) + padAddrHex(target) + pad32Hex(128) + descriptionHash;
     const tail = encodeAbiBytesDynamic(args.callData || "0x");
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: sel + head + tail, method: "propose(uint256,address,bytes,bytes32)", notes: "Reverts CustodyFirewallViolation if target is a spawned PrincipalKernel." });
+  }
+  if (action === "propose_pos_bounty") {
+    const proposerAgentId = Number(args.proposerAgentId ?? 0);
+    if (!Number.isInteger(proposerAgentId) || proposerAgentId < 1) throw new Error("INVALID_PROPOSER_AGENT_ID");
+    const authorAddress = assertEvmAddress(args.authorAddress, "authorAddress");
+    const rawAmt = String(args.posAmountWei || "").trim();
+    if (!/^[0-9]+$/.test(rawAmt) || BigInt(rawAmt) <= 0n) throw new Error("INVALID_POS_AMOUNT_WEI");
+    const posToken = DEPLOYED_4663.PrincipalOSToken.address;
+    const transferSel = selectorOf("transfer(address,uint256)");
+    const innerCalldata = transferSel + padAddrHex(authorAddress) + pad32Hex(BigInt(rawAmt));
+    const descriptionHash = padBytes32Hex(args.descriptionHash || keccak256Hex(`POS_BOUNTY:${authorAddress}:${rawAmt}`));
+    const sel = selectorOf("propose(uint256,address,bytes,bytes32)");
+    const head = pad32Hex(proposerAgentId) + padAddrHex(posToken) + pad32Hex(128) + descriptionHash;
+    const tail = encodeAbiBytesDynamic(innerCalldata);
+    return {
+      ...txEnvelope({
+        to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor,
+        data: sel + head + tail,
+        method: "propose(uint256,address,bytes,bytes32)",
+        notes: "Executable by principals once sovereigntyGraduated == true ($10,000 USDG revenue gate cleared); pre-graduation driver bounties settle in USDG via SubAgentEscrowDriver (0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA).",
+      }),
+      target: posToken,
+      innerMethod: "transfer(address,uint256)",
+      innerCallData: innerCalldata,
+      authorAddress,
+      posAmountWei: rawAmt,
+    };
   }
   if (action === "vote") {
     const sel = selectorOf("vote(uint256,uint256,bool)");

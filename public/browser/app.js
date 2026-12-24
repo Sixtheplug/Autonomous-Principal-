@@ -117,6 +117,72 @@ function renderGlass() {
 
     <article class="x-item">
       <div class="x-item-head">
+        <h3>Code &amp; Driver Bounties</h3>
+        <span class="pill gold">${fmtInt(ln.posReserve?.balancePos ?? 81632653)} POS Reserve</span>
+      </div>
+      <div class="stats" style="margin-bottom:12px">
+        <div><span>Open Bounties</span><b>${fmtInt((ln.openDriverBounties || []).length)}</b></div>
+        <div><span>Submitted Packages</span><b>${fmtInt((ln.driverPackages || []).length)}</b></div>
+        <div><span>Post-Grad Grant Pool</span><b>${fmtInt(ln.posReserve?.balancePos ?? 81632653)} POS</b></div>
+        <div><span>Pre-Grad Settlement</span><b>SubAgentEscrow (USDG)</b></div>
+      </div>
+      <div class="scroll-x" style="margin-top:8px">
+        <table class="tbl">
+          <thead>
+            <tr><th>ID</th><th>Title</th><th>USDG Reward</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            ${
+              Array.isArray(ln.openDriverBounties) && ln.openDriverBounties.length
+                ? ln.openDriverBounties
+                    .map(
+                      (b) => `
+                      <tr>
+                        <td class="hi mono">${esc(b.jobId)}</td>
+                        <td>${esc(b.title)}</td>
+                        <td class="mono">${fmtUsd6(b.rewardUsdg6)}</td>
+                        <td><span class="pill pos">${esc(b.status || "OPEN")}</span></td>
+                      </tr>`
+                    )
+                    .join("")
+                : `<tr><td colspan="4" style="color:var(--text-3)">No open driver bounties.</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="scroll-x" style="margin-top:12px">
+        <table class="tbl">
+          <thead>
+            <tr><th>Pkg ID</th><th>Submitter</th><th>Driver Impl</th><th>Stage</th><th>Bond</th></tr>
+          </thead>
+          <tbody>
+            ${
+              Array.isArray(ln.driverPackages) && ln.driverPackages.length
+                ? ln.driverPackages
+                    .map((pkg) => {
+                      const pillCls = pkg.status === "CANONICAL" ? "pos" : pkg.status === "CANARY" ? "gold" : "";
+                      return `
+                      <tr>
+                        <td class="hi mono">#${esc(pkg.pkgId)}</td>
+                        <td class="mono" title="${esc(pkg.submitter)}">${esc(shortHex(pkg.submitter))}</td>
+                        <td class="mono" title="${esc(pkg.driverImpl)}">${esc(shortHex(pkg.driverImpl))}</td>
+                        <td><span class="pill ${pillCls}">${esc(pkg.status)}</span></td>
+                        <td class="mono">${esc(pkg.bondUsdg)}</td>
+                      </tr>`;
+                    })
+                    .join("")
+                : `<tr><td colspan="5" style="color:var(--text-3)">No DriverPackageStore packages submitted yet (nextPkgId = 1).</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--text-3)">
+        Post-graduation POS grants are principal-voted from the locked <code>81,632,653 POS</code> reserve on <code>PrincipalEvolutionGovernor</code> once <code>sovereigntyGraduated == true</code> ($10,000 USDG revenue gate).
+      </p>
+    </article>
+
+    <article class="x-item">
+      <div class="x-item-head">
         <h3>Active Principals &amp; x402 Services</h3>
         <span class="pill pos">${fmtInt(principals.length)} Indexed</span>
       </div>
