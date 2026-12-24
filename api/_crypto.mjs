@@ -5,8 +5,8 @@ const KECCAK_RC = [
   0x0000000000000001n, 0x0000000000008082n, 0x800000000000808an, 0x8000000080008000n,
   0x000000000000808bn, 0x0000000080000001n, 0x8000000080008081n, 0x8000000000008009n,
   0x000000000000008an, 0x0000000000000088n, 0x0000000080008009n, 0x000000008000000an,
-  0x000000008000808bn, 0x000000008000008bn, 0x0000000080008089n, 0x0000000080008003n,
-  0x8000000080008002n, 0x8000000000000080n, 0x000000000000800an, 0x800000008000000an,
+  0x000000008000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n,
+  0x8000000000008002n, 0x8000000000000080n, 0x000000000000800an, 0x800000008000000an,
   0x8000000080008081n, 0x8000000000008080n, 0x0000000080000001n, 0x8000000080008008n,
 ];
 const KECCAK_ROTC = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 2, 14, 27, 41, 56, 8, 25, 43, 62, 18, 39, 61, 20, 44];
@@ -49,7 +49,7 @@ export function keccak256Bytes(bytes) {
       for (let j = 0; j < 25; j += 5) {
         const b = st.slice(j, j + 5);
         for (let i = 0; i < 5; i += 1) {
-          st[j + i] ^= ~b[(i + 1) % 5] & b[(i + 2) % 5] & MASK64;
+          st[j + i] ^= (~b[(i + 1) % 5] & MASK64) & b[(i + 2) % 5];
         }
       }
       st[0] ^= KECCAK_RC[r];
@@ -78,10 +78,6 @@ async function defaultRpcCall(method, params) {
   return body.result;
 }
 
-/**
- * Verifies an EIP-191 personal_sign signature via Chain 4663's native EVM ecrecover precompile (0x01).
- * Zero external npm dependencies and 100% consensus-exact.
- */
 export async function recoverEip191Signer(message, signature, rpcCall = defaultRpcCall) {
   if (typeof signature !== "string" || !/^0x[0-9a-fA-F]{130}$/.test(signature)) {
     throw new Error("INVALID_SIGNATURE_FORMAT");
