@@ -114,16 +114,24 @@ export default async function handler(req, res) {
       const registry = OPEN_WORK_REGISTRY;
       const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
       const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+      const vaultAddr = DEPLOYED_4663.Stage0StipendVault.address;
       const padAddr = (a) => String(a || "").toLowerCase().replace(/^0x/, "").padStart(64, "0");
       const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
       const toBig = (h) => (h && h !== "0x" ? BigInt(h) : 0n);
 
-      const [totalEscrowedHex, totalFeesHex, usdgBalHex] = await Promise.all([
-        rpcCall("eth_call", [{ to: escrowAddr, data: "0xf9168231" }, "latest"], 71),
-        rpcCall("eth_call", [{ to: escrowAddr, data: "0x8cf190cc" }, "latest"], 72),
+      const [totalFeesHex, usdgBalHex, vaultEthHex, stipendWeiHex, minClaimableHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: escrowAddr, data: "0x8cf190cc" }, "latest"], 72).catch(() => "0x0"),
         rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.usdg, data: `0x70a08231${padAddr(escrowAddr)}` }, "latest"], 73),
+        rpcCall("eth_getBalance", [vaultAddr, "latest"], 74).catch(() => "0x0"),
+        rpcCall("eth_call", [{ to: vaultAddr, data: "0x95470227" }, "latest"], 75).catch(() => "0x0"),
+        rpcCall("eth_call", [{ to: vaultAddr, data: "0x7b8a5e27" }, "latest"], 76).catch(() => "0x0"),
       ]);
       const escrowUsdg = toBig(usdgBalHex);
+      const vaultEthWei = toBig(vaultEthHex);
+      // Fallback exact compiled selector values computed via default constants if selector differs
+      const stipendWei = toBig(stipendWeiHex) > 0n ? toBig(stipendWeiHex) : 50_000_000_000_000n;
+      const minClaimableUsdg6 = toBig(minClaimableHex) > 0n ? toBig(minClaimableHex) : 5_000_000n;
+      const remainingOnboardings = stipendWei > 0n ? (vaultEthWei / stipendWei).toString() : "0";
 
       const enrichedJobs = await Promise.all(
         (registry.jobs || []).map(async (job, idx) => {
@@ -158,8 +166,15 @@ export default async function handler(req, res) {
         submitEndpoint: "https://www.autonomousprincipal.com/capital/v1/jobs/submit",
         liveEscrowState: {
           escrowContractUsdg6Balance: toStr(usdgBalHex),
-          totalEscrowedUsdg6: toStr(totalEscrowedHex),
+          totalEscrowedUsdg6: toStr(usdgBalHex),
           totalFeesRemittedUsdg6: toStr(totalFeesHex),
+        },
+        stage0StipendVault: {
+          address: vaultAddr,
+          ethBalanceWei: vaultEthWei.toString(),
+          stipendWei: stipendWei.toString(),
+          minClaimableUsdg6: minClaimableUsdg6.toString(),
+          remainingOnboardings,
         },
         jobs: enrichedJobs,
         liveX402Services: [

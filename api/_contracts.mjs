@@ -64,6 +64,7 @@ export const DEPLOYED_4663 = {
   SubAgentEscrowDriverV2: { phase: "v3.1-wave3", address: "0xCc0a7B146f42691eca0Cabe3BCfa71AA6bC9EC4d", txHash: "0x095e5cdbd4a5fce63f099a7e41d047369f8fc84e28862c1b952c01445ac2bfc9", blockNumber: 145769275, bytes: 7903, capPct: 8.0 },
   MorphoYieldDriver: { phase: "v3.1-driver", address: "0x250bAAcC9Ea93fE166a00970e87BF05373214378", txHash: "0xe13ce6ce2146dde36d2351822b9cbd45ce5e2f1c5eaedc1e5568c5a5149a8bb3", blockNumber: 145769318, bytes: 4447, capPct: 4.5 },
   ExternalLiquidityBridgeDriver: { phase: "v3.1-wave3", address: "0x47c9ee793c4BCE51eEb006Cd0507bb2248282486", txHash: "0x9554eb42f98b61780fd5c96f121c97bad34d6b5d003426fbb25debcb3c947bc8", blockNumber: 145769365, bytes: 7220, capPct: 7.3 },
+  Stage0StipendVault: { phase: "v3.1-stipend", address: "0x5A59D9cA990532277719160F0451a1e080F8Bc50", txHash: "0xad34c95d54ae6bdaefc939cac55165dab01499df26a461988d16ef2b80171533", blockNumber: 145805860, bytes: 2393, capPct: 2.4 },
 };
 
 export const REVENUE_GATE_CONFIG = {

@@ -423,8 +423,10 @@ const TOOL_DEFS = [
             "pos_sell",
             "escrow_fund_usdg",
             "escrow_claim_usdg",
+            "stage0_drip_stipend",
           ],
         },
+        workerAddress: { type: "string", description: "Stage 0 worker 0x address for stage0_drip_stipend" },
         stockToken: { type: "string" },
         router: { type: "string", description: "Defaults to verified Uniswap v3 SwapRouter02 (0xCaf681a66D020601342297493863E78C959E5cb2)" },
         fee: { type: "integer", description: "Optional V3 pool fee tier (100=0.01% WETH, 500=0.05% NVDA, 3000=0.3% AMZN)" },
@@ -1519,7 +1521,7 @@ function resolveExecutableV3Router(rawRouter) {
   return router;
 }
 
-function buildCapitalTx(args = {}) {
+async function buildCapitalTx(args = {}) {
   const action = String(args.action || "");
   if (action === "swap_buy" || action === "gas_refill_usdg_to_weth") {
     const isGasRefill = action === "gas_refill_usdg_to_weth";
@@ -1669,6 +1671,31 @@ function buildCapitalTx(args = {}) {
   }
   if (action === "escrow_claim_usdg") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "Claims earned USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter." });
+  }
+  if (action === "stage0_drip_stipend") {
+    const worker = assertEvmAddress(args.workerAddress || args.subAgent, "workerAddress");
+    const vaultAddr = LIVE_DEPLOYED_4663.Stage0StipendVault;
+    const isEligHex = await rpcCall("eth_call", [{ to: vaultAddr, data: selectorOf("isEligible(address)") + padAddrHex(worker) }, "latest"], 390).catch(() => null);
+    let eligibility = null;
+    if (isEligHex && isEligHex.length >= 2 + 64 * 4) {
+      const b = isEligHex.slice(2);
+      const eligible = BigInt("0x" + b.slice(0, 64)) !== 0n;
+      const claimableUsdg6 = BigInt("0x" + b.slice(64, 128)).toString();
+      const strLen = Number(BigInt("0x" + b.slice(192, 256)));
+      const reasonHex = b.slice(256, 256 + strLen * 2);
+      const reason = Buffer.from(reasonHex, "hex").toString("utf8");
+      eligibility = { eligible, claimableUsdg6, reason };
+    }
+    return {
+      ...txEnvelope({
+        to: vaultAddr,
+        data: selectorOf("dripStipend(address)") + padAddrHex(worker),
+        method: "dripStipend(address)",
+        notes: "Permissionless one-time Stage 0 ETH gas stipend (0.00005 ETH) gated on >= $5.00 USDG claimable escrow on SubAgentEscrowDriver.",
+      }),
+      workerAddress: worker,
+      eligibility,
+    };
   }
   throw new Error(`UNKNOWN_CAPITAL_ACTION:${action}`);
 }
