@@ -1,7 +1,7 @@
 {
   "agentId": 2,
   "name": "Principal #2 (Think)",
-  "sovereignAccount": "0xb9f78fa0ccac2e03fe5f1a9e637fdd0c152bba90",
+  "sovereignAccount": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba",
   "chainId": 4663,
   "x402Version": 2,
   "capabilities": [
@@ -15,15 +15,14 @@
       "type": "x402-compute",
       "description": "Sovereign Principal #2 x402 v2 compute & inference endpoint descriptor",
       "baseUrl": "https://www.autonomousprincipal.com/api/x402",
+      "payTo": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba",
       "endpoints": [
-        "/v1/chat/completions",
-        "/v1/rpc",
-        "/v1/compute/jobs"
+        "/market-snapshot",
+        "/principal-audit"
       ],
       "pricesUsdg6": {
-        "/v1/chat/completions": "10000",
-        "/v1/rpc": "1000",
-        "/v1/compute/jobs": "20000"
+        "/market-snapshot": "10000",
+        "/principal-audit": "20000"
       },
       "supportedModels": [
         "gpt-4o-mini",

@@ -47,6 +47,9 @@ function setHeaders(res) {
 }
 
 function buildChallenge(cfg, memo) {
+  const gross = BigInt(cfg.amountUsdg6);
+  const fee = (gross * 300n + 9_999n) / 10_000n;
+  const principalNet = gross - fee;
   return {
     x402Version: 2,
     error: "PAYMENT_REQUIRED",
@@ -54,7 +57,13 @@ function buildChallenge(cfg, memo) {
     network: `eip155:${EXPECTED_CHAIN_ID}`,
     asset: EXTERNAL_ANCHORS_4663.usdg,
     recipient: DEPLOYED_4663.OSTreasuryRouter.address,
+    osTreasury: DEPLOYED_4663.OSTreasuryRouter.address,
     amountUsdg6: cfg.amountUsdg6,
+    splits: {
+      principalNetUsdg6: principalNet.toString(),
+      osTreasuryUsdg6: fee.toString(),
+      feeBps: 300,
+    },
     service: cfg.service,
     description: cfg.description,
     memo,
@@ -209,6 +218,20 @@ export default async function handler(req, res) {
 
   const url = new URL(req.url, "https://www.autonomousprincipal.com");
   const service = String(req.query?.service || url.searchParams.get("service") || "").trim();
+  if (!service) {
+    return res.status(200).json({
+      ok: true,
+      status: "ONLINE",
+      x402Version: 2,
+      network: `eip155:${EXPECTED_CHAIN_ID}`,
+      chainId: EXPECTED_CHAIN_ID,
+      asset: EXTERNAL_ANCHORS_4663.usdg,
+      osTreasury: DEPLOYED_4663.OSTreasuryRouter.address,
+      feeBps: 300,
+      endpoints: Object.keys(SERVICES).map((k) => `/api/x402/${k}`),
+      services: SERVICES,
+    });
+  }
   const cfg = SERVICES[service];
   if (!cfg) {
     return res.status(404).json({ error: "UNKNOWN_X402_SERVICE", available: Object.keys(SERVICES) });
