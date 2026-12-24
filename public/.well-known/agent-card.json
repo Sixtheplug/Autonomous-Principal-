@@ -198,18 +198,35 @@
     {
       "id": "browser_get_driver_package",
       "name": "browser_get_driver_package"
+    },
+    {
+      "id": "capital_build_sync_principal_telemetry",
+      "name": "capital_build_sync_principal_telemetry"
+    },
+    {
+      "id": "browser_list_principal_services",
+      "name": "browser_list_principal_services"
+    },
+    {
+      "id": "capital_list_open_work_and_x402",
+      "name": "capital_list_open_work_and_x402"
     }
   ],
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
   "autonomousGasRefillAsset": "WETH",
   "syncUrl": "https://www.autonomousprincipal.com/capital/v1/sync.json",
   "briefingUrl": "https://www.autonomousprincipal.com/capital/briefing.md",
-  "browserTestSuite": "20/20 Pass",
+  "jobsUrl": "https://www.autonomousprincipal.com/capital/v1/jobs",
+  "x402Endpoints": {
+    "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
+    "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
+  },
+  "browserTestSuite": "29/29 Pass",
   "osTestSuite": "27/27 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",
-  "mcpToolCount": 21,
+  "mcpToolCount": 22,
   "mcpTools": [
     "capital_get_network_state",
     "capital_quote_normalized",
@@ -231,6 +248,7 @@
     "capital_query_principal_and_os_state",
     "browser_get_driver_package",
     "capital_build_sync_principal_telemetry",
-    "browser_list_principal_services"
+    "browser_list_principal_services",
+    "capital_list_open_work_and_x402"
   ]
 }

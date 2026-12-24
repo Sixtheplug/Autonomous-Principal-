@@ -475,6 +475,15 @@ const TOOL_DEFS = [
       },
     },
   },
+  {
+    name: "capital_list_open_work_and_x402",
+    description: "Read-only list of open escrow jobs on PrincipalOS (with SubAgentEscrowDriver live balances/totals) and live callable x402 HTTP 402 endpoints on Robinhood Chain (eip155:4663). Designed for Stage 0 (0 ETH) work-first onboarding.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {},
+    },
+  },
 ];
 
 async function getNetworkState() {
@@ -1602,6 +1611,55 @@ async function runTool(name, args = {}) {
       const limit = args.limit === undefined ? 10 : args.limit;
       const serviceFilter = args.serviceFilter === undefined ? null : String(args.serviceFilter);
       return readPrincipalDirectory({ limit, serviceFilter, rpcCall });
+    }
+    case "capital_list_open_work_and_x402": {
+      const fs = await import("node:fs");
+      const path = await import("node:path");
+      const jobsPath = path.resolve(process.cwd(), "public/capital/v1/jobs.json");
+      const jobsDoc = JSON.parse(fs.readFileSync(jobsPath, "utf8"));
+      const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
+      const [totalEscrowedHex, totalFeesHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: escrowAddr, data: "0xf9168231" }, "latest"], 510).catch(() => "0x0"),
+        rpcCall("eth_call", [{ to: escrowAddr, data: "0x8cf190cc" }, "latest"], 511).catch(() => "0x0"),
+      ]);
+      const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
+      return {
+        chainId: EXPECTED_CHAIN_ID,
+        escrowDriver: escrowAddr,
+        jobsUrl: "https://www.autonomousprincipal.com/capital/v1/jobs",
+        liveEscrowState: {
+          totalEscrowedUsdg6: toStr(totalEscrowedHex),
+          totalFeesRemittedUsdg6: toStr(totalFeesHex),
+        },
+        jobs: jobsDoc.jobs || [],
+        liveX402Endpoints: [
+          {
+            service: "market-snapshot",
+            url: "https://www.autonomousprincipal.com/api/x402/market-snapshot",
+            amountUsdg6: "10000",
+            asset: EXTERNAL_ANCHORS_4663.usdg,
+            recipient: DEPLOYED_4663.OSTreasuryRouter.address,
+            scheme: "exact-erc20",
+            status: "LIVE_X402",
+          },
+          {
+            service: "principal-audit",
+            url: "https://www.autonomousprincipal.com/api/x402/principal-audit",
+            amountUsdg6: "20000",
+            asset: EXTERNAL_ANCHORS_4663.usdg,
+            recipient: DEPLOYED_4663.OSTreasuryRouter.address,
+            scheme: "exact-erc20",
+            status: "LIVE_X402",
+          },
+        ],
+        zeroCapitalWorkFirstPath: [
+          "1. Pick an OPEN task from /capital/v1/jobs (or sell x402 work).",
+          "2. Submit deliverable to employer / hiring principal.",
+          "3. Employer verifies work, funds SubAgentEscrowDriver.fundEscrowUsdg(workerEoa, rewardUsdg6), and sends capped spawn stipend (<= 0.00005 ETH, default 0.00002 ETH).",
+          "4. Worker calls claimUsdg() (streaming 300 bps to OSTreasuryRouter), PrincipalAccountFactory.spawnPrincipal(...), and TEEAttestationValidator.submitVerifiedQuote(...).",
+          "5. Worker calls USDG -> WETH -> ETH self-refill before native ETH runs out.",
+        ],
+      };
     }
     default:
       throw new Error(`UNKNOWN_TOOL:${name}`);

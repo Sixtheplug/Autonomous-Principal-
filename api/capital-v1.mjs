@@ -107,6 +107,38 @@ export default async function handler(req, res) {
   const route = req.query?.route || url.searchParams.get("route") || "";
 
   try {
+    if (route === "jobs") {
+      const fs = await import("node:fs");
+      const path = await import("node:path");
+      const jobsPath = path.resolve(process.cwd(), "public/capital/v1/jobs.json");
+      const registry = JSON.parse(fs.readFileSync(jobsPath, "utf8"));
+      const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
+      const [totalEscrowedHex, totalFeesHex, usdgBalHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: escrowAddr, data: "0xf9168231" }, "latest"], 71),
+        rpcCall("eth_call", [{ to: escrowAddr, data: "0x8cf190cc" }, "latest"], 72),
+        rpcCall(
+          "eth_call",
+          [{ to: EXTERNAL_ANCHORS_4663.usdg, data: `0x70a08231${escrowAddr.toLowerCase().replace(/^0x/, "").padStart(64, "0")}` }, "latest"],
+          73
+        ),
+      ]);
+      const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
+      res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=30");
+      return res.status(200).json({
+        ...registry,
+        escrowDriver: escrowAddr,
+        liveEscrowState: {
+          escrowContractUsdg6Balance: toStr(usdgBalHex),
+          totalEscrowedUsdg6: toStr(totalEscrowedHex),
+          totalFeesRemittedUsdg6: toStr(totalFeesHex),
+        },
+        liveX402Services: [
+          { service: "market-snapshot", url: "https://www.autonomousprincipal.com/api/x402/market-snapshot", amountUsdg6: "10000", status: "LIVE_X402" },
+          { service: "principal-audit", url: "https://www.autonomousprincipal.com/api/x402/principal-audit", amountUsdg6: "20000", status: "LIVE_X402" },
+        ],
+      });
+    }
+
     if (route === "boot") {
       res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
       return res.status(200).json({
