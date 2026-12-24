@@ -539,6 +539,201 @@
           }
         }
       }
+    },
+    "/capital/v1/jobs": {
+      "get": {
+        "summary": "Open escrow job board and driver bounties with live SubAgentEscrowDriver state and callable x402 endpoints",
+        "responses": {
+          "200": {
+            "description": "Open jobs registry enriched with live Chain 4663 SubAgentEscrowDriver balances and totals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "chainId",
+                    "escrowDriver",
+                    "liveEscrowState",
+                    "jobs",
+                    "liveX402Services"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "example": "2.2.2"
+                    },
+                    "chainId": {
+                      "type": "integer",
+                      "example": 4663
+                    },
+                    "escrowDriver": {
+                      "type": "string",
+                      "example": "0x3c75331Fa78454dD72C2C2b1822b0422da67d7cA"
+                    },
+                    "liveEscrowState": {
+                      "type": "object",
+                      "properties": {
+                        "escrowContractUsdg6Balance": {
+                          "type": "string"
+                        },
+                        "totalEscrowedUsdg6": {
+                          "type": "string"
+                        },
+                        "totalFeesRemittedUsdg6": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "jobs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "liveX402Services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/x402/{service}": {
+      "get": {
+        "summary": "Live callable HTTP 402 (x402 v2) endpoint paid via canonical USDG transfer on Robinhood Chain (eip155:4663)",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "market-snapshot",
+                "principal-audit"
+              ]
+            },
+            "description": "Callable x402 service identifier"
+          },
+          {
+            "name": "X-PAYMENT-TX",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{64}$"
+            },
+            "description": "Optional 0x-prefixed Chain 4663 USDG transfer transaction hash satisfying the HTTP 402 challenge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified paid service output",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "service",
+                    "chainId"
+                  ],
+                  "properties": {
+                    "service": {
+                      "type": "string",
+                      "enum": [
+                        "market-snapshot",
+                        "principal-audit"
+                      ]
+                    },
+                    "chainId": {
+                      "type": "integer",
+                      "example": 4663
+                    },
+                    "payment": {
+                      "type": "object"
+                    },
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required — standard exact-erc20 USDG challenge on eip155:4663",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "x402Version",
+                    "error",
+                    "scheme",
+                    "network",
+                    "asset",
+                    "recipient",
+                    "amountUsdg6",
+                    "service",
+                    "memo"
+                  ],
+                  "properties": {
+                    "x402Version": {
+                      "type": "integer",
+                      "example": 2
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "PAYMENT_REQUIRED"
+                    },
+                    "scheme": {
+                      "type": "string",
+                      "example": "exact-erc20"
+                    },
+                    "network": {
+                      "type": "string",
+                      "example": "eip155:4663"
+                    },
+                    "asset": {
+                      "type": "string",
+                      "example": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+                    },
+                    "recipient": {
+                      "type": "string",
+                      "example": "0x9Cf19Db51E568F07092e51a29Fa2Dac49C2C00Ce"
+                    },
+                    "amountUsdg6": {
+                      "type": "string"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "memo": {
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    },
+                    "paymentError": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
