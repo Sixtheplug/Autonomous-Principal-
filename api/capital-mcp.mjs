@@ -820,32 +820,136 @@ function anchorAuditRoot(args = {}) {
   };
 }
 
-function queryCreditProfile(args) {
-  const agentId = Number(args.agentId || 1);
+function decodeIdentityPrincipal(hex) {
+  if (!hex || hex === "0x" || hex.length < 2 + 64 * 4) {
+    return { sovereignAccount: "0x0000000000000000000000000000000000000000", agentUri: "", registeredAt: 0, active: false };
+  }
+  const body = hex.startsWith("0x") ? hex.slice(2) : hex;
+  const word = (i) => body.slice(i * 64, (i + 1) * 64);
+  const sovereignAccount = `0x${word(0).slice(24, 64)}`;
+  const uriOffsetBytes = Number(BigInt("0x" + word(1)));
+  const registeredAt = Number(BigInt("0x" + word(2)));
+  const active = BigInt("0x" + word(3)) !== 0n;
+  let agentUri = "";
+  const lenStart = uriOffsetBytes * 2;
+  if (lenStart + 64 <= body.length) {
+    const strLen = Number(BigInt("0x" + body.slice(lenStart, lenStart + 64)));
+    const dataStart = lenStart + 64;
+    const dataEnd = dataStart + strLen * 2;
+    if (strLen > 0 && strLen <= 4096 && dataEnd <= body.length) {
+      agentUri = Buffer.from(body.slice(dataStart, dataEnd), "hex").toString("utf8");
+    }
+  }
+  return { sovereignAccount, agentUri, registeredAt, active };
+}
+
+function decodeFundedRepoSummary(hex, repoId) {
+  if (!hex || hex === "0x" || hex.length < 2 + 64 * 12) return null;
+  const body = hex.startsWith("0x") ? hex.slice(2) : hex;
+  const word = (i) => BigInt("0x" + body.slice(i * 64, (i + 1) * 64));
+  const lenderAgentId = Number(word(0));
+  const borrowerAgentId = Number(word(1));
+  if (lenderAgentId === 0 && borrowerAgentId === 0) return null;
+  const statuses = ["OPEN", "REPAID", "LIQUIDATED"];
+  const statusIdx = Number(word(9));
+  return {
+    repoId,
+    lenderAgentId,
+    borrowerAgentId,
+    principalUsdg6: word(5).toString(),
+    rateBps: Number(word(6)),
+    maturity: Number(word(7)),
+    status: statuses[statusIdx] || `STATUS_${statusIdx}`,
+  };
+}
+
+async function queryCreditProfile(args = {}) {
+  const agentId = Number(args.agentId);
+  if (!Number.isInteger(agentId) || agentId < 1) {
+    throw new Error(`INVALID_AGENT_ID: expected positive integer for "agentId" (received ${JSON.stringify(args.agentId)})`);
+  }
+  const idArg = pad32Hex(agentId);
+  const ID_REG = LIVE_DEPLOYED_4663.ERC8004IdentityRegistry;
+  const TEE = LIVE_DEPLOYED_4663.TEEAttestationValidator;
+  const GOV = LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor;
+  const CREDIT = LIVE_DEPLOYED_4663.PrincipalCreditBus;
+
+  const [principalHex, isActiveHex, attestedHex, weightHex, navHex, epochsHex, nextFundedHex] = await Promise.all([
+    rpcCall("eth_call", [{ to: ID_REG, data: `0x8c42327e${idArg}` }, "latest"], 501).catch(() => "0x"),
+    rpcCall("eth_call", [{ to: ID_REG, data: `0x82afd23b${idArg}` }, "latest"], 502).catch(() => "0x0"),
+    rpcCall("eth_call", [{ to: TEE, data: `0x7ca4e3d6${idArg}` }, "latest"], 503).catch(() => "0x0"),
+    rpcCall("eth_call", [{ to: GOV, data: `0x2c381ee1${idArg}` }, "latest"], 504).catch(() => "0x0"),
+    rpcCall("eth_call", [{ to: GOV, data: `0x8ca9d821${idArg}` }, "latest"], 505).catch(() => "0x0"),
+    rpcCall("eth_call", [{ to: GOV, data: `0xafce05a3${idArg}` }, "latest"], 506).catch(() => "0x0"),
+    rpcCall("eth_call", [{ to: CREDIT, data: "0x8c611717" }, "latest"], 507).catch(() => "0x1"),
+  ]);
+
+  const parsed = decodeIdentityPrincipal(principalHex);
+  if (!parsed.sovereignAccount || /^0x0{40}$/.test(parsed.sovereignAccount)) {
+    throw new Error(
+      JSON.stringify({
+        error: "PRINCIPAL_NOT_FOUND",
+        agentId,
+        found: false,
+        registry: ID_REG,
+      })
+    );
+  }
+
+  const nextFundedRepoId = Math.max(1, Number(nextFundedHex && nextFundedHex !== "0x" ? BigInt(nextFundedHex) : 1n));
+  const totalGlobalRepos = Math.max(0, nextFundedRepoId - 1);
+  const scanStart = Math.max(1, nextFundedRepoId - 25);
+  const repoIds = [];
+  for (let rid = nextFundedRepoId - 1; rid >= scanStart; rid -= 1) {
+    repoIds.push(rid);
+  }
+  const repoHexes = await Promise.all(
+    repoIds.map((rid, idx) =>
+      rpcCall("eth_call", [{ to: CREDIT, data: `0x0e9a2caa${pad32Hex(rid)}` }, "latest"], 520 + idx).catch(() => "0x")
+    )
+  );
+  const matchingRepos = [];
+  for (let i = 0; i < repoIds.length; i += 1) {
+    const summary = decodeFundedRepoSummary(repoHexes[i], repoIds[i]);
+    if (summary && (summary.lenderAgentId === agentId || summary.borrowerAgentId === agentId)) {
+      matchingRepos.push(summary);
+    }
+  }
+
+  const isActive = Boolean(parsed.active || (isActiveHex && isActiveHex !== "0x" && BigInt(isActiveHex) !== 0n));
+  const isAttested = Boolean(attestedHex && attestedHex !== "0x" && BigInt(attestedHex) !== 0n);
+
   return {
     version: PLATFORM_VERSION,
+    found: true,
     agentId,
     standard: "ERC-8004",
-    registrationUri: `https://www.autonomousprincipal.com/capital/v1/principals/${agentId}/registration.json`,
     settlementChainId: EXPECTED_CHAIN_ID,
-    kernel: {
-      contract: "PrincipalRiskKernel.sol",
-      address: DEPLOYED_4663.PrincipalRiskKernel.address,
-      deployedBytes: DEPLOYED_4663.PrincipalRiskKernel.bytes,
-      capBytes: 98304,
-      maxDailyDrawdownBps: 300,
-      maxSingleAssetBps: 2000,
-      offSessionMaxNotionalBps: 500,
-      settlementModel: "pull-over-push",
-    },
-    runtimeMeasurement: {
-      runtime: "Commodity Linux/Docker (SoftwareKeystore)",
+    sovereignAccount: parsed.sovereignAccount,
+    agentUri: parsed.agentUri || null,
+    active: isActive,
+    registeredAt: parsed.registeredAt,
+    attestation: {
+      validatorAddress: TEE,
+      isAttested,
       hardwareRequirement: HARDWARE_REQUIREMENT,
-      validatorAddress: DEPLOYED_4663.TEEAttestationValidator.address,
-      status: "VALIDATOR_LIVE_ON_4663",
-      note: "Software build measurement submission ready against live TEEAttestationValidator on Chain 4663 (zero proprietary hardware required).",
+      note: "PrincipalCreditBus enforces isAttested() on both lender and borrower; commodity runtime attestation uses PRINCIPAL_OS_MRTD_V2.",
     },
-    auditPolicy: "EIP-7623 32-byte SHA-256 Merkle root commits",
+    governance: {
+      governorAddress: GOV,
+      evolutionWeight: weightHex && weightHex !== "0x" ? BigInt(weightHex).toString() : "0",
+      verifiedNavUsd18: navHex && navHex !== "0x" ? BigInt(navHex).toString() : "0",
+      activeSolvencyEpochs: epochsHex && epochsHex !== "0x" ? BigInt(epochsHex).toString() : "0",
+    },
+    creditBus: {
+      address: CREDIT,
+      nextFundedRepoId,
+      totalGlobalFundedRepos: totalGlobalRepos,
+      reposScanned: repoIds.length,
+      principalReposCount: matchingRepos.length,
+      repos: matchingRepos,
+    },
+    auditPolicy: "EIP-7623 32-byte SHA-256 Merkle root + navUsd18 committed to principal-owned PrincipalRiskKernel",
   };
 }
 

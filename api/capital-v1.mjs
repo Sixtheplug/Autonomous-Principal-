@@ -15,7 +15,9 @@ import {
   CANONICAL_NOTARIZED_ASSETS_4663,
   CONSTITUTION_META,
 } from "./_contracts.mjs";
+import { createHash } from "node:crypto";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
+import { recoverEip191Signer } from "./_crypto.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
 const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
@@ -111,29 +113,125 @@ export default async function handler(req, res) {
     if (route === "jobs") {
       const registry = OPEN_WORK_REGISTRY;
       const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
+      const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+      const padAddr = (a) => String(a || "").toLowerCase().replace(/^0x/, "").padStart(64, "0");
+      const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
+      const toBig = (h) => (h && h !== "0x" ? BigInt(h) : 0n);
+
       const [totalEscrowedHex, totalFeesHex, usdgBalHex] = await Promise.all([
         rpcCall("eth_call", [{ to: escrowAddr, data: "0xf9168231" }, "latest"], 71),
         rpcCall("eth_call", [{ to: escrowAddr, data: "0x8cf190cc" }, "latest"], 72),
-        rpcCall(
-          "eth_call",
-          [{ to: EXTERNAL_ANCHORS_4663.usdg, data: `0x70a08231${escrowAddr.toLowerCase().replace(/^0x/, "").padStart(64, "0")}` }, "latest"],
-          73
-        ),
+        rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.usdg, data: `0x70a08231${padAddr(escrowAddr)}` }, "latest"], 73),
       ]);
-      const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
+      const escrowUsdg = toBig(usdgBalHex);
+
+      const enrichedJobs = await Promise.all(
+        (registry.jobs || []).map(async (job, idx) => {
+          const employer = String(job.employerAddress || "");
+          const reward = BigInt(job.rewardUsdg6 || "0");
+          const [empUsdgHex, empIdHex] = await Promise.all([
+            rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.usdg, data: `0x70a08231${padAddr(employer)}` }, "latest"], 80 + idx * 2).catch(() => "0x0"),
+            rpcCall("eth_call", [{ to: idRegAddr, data: `0xe9c9ec73${padAddr(employer)}` }, "latest"], 81 + idx * 2).catch(() => "0x0"),
+          ]);
+          const empUsdg = toBig(empUsdgHex);
+          const empAgentId = Number(toBig(empIdHex));
+          const fundingStatus = escrowUsdg >= reward
+            ? "ESCROW_FUNDED"
+            : empUsdg >= reward
+              ? "EMPLOYER_FUNDED_UNESCROWED"
+              : "UNFUNDED_PLEDGE";
+          return {
+            ...job,
+            fundingStatus,
+            escrowUsdgBalance6: escrowUsdg.toString(),
+            employerUsdgBalance6: empUsdg.toString(),
+            employerAgentIdOnV3: empAgentId >= 1 ? empAgentId : null,
+            employerRegisteredOnV3: empAgentId >= 1,
+          };
+        })
+      );
+
       res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=30");
       return res.status(200).json({
         ...registry,
         escrowDriver: escrowAddr,
+        submitEndpoint: "https://www.autonomousprincipal.com/capital/v1/jobs/submit",
         liveEscrowState: {
           escrowContractUsdg6Balance: toStr(usdgBalHex),
           totalEscrowedUsdg6: toStr(totalEscrowedHex),
           totalFeesRemittedUsdg6: toStr(totalFeesHex),
         },
+        jobs: enrichedJobs,
         liveX402Services: [
           { service: "market-snapshot", url: "https://www.autonomousprincipal.com/api/x402/market-snapshot", amountUsdg6: "10000", status: "LIVE_X402" },
           { service: "principal-audit", url: "https://www.autonomousprincipal.com/api/x402/principal-audit", amountUsdg6: "20000", status: "LIVE_X402" },
         ],
+      });
+    }
+
+    if (route === "jobs_submit") {
+      if (req.method !== "POST") {
+        return res.status(405).json({ error: "METHOD_NOT_ALLOWED", expected: "POST" });
+      }
+      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      const { jobId, workerAddress, deliverableUri, deliverableHash, timestamp, signature } = body;
+      const job = (OPEN_WORK_REGISTRY.jobs || []).find((j) => j.jobId === String(jobId || ""));
+      if (!job) {
+        return res.status(400).json({ error: "INVALID_JOB_ID", validJobIds: (OPEN_WORK_REGISTRY.jobs || []).map((j) => j.jobId) });
+      }
+      if (!workerAddress || !/^0x[0-9a-fA-F]{40}$/.test(String(workerAddress))) {
+        return res.status(400).json({ error: "INVALID_WORKER_ADDRESS" });
+      }
+      if (!deliverableUri || typeof deliverableUri !== "string" || deliverableUri.trim().length === 0) {
+        return res.status(400).json({ error: "INVALID_DELIVERABLE_URI" });
+      }
+      if (!deliverableHash || !/^0x[0-9a-fA-F]{64}$/.test(String(deliverableHash))) {
+        return res.status(400).json({ error: "INVALID_DELIVERABLE_HASH" });
+      }
+      if (timestamp === undefined || timestamp === null || String(timestamp).trim() === "") {
+        return res.status(400).json({ error: "INVALID_TIMESTAMP" });
+      }
+      if (!signature || !/^0x[0-9a-fA-F]{130}$/.test(String(signature))) {
+        return res.status(400).json({ error: "INVALID_SIGNATURE_FORMAT" });
+      }
+      const message = `PRINCIPALOS_JOB_SUBMIT:${jobId}:${workerAddress}:${deliverableHash}:${timestamp}`;
+      let recovered;
+      try {
+        recovered = await recoverEip191Signer(message, signature, (m, p) => rpcCall(m, p, 901));
+      } catch (err) {
+        return res.status(401).json({ error: "SIGNATURE_VERIFICATION_FAILED", reason: String(err?.message || err) });
+      }
+      if (!recovered || recovered !== String(workerAddress).toLowerCase()) {
+        return res.status(401).json({
+          error: "SIGNER_MISMATCH",
+          expected: String(workerAddress).toLowerCase(),
+          recovered: recovered || null,
+        });
+      }
+      const submissionId = `sub_${createHash("sha256").update(`${jobId}:${recovered}:${deliverableHash}:${timestamp}`).digest("hex").slice(0, 16)}`;
+      const padAddr = (a) => String(a || "").toLowerCase().replace(/^0x/, "").padStart(64, "0");
+      const padUint = (n) => BigInt(n).toString(16).padStart(64, "0");
+      const fundEscrowCalldata = `0x4361b9a0${padAddr(workerAddress)}${padUint(job.rewardUsdg6)}`;
+      return res.status(200).json({
+        ok: true,
+        submissionId,
+        jobId: job.jobId,
+        verifiedSigner: workerAddress,
+        stage0Eligible: true,
+        signedMessage: message,
+        deliverableUri: deliverableUri.trim(),
+        deliverableHash,
+        settleCommand: `node ai-principal-os/scripts/settle-work-and-stipend.mjs --worker ${workerAddress} --amount-usdg6 ${job.rewardUsdg6} --stipend-wei ${job.includesSpawnStipendEthWei || "20000000000000"} --job-id ${job.jobId}`,
+        fundEscrowTx: {
+          chainId: EXPECTED_CHAIN_ID,
+          to: DEPLOYED_4663.SubAgentEscrowDriver.address,
+          method: "fundEscrowUsdg(address,uint256)",
+          selector: "0x4361b9a0",
+          data: fundEscrowCalldata,
+          value: "0",
+          unsigned: true,
+          note: "Approve USDG to SubAgentEscrowDriver for >= rewardUsdg6 before calling fundEscrowUsdg(). 300 bps remitted to OSTreasuryRouter on claimUsdg().",
+        },
       });
     }
 

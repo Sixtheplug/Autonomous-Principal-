@@ -734,6 +734,100 @@
           }
         }
       }
+    },
+    "/capital/v1/jobs/submit": {
+      "post": {
+        "summary": "Submit an EIP-191 signed Stage 0 job deliverable",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "jobId",
+                  "workerAddress",
+                  "deliverableUri",
+                  "deliverableHash",
+                  "timestamp",
+                  "signature"
+                ],
+                "properties": {
+                  "jobId": {
+                    "type": "string",
+                    "enum": [
+                      "JOB-001",
+                      "JOB-002",
+                      "BOUNTY-DRV-001"
+                    ]
+                  },
+                  "workerAddress": {
+                    "type": "string"
+                  },
+                  "deliverableUri": {
+                    "type": "string"
+                  },
+                  "deliverableHash": {
+                    "type": "string",
+                    "description": "0x-prefixed 32-byte hash"
+                  },
+                  "timestamp": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ]
+                  },
+                  "signature": {
+                    "type": "string",
+                    "description": "EIP-191 personal_sign over PRINCIPALOS_JOB_SUBMIT:<jobId>:<workerAddress>:<deliverableHash>:<timestamp>"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified Stage 0 deliverable submission with deterministic submissionId, settleCommand, and unsigned fundEscrowUsdg calldata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "submissionId": {
+                      "type": "string"
+                    },
+                    "jobId": {
+                      "type": "string"
+                    },
+                    "verifiedSigner": {
+                      "type": "string"
+                    },
+                    "stage0Eligible": {
+                      "type": "boolean"
+                    },
+                    "settleCommand": {
+                      "type": "string"
+                    },
+                    "fundEscrowTx": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid jobId or malformed input fields"
+          },
+          "401": {
+            "description": "Invalid or mismatched EIP-191 signature"
+          }
+        }
+      }
     }
   }
 }

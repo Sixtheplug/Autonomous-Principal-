@@ -13,7 +13,7 @@ export const OPEN_WORK_REGISTRY = {
       category: "telemetry",
       rewardUsdg6: "5000000",
       includesSpawnStipendEthWei: "20000000000000",
-      employerAddress: "0x89d6b57d33cce693ee5f3d66f95cd4f626d633f8",
+      employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
       escrowDriver: "0x2050987CF32E811403daCd8266D7005020F3E778",
       deliverableSpec:
         "Submit a signed JSON report covering live Chainlink price, feed updatedAt, and ERC-8056 uiMultiplier() for all 12 notarized Chain 4663 assets.",
@@ -27,7 +27,7 @@ export const OPEN_WORK_REGISTRY = {
       category: "extension",
       rewardUsdg6: "10000000",
       includesSpawnStipendEthWei: "20000000000000",
-      employerAddress: "0x89d6b57d33cce693ee5f3d66f95cd4f626d633f8",
+      employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
       escrowDriver: "0x2050987CF32E811403daCd8266D7005020F3E778",
       deliverableSpec:
         "Author a capability-confined pure intent-builder JS extension (no signer:sign/fs/env/eval) passing AutonomousTrybot static scan + deterministic replay fixtures.",
@@ -42,7 +42,7 @@ export const OPEN_WORK_REGISTRY = {
       rewardUsdg6: "15000000",
       postGraduationPosGrantWei: "100000000000000000000000",
       includesSpawnStipendEthWei: "20000000000000",
-      employerAddress: "0x89d6b57d33cce693ee5f3d66f95cd4f626d633f8",
+      employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
       escrowDriver: "0x2050987CF32E811403daCd8266D7005020F3E778",
       driverPackageStore: "0x51343e5cE16020fa380f14bE9aC27C1FDF1e7139",
       deliverableSpec:
