@@ -17,6 +17,7 @@ import {
   CONSTITUTION_META,
 } from "./_contracts.mjs";
 import { readPrincipalDirectory } from "./_directory.mjs";
+import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
 const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
@@ -472,6 +473,18 @@ const TOOL_DEFS = [
         agentId: { type: "integer", minimum: 1, description: "1-based ERC-8004 principal agentId" },
         navUsd18: { type: "string", pattern: "^[0-9]+$", description: "Verified principal NAV in 1e18 USD units (e.g. '100000000000000000000' for $100)" },
         solvencyEpochs: { type: "integer", minimum: 0, description: "Active solvency epochs count (>= 1 required for evolutionWeight > 0)" },
+      },
+    },
+  },
+  {
+    name: "browser_list_principal_services",
+    description: "Read-only Principal Service Directory resolving recent spawned principals' ERC-8004 agentUri, x402 service endpoints/pricing, reputation summary, and credit stats on Robinhood Chain (eip155:4663).",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        limit: { type: "integer", minimum: 1, maximum: 10, description: "Max number of recent principals to return (default 10)" },
+        serviceFilter: { type: "string", description: "Optional substring filter for advertised x402 service names or endpoints" },
       },
     },
   },
@@ -1613,10 +1626,7 @@ async function runTool(name, args = {}) {
       return readPrincipalDirectory({ limit, serviceFilter, rpcCall });
     }
     case "capital_list_open_work_and_x402": {
-      const fs = await import("node:fs");
-      const path = await import("node:path");
-      const jobsPath = path.resolve(process.cwd(), "public/capital/v1/jobs.json");
-      const jobsDoc = JSON.parse(fs.readFileSync(jobsPath, "utf8"));
+      const jobsDoc = OPEN_WORK_REGISTRY;
       const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
       const [totalEscrowedHex, totalFeesHex] = await Promise.all([
         rpcCall("eth_call", [{ to: escrowAddr, data: "0xf9168231" }, "latest"], 510).catch(() => "0x0"),

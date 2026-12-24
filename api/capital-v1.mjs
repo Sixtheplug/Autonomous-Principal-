@@ -15,6 +15,7 @@ import {
   CANONICAL_NOTARIZED_ASSETS_4663,
   CONSTITUTION_META,
 } from "./_contracts.mjs";
+import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
 const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
@@ -108,10 +109,7 @@ export default async function handler(req, res) {
 
   try {
     if (route === "jobs") {
-      const fs = await import("node:fs");
-      const path = await import("node:path");
-      const jobsPath = path.resolve(process.cwd(), "public/capital/v1/jobs.json");
-      const registry = JSON.parse(fs.readFileSync(jobsPath, "utf8"));
+      const registry = OPEN_WORK_REGISTRY;
       const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
       const [totalEscrowedHex, totalFeesHex, usdgBalHex] = await Promise.all([
         rpcCall("eth_call", [{ to: escrowAddr, data: "0xf9168231" }, "latest"], 71),
