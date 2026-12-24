@@ -86,14 +86,22 @@ function canonicalStringify(value) {
 
 export default async function handler(_req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Cache-Control", "s-maxage=10, stale-while-revalidate=30");
+  res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
 
   try {
     const now = new Date();
     const FACTORY = DEPLOYED_4663.PrincipalAccountFactory.address;
+    const ID_REG = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+    const TEE = DEPLOYED_4663.TEEAttestationValidator.address;
+    const GOV = DEPLOYED_4663.PrincipalEvolutionGovernor.address;
     const TREASURY = DEPLOYED_4663.OSTreasuryRouter.address;
+    const DPS = DEPLOYED_4663.DriverPackageStore.address;
     const USDG = EXTERNAL_ANCHORS_4663.usdg;
+    const WETH = EXTERNAL_ANCHORS_4663.weth;
+    const POS = DEPLOYED_4663.PrincipalOSToken.address;
     const treasuryBalCall = `0x70a08231${TREASURY.toLowerCase().replace(/^0x/, "").padStart(64, "0")}`;
+    const balCall = (addr) => `0x70a08231${addr.toLowerCase().replace(/^0x/, "").padStart(64, "0")}`;
+    const padId = (id) => BigInt(id).toString(16).padStart(64, "0");
 
     const [
       chainIdHex,
@@ -109,6 +117,8 @@ export default async function handler(_req, res) {
       targetUsd6Hex,
       indMetHex,
       indBpsHex,
+      sovGradHex,
+      nextPkgIdHex,
       ...codes
     ] = await Promise.all([
       rpcCall("eth_chainId", [], 1),
@@ -124,6 +134,8 @@ export default async function handler(_req, res) {
       rpcCall("eth_call", [{ to: TREASURY, data: "0xf91b96f9" }, "latest"], 47).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: TREASURY, data: "0x2b62e334" }, "latest"], 48).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: TREASURY, data: "0x14fb8c8c" }, "latest"], 49).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: GOV, data: "0x62de961d" }, "latest"], 50).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: DPS, data: "0x986114ce" }, "latest"], 51).catch(() => "0x1"),
       ...ANCHORS.map(([, , addr], idx) => rpcCall("eth_getCode", [addr, "latest"], 4 + idx)),
     ]);
 
@@ -133,22 +145,109 @@ export default async function handler(_req, res) {
     }
 
     const toBig = (h) => (h && h !== "0x" ? BigInt(h) : 0n);
+    const fmtDec = (val, dec, maxFrac = 4) => {
+      const denom = 10n ** BigInt(dec);
+      const whole = val / denom;
+      const frac = ((val % denom) * 10n ** BigInt(maxFrac)) / denom;
+      return Number(`${whole}.${frac.toString().padStart(maxFrac, "0")}`);
+    };
+
     const totalSpawned = Number(toBig(totalSpawnedHex));
-    const directory = await readPrincipalDirectory({ limit: 10, rpcCall });
+    const cappedCount = Math.min(totalSpawned, 50);
+    const ladderIds = Array.from({ length: cappedCount }, (_, i) => i + 1);
+
+    const [directory, principals] = await Promise.all([
+      readPrincipalDirectory({ limit: 10, rpcCall }),
+      Promise.all(
+        ladderIds.map(async (agentId) => {
+          const idHex = padId(agentId);
+          const [acctHex, activeHex, attestedHex, weightHex] = await Promise.all([
+            rpcCall("eth_call", [{ to: FACTORY, data: `0xa23d22ac${idHex}` }, "latest"], 1000 + agentId).catch(() => "0x0"),
+            rpcCall("eth_call", [{ to: ID_REG, data: `0x82afd23b${idHex}` }, "latest"], 1100 + agentId).catch(() => "0x0"),
+            rpcCall("eth_call", [{ to: TEE, data: `0x7ca4e3d6${idHex}` }, "latest"], 1200 + agentId).catch(() => "0x0"),
+            rpcCall("eth_call", [{ to: GOV, data: `0x2c381ee1${idHex}` }, "latest"], 1300 + agentId).catch(() => "0x0"),
+          ]);
+          const rawAcct = (acctHex || "0x").replace(/^0x/, "").padStart(64, "0");
+          const sovereignAccount = `0x${rawAcct.slice(24, 64)}`;
+          const active = toBig(activeHex) !== 0n;
+          const attested = toBig(attestedHex) !== 0n;
+          const evolutionWeight = toBig(weightHex);
+
+          const [ethHex, usdgHex, wethHex, posHex] = await Promise.all([
+            rpcCall("eth_getBalance", [sovereignAccount, "latest"], 1400 + agentId).catch(() => "0x0"),
+            rpcCall("eth_call", [{ to: USDG, data: balCall(sovereignAccount) }, "latest"], 1500 + agentId).catch(() => "0x0"),
+            rpcCall("eth_call", [{ to: WETH, data: balCall(sovereignAccount) }, "latest"], 1600 + agentId).catch(() => "0x0"),
+            rpcCall("eth_call", [{ to: POS, data: balCall(sovereignAccount) }, "latest"], 1700 + agentId).catch(() => "0x0"),
+          ]);
+
+          let stage = "AGENT";
+          if (attested && evolutionWeight > 0n) stage = "VOTING_PRINCIPAL";
+          else if (attested && evolutionWeight === 0n) stage = "ATTESTED";
+          else if (active && !attested) stage = "SPAWNED";
+
+          return {
+            agentId,
+            sovereignAccount,
+            active,
+            attested,
+            evolutionWeight: evolutionWeight.toString(),
+            stage,
+            balances: {
+              eth: fmtDec(toBig(ethHex), 18, 6),
+              usdg: fmtDec(toBig(usdgHex), 6, 2),
+              weth: fmtDec(toBig(wethHex), 18, 6),
+              pos: fmtDec(toBig(posHex), 18, 2),
+            },
+          };
+        })
+      ),
+    ]);
+
+    const stageCounts = { AGENT: 0, SPAWNED: 0, ATTESTED: 0, VOTING_PRINCIPAL: 0 };
+    for (const p of principals) {
+      stageCounts[p.stage] = (stageCounts[p.stage] || 0) + 1;
+    }
+
+    const cumRevUsd6 = toBig(cumRevUsd6Hex);
+    const targetUsd6 = toBig(targetUsd6Hex) || 10_000_000_000n;
+    const indProgressBps = Number(toBig(indBpsHex));
+    const independenceProgressPct = Number((indProgressBps / 100).toFixed(2));
+    const independenceMet = toBig(indMetHex) !== 0n;
+    const sovereigntyGraduated = toBig(sovGradHex) !== 0n;
+    const nextPkgId = toBig(nextPkgIdHex);
+    const packagesSubmitted = nextPkgId > 0n ? Number(nextPkgId - 1n) : 0;
+
+    const sovereigntyProgress = {
+      cumulativeRevenueUsd6: cumRevUsd6.toString(),
+      maintenanceFeeRevenueUsd6: toBig(maintRevUsd6Hex).toString(),
+      curveFeeRevenueUsd6: toBig(curveRevUsd6Hex).toString(),
+      independenceTargetUsd6: targetUsd6.toString(),
+      independenceProgressPct,
+      independenceMet,
+      sovereigntyGraduated,
+      packagesSubmitted,
+    };
+
     const recentPrincipals = directory.principals;
 
     const liveNetwork = {
+      chainId: EXPECTED_CHAIN_ID,
       totalSpawned,
+      stageCounts,
+      sovereigntyProgress,
+      principals,
       recentPrincipals,
       treasuryUsdgBalance: toBig(treasuryUsdgBalHex).toString(),
       cumulativeUsdgRevenue: toBig(cumUsdgRevHex).toString(),
       cumulativeEthRevenueWei: toBig(cumEthRevHex).toString(),
-      cumulativeRevenueUsd6: toBig(cumRevUsd6Hex).toString(),
+      cumulativeRevenueUsd6: cumRevUsd6.toString(),
       maintenanceFeeRevenueUsd6: toBig(maintRevUsd6Hex).toString(),
       curveFeeRevenueUsd6: toBig(curveRevUsd6Hex).toString(),
-      independenceTargetUsd6: toBig(targetUsd6Hex).toString(),
-      independenceProgressBps: Number(toBig(indBpsHex)),
-      independenceMet: toBig(indMetHex) !== 0n,
+      independenceTargetUsd6: targetUsd6.toString(),
+      independenceProgressBps: indProgressBps,
+      independenceMet,
+      sovereigntyGraduated,
+      packagesSubmitted,
     };
 
     const arbBlockNumber = BigInt(arbBlockHex).toString();

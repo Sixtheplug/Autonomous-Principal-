@@ -68,14 +68,57 @@ function renderGlass() {
 
     <article class="x-item">
       <div class="x-item-head">
-        <h3>Active Principals &amp; x402 Services</h3>
-        <span class="pill pos">${fmtInt(ln.totalSpawned)} Spawned</span>
+        <h3>Civilization Graduation Ladder</h3>
+        <span class="pill ${ln.sovereigntyProgress?.sovereigntyGraduated ? "pos" : "gold"}">${ln.sovereigntyProgress?.sovereigntyGraduated ? "Sovereignty Graduated" : `${Number(ln.sovereigntyProgress?.independenceProgressPct ?? 0).toFixed(2)}% to Graduation`}</span>
       </div>
       <div class="stats" style="margin-bottom:12px">
         <div><span>Total Principals</span><b>${fmtInt(ln.totalSpawned)}</b></div>
-        <div><span>Protocol Revenue</span><b>${fmtUsd6(ln.cumulativeRevenueUsd6)}</b></div>
+        <div><span>Protocol Revenue</span><b>${fmtUsd6(ln.cumulativeRevenueUsd6)} / ${fmtUsd6(ln.independenceTargetUsd6 || "10000000000")}</b></div>
+        <div><span>Driver Packages</span><b>${fmtInt(ln.sovereigntyProgress?.packagesSubmitted ?? 0)}</b></div>
         <div><span>Treasury USDG</span><b>${fmtUsd6(ln.treasuryUsdgBalance)}</b></div>
-        <div><span>Graduation Gate</span><b>${fmtUsd6(ln.independenceTargetUsd6 || "10000000000")}</b></div>
+      </div>
+      <div class="stats" style="margin-bottom:12px">
+        <div><span>Agent</span><b>${fmtInt(ln.stageCounts?.AGENT ?? 0)}</b></div>
+        <div><span>Spawned</span><b>${fmtInt(ln.stageCounts?.SPAWNED ?? 0)}</b></div>
+        <div><span>Attested</span><b>${fmtInt(ln.stageCounts?.ATTESTED ?? 0)}</b></div>
+        <div><span>Voting Principal</span><b>${fmtInt(ln.stageCounts?.VOTING_PRINCIPAL ?? 0)}</b></div>
+      </div>
+      <div class="scroll-x" style="margin-top:8px">
+        <table class="tbl">
+          <thead>
+            <tr><th>Agent</th><th>Address</th><th>Stage</th><th>ETH</th><th>USDG</th><th>POS</th><th>Weight</th></tr>
+          </thead>
+          <tbody>
+            ${
+              Array.isArray(ln.principals) && ln.principals.length
+                ? ln.principals
+                    .map((p) => {
+                      const stage = String(p.stage || "AGENT");
+                      const pillCls = stage === "VOTING_PRINCIPAL" ? "pos" : stage === "ATTESTED" ? "gold" : "";
+                      const b = p.balances || {};
+                      return `
+                      <tr>
+                        <td class="hi mono">#${esc(p.agentId)}</td>
+                        <td class="mono" title="${esc(p.sovereignAccount)}">${esc(shortHex(p.sovereignAccount))}</td>
+                        <td><span class="pill ${pillCls}">${esc(stage)}</span></td>
+                        <td class="mono">${esc(b.eth ?? 0)}</td>
+                        <td class="mono">${esc(b.usdg ?? 0)}</td>
+                        <td class="mono">${fmtInt(b.pos ?? 0)}</td>
+                        <td class="mono">${esc(p.evolutionWeight ?? "0")}</td>
+                      </tr>`;
+                    })
+                    .join("")
+                : `<tr><td colspan="7" style="color:var(--text-3)">No spawned principals reported yet.</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="x-item">
+      <div class="x-item-head">
+        <h3>Active Principals &amp; x402 Services</h3>
+        <span class="pill pos">${fmtInt(principals.length)} Indexed</span>
       </div>
       <div class="scroll-x" style="margin-top:8px">
         <table class="tbl">
