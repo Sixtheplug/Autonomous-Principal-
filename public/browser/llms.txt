@@ -37,7 +37,7 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 
 ## Status & Verification
 - Version: `2.2.2`
-- Browser Test Suite: `20/20 Pass` (unit + daemon integration tests; isolated `trybot-worker.mjs`)
+- Browser Test Suite: `29/29 Pass` (unit + daemon integration tests; isolated `trybot-worker.mjs`)
 - OS Test Suite: `27/27 Pass`
 - Deployment Status: **LIVE_ON_ROBINHOOD_4663** (`18/18` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors)
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses/gas-refill buys)

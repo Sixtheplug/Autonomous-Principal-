@@ -9,7 +9,8 @@
     { "source": "/capital/v1/principals/:agentId/registration.json", "destination": "/api/capital-v1?route=registration&agentId=:agentId" },
     { "source": "/capital/v1/sync.json", "destination": "/api/capital-sync" },
     { "source": "/openapi.json", "destination": "/capital/v1/openapi.json" },
-    { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" }
+    { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" },
+    { "source": "/favicon.ico", "destination": "/favicon.svg" }
   ],
   "headers": [
     {

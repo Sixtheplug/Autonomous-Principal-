@@ -26,6 +26,16 @@ function fmtFee(weiStr) {
   return v >= 1_000_000n ? `${(Number(v) / 1e9).toFixed(4)} gwei` : `${v.toString()} wei`;
 }
 
+function fmtUsd6(rawStr) {
+  const val = Number(rawStr || 0) / 1e6;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: val > 0 && val < 0.01 ? 6 : 2,
+    maximumFractionDigits: val > 0 && val < 0.01 ? 6 : 2,
+  }).format(val);
+}
+
 function renderGlass() {
   if (state.error) {
     return `<article class="x-item"><span class="pill gold">Probe Error</span><p style="margin-top:8px">${esc(state.error)}</p></article>`;
@@ -35,6 +45,8 @@ function renderGlass() {
     return `<article class="x-item"><p>Probing Robinhood Chain (4663) read-only RPC…</p></article>`;
   }
   const c = d.chain;
+  const ln = d.liveNetwork || {};
+  const principals = Array.isArray(ln.recentPrincipals) ? ln.recentPrincipals : [];
   return `
     <article class="x-item">
       <div class="x-item-head">
@@ -51,6 +63,50 @@ function renderGlass() {
         <div><span>Policy Module</span><b>${fmtInt(d.invariants.deployedBytes)} B (${esc(d.invariants.utilizationPct)}%)</b></div>
         <div><span>L2 Gas Price</span><b>${fmtFee(c.gasPricesWei.perL2TxWei)}</b></div>
         <div><span>L1 Calldata / Byte</span><b>${fmtFee(c.gasPricesWei.perL1CalldataByteWei)}</b></div>
+      </div>
+    </article>
+
+    <article class="x-item">
+      <div class="x-item-head">
+        <h3>Active Principals &amp; x402 Services</h3>
+        <span class="pill pos">${fmtInt(ln.totalSpawned)} Spawned</span>
+      </div>
+      <div class="stats" style="margin-bottom:12px">
+        <div><span>Total Principals</span><b>${fmtInt(ln.totalSpawned)}</b></div>
+        <div><span>Protocol Revenue</span><b>${fmtUsd6(ln.cumulativeRevenueUsd6)}</b></div>
+        <div><span>Treasury USDG</span><b>${fmtUsd6(ln.treasuryUsdgBalance)}</b></div>
+        <div><span>Graduation Gate</span><b>${fmtUsd6(ln.independenceTargetUsd6 || "10000000000")}</b></div>
+      </div>
+      <div class="scroll-x" style="margin-top:8px">
+        <table class="tbl">
+          <thead>
+            <tr><th>Agent</th><th>Account</th><th>Weight</th><th>Metadata</th><th>x402 Services</th></tr>
+          </thead>
+          <tbody>
+            ${
+              principals.length
+                ? principals
+                    .map((p) => {
+                      const status = String(p.metadataStatus || "UNSET").toUpperCase();
+                      const pillCls = status === "RESOLVED" ? "pos" : status === "UNREACHABLE" ? "gold" : "";
+                      const eps = (p.services || [])
+                        .flatMap((s) => (Array.isArray(s.endpoints) ? s.endpoints : []))
+                        .filter(Boolean);
+                      const svcText = eps.length ? eps.join(", ") : "—";
+                      return `
+                      <tr>
+                        <td class="hi mono">#${esc(p.agentId)}</td>
+                        <td class="mono" title="${esc(p.sovereignAccount)}">${esc(shortHex(p.sovereignAccount))}</td>
+                        <td class="mono">${esc(p.evolutionWeight ?? "0")}</td>
+                        <td><span class="pill ${pillCls}">${esc(status)}</span></td>
+                        <td class="mono">${esc(svcText)}</td>
+                      </tr>`;
+                    })
+                    .join("")
+                : `<tr><td colspan="5" style="color:var(--text-3)">No spawned principals reported yet.</td></tr>`
+            }
+          </tbody>
+        </table>
       </div>
     </article>
 

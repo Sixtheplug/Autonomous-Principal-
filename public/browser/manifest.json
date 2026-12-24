@@ -2,7 +2,7 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "2.2.2",
-  "browserTestSuite": "20/20 Pass",
+  "browserTestSuite": "29/29 Pass",
   "osTestSuite": "27/27 Pass",
   "status": "LIVE_ON_ROBINHOOD_4663",
   "network": "Robinhood Chain Mainnet",
