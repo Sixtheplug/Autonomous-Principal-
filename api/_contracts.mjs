@@ -2,7 +2,7 @@ export const PLATFORM_VERSION = "3.1.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "43/43 Pass";
+export const OS_TEST_SUITE = "59/59 Pass";
 export const BROWSER_TEST_SUITE = "49/49 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
@@ -281,20 +281,20 @@ export const INTENTIONAL_INVARIANTS = [
 
 export const SUPERSEDED_V300_CONTRACTS = [
   { name: "NotarizedRegistry", version: "3.0.0", address: "0xFc20db0C84Dea3681409f80198633d5241338923" },
-  { name: "OSTreasuryRouter", version: "3.0.0", address: "0x7ADc3340B0e60718ff5EfcF94887623f63c33357" },
-  { name: "ERC8004IdentityRegistry", version: "3.0.0", address: "0x32A0F6F5600B3B07cA7Ba26Bb82bb70b456281aa" },
+  { name: "OSTreasuryRouter", version: "3.0.0", address: "0x18A0a42E554877602606c981F466E72919F1B072" },
+  { name: "ERC8004IdentityRegistry", version: "3.0.0", address: "0x29C2D5d592288ac73284e191A1396606AD1dD9A8" },
   { name: "ERC8004ReputationRegistry", version: "3.0.0", address: "0xC3BCAF36a419D80173d311BD7b8ECcDa7beB0b6a" },
   { name: "ERC8004ValidationRegistry", version: "3.0.0", address: "0xab845Cd967214dbA216250367219A679a50B6d7A" },
-  { name: "TEEAttestationValidator", version: "3.0.0", address: "0x14eC62b9386AeBbCb4eC058770Df49FC99aeE46a" },
-  { name: "PrincipalAccountFactory", version: "3.0.0", address: "0xFFEC7c3361E0975785616AAa0833b7a3AfA0A1B5" },
-  { name: "PrincipalEvolutionGovernor", version: "3.0.0", address: "0x61AD3fd6f593f9DF987FdA7E110E20D952475Cf8" },
-  { name: "DriverPackageStore", version: "3.0.0", address: "0x51343e5cE16020fa380f14bE9aC27C1FDF1e7139" },
+  { name: "TEEAttestationValidator", version: "3.0.0", address: "0x95121415da93a36D619ee0d9b88032176d8711bb" },
+  { name: "PrincipalAccountFactory", version: "3.0.0", address: "0xE9E1955C822B847424af29771982f55715a93C6B" },
+  { name: "PrincipalEvolutionGovernor", version: "3.0.0", address: "0xdff1b887181f516e4994464b3397DAf7F730D989" },
+  { name: "DriverPackageStore", version: "3.0.0", address: "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8" },
   { name: "PrincipalCreditBus", version: "3.0.0", address: "0x849A2A36dca19bE241bc3B980dEE10b7a83c2D6e" },
   { name: "PrincipalOSBondingCurve", version: "3.0.0", address: "0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80" },
   { name: "PrincipalOSToken", version: "3.0.0", address: "0x71D5aea1f61275cd066aCE2741fF4342b933F5a5" },
-  { name: "PrincipalRiskKernel", version: "3.0.0", address: "0x7e709eB68c3226CDDa18d83b4853A11751F23032" },
+  { name: "PrincipalRiskKernel", version: "3.0.0", address: "0xe82eCa02c18d836dDd59b65f6209FF1c01cAa6ad" },
   { name: "PrincipalBrowserPolicyModule", version: "3.0.0", address: "0xa3e1dEC7CCcA2bd04C2a904D297770d8DEF8b93c" },
-  { name: "UniswapStockSwapDriver", version: "3.0.0", address: "0x225109ED78B575DFe5daF1BCC0f450391069Ea84" },
+  { name: "UniswapStockSwapDriver", version: "3.0.0", address: "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50" },
   { name: "LighterHedgeDriver", version: "3.0.0", address: "0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE" },
   { name: "SubAgentEscrowDriver", version: "3.0.0", address: "0x2050987CF32E811403daCd8266D7005020F3E778" },
   { name: "MorphoYieldDriver", version: "3.0.0", address: "0xA394DAC58CEEfaBd5fE36A52EAB15AAE6cb137BB" },

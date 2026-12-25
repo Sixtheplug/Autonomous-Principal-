@@ -223,7 +223,7 @@
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
   "browserTestSuite": "30/30 Pass",
-  "osTestSuite": "43/43 Pass",
+  "osTestSuite": "59/59 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",

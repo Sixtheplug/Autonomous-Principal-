@@ -254,13 +254,15 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_anchor_audit_root",
-    description: "Compute deterministic EIP-7623 32-byte SHA-256 Merkle root from audit records and ABI-encode commitAuditRoot(bytes32).",
+    description: "Compute deterministic EIP-7623 32-byte SHA-256 Merkle root from audit records and ABI-encode commitAuditRoot(bytes32,uint256). Auto-resolves per-principal kernel via agentId (PrincipalAccountFactory.principalKernelOf) and rejects templates, revoked, zero, burn, or unverified non-kernel addresses.",
     inputSchema: {
       type: "object",
       required: ["records", "navUsd18"],
       properties: {
         records: { type: "array", minItems: 1, items: { type: ["string", "object"] } },
         navUsd18: { type: "string", description: "REQUIRED positive integer string kernel NAV in 18-decimal USD wei (<= insolvencyFloor bricks kernel INSOLVENT)" },
+        agentId: { type: ["integer", "string"], description: "Optional agentId to auto-resolve per-principal PrincipalRiskKernel clone" },
+        kernelAddress: { type: "string", description: "Optional explicit per-principal PrincipalRiskKernel clone address (verified via isProtectedKernel)" },
       },
     },
   },
@@ -555,6 +557,16 @@ const TOOL_DEFS = [
       },
     },
   },
+  {
+    name: "civilization_discover_peers",
+    description: "Join live Chain 4663 reads across ServiceDirectory, ERC8004ReputationRegistry, and StateAnchor (epoch/isAlive heartbeat) for permissionless AI peer discovery and hiring.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: { type: "integer", minimum: 1, maximum: 10, default: 5 },
+      },
+    },
+  },
 ];
 
 async function getNetworkState() {
@@ -830,7 +842,7 @@ function buildLighterDepositCalldata(args) {
   };
 }
 
-function anchorAuditRoot(args = {}) {
+async function anchorAuditRoot(args = {}) {
   if (!Array.isArray(args.records) || args.records.length === 0) {
     throw new Error('INVALID_RECORDS: expected non-empty array for field "records"');
   }
@@ -841,17 +853,45 @@ function anchorAuditRoot(args = {}) {
       `INVALID_NAV_USD18: field "navUsd18" must be a positive integer string (> 0); passing 0 triggers PrincipalRiskKernel.recordNavCheckpoint insolvency halt and clears strategyModule (received ${navUsd18Str ? JSON.stringify(rawNav) : "<missing>"})`
     );
   }
-  if (!args.kernelAddress) {
+
+  const FACTORY = DEPLOYED_4663.PrincipalAccountFactory.address;
+  let kernelAddress = null;
+
+  if (args.kernelAddress) {
+    kernelAddress = assertEvmAddress(args.kernelAddress, "kernelAddress");
+  } else if (args.agentId !== undefined && args.agentId !== null && String(args.agentId).trim() !== "") {
+    const id = BigInt(args.agentId);
+    if (id < 1n) throw new Error(`INVALID_AGENT_ID: ${args.agentId}`);
+    const kHex = await rpcCall("eth_call", [{ to: FACTORY, data: `0xd5a71b4c${pad32Hex(id.toString())}` }, "latest"], 601);
+    const body = String(kHex || "0x").replace(/^0x/, "").padStart(64, "0");
+    kernelAddress = `0x${body.slice(24, 64)}`;
+  } else {
     throw new Error(
-      'MISSING_KERNEL_ADDRESS: field "kernelAddress" is required. Deploy & bind your own PrincipalRiskKernel via ai-principal-os/scripts/deploy-principal-kernel.mjs first.'
+      'MISSING_KERNEL_ADDRESS: pass "agentId" (auto-resolves per-principal clone via PrincipalAccountFactory.principalKernelOf) or explicit "kernelAddress".'
     );
   }
-  const kernelAddress = assertEvmAddress(args.kernelAddress, "kernelAddress");
-  if (kernelAddress.toLowerCase() === LIVE_DEPLOYED_4663.PrincipalRiskKernel.toLowerCase()) {
+
+  const lower = kernelAddress.toLowerCase();
+  const BLOCKED_KERNELS = new Set([
+    LIVE_DEPLOYED_4663.PrincipalRiskKernel.toLowerCase(), // shared v3.1.0 template 0xe82e...a6ad
+    "0x7e709eb6" + "8c3226cdda18d83b4853a11751f23032", // revoked v3.0.0 template
+    "0x" + "0".repeat(40),
+    "0x" + "0".repeat(36) + "dead",
+  ]);
+  if (BLOCKED_KERNELS.has(lower)) {
     throw new Error(
-      `SHARED_TEMPLATE_KERNEL_UNAUTHORIZED: ${LIVE_DEPLOYED_4663.PrincipalRiskKernel} is the shared bootstrap template kernel owned by the deployer. Deploy & bind your own PrincipalRiskKernel via ai-principal-os/scripts/deploy-principal-kernel.mjs before anchoring audit roots.`
+      `KERNEL_FIREWALL_BLOCKED: ${kernelAddress} is a shared template, revoked v3.0.0 template, zero, or burn address. Provide a valid per-principal PrincipalRiskKernel clone.`
     );
   }
+
+  // Verify on-chain clone registration via PrincipalAccountFactory.isProtectedKernel(address)
+  const protHex = await rpcCall("eth_call", [{ to: FACTORY, data: `0x7f5feaf6${pad32Addr(kernelAddress)}` }, "latest"], 602).catch(() => null);
+  if (protHex !== null && protHex !== "0x" && BigInt(protHex) === 0n) {
+    throw new Error(
+      `UNVERIFIED_NON_KERNEL_ADDRESS: ${kernelAddress} is not a protected PrincipalRiskKernel clone registered on PrincipalAccountFactory (${FACTORY}).`
+    );
+  }
+
   const merkleRoot = computeMerkleRoot(args.records);
   const selector = selectorOf("commitAuditRoot(bytes32,uint256)");
   const calldata = selector + padBytes32Hex(merkleRoot) + pad32Hex(navUsd18Str);
@@ -863,7 +903,7 @@ function anchorAuditRoot(args = {}) {
     method: "commitAuditRoot(bytes32,uint256)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: "Targets your principal-owned PrincipalRiskKernel. navUsd18 must exceed insolvencyFloorUsd18 or commitAuditRoot triggers KernelState.INSOLVENT and clears strategyModule (selector 0x9cae27d2).",
+    notes: "Targets your principal-owned PrincipalRiskKernel clone. navUsd18 must exceed insolvencyFloorUsd18 or commitAuditRoot triggers KernelState.INSOLVENT and clears strategyModule (selector 0x9cae27d2).",
     standard: "EIP-7623 (32-byte root + navUsd18)",
     recordCount: args.records.length,
     merkleRoot,
@@ -1992,17 +2032,36 @@ async function runTool(name, args = {}) {
       return res.body;
     }
     case "civilization_anchor_state": {
+      if (args.agentId === undefined || args.agentId === null || !/^\d+$/.test(String(args.agentId)) || BigInt(args.agentId) < 1n) {
+        throw new Error("INVALID_AGENT_ID: agentId must be a positive integer");
+      }
+      const sr = String(args.stateRoot || "").trim();
+      const ch = String(args.codeHash || "").trim();
+      const memCid = String(args.memoryCid || "").trim();
+      const trCid = String(args.traceCid || "").trim();
+      if (!/^0x[0-9a-fA-F]{64}$/.test(sr) || /^0x0{64}$/.test(sr)) {
+        throw new Error("INVALID_STATE_ROOT: stateRoot must be a non-zero 32-byte hex string");
+      }
+      if (!/^0x[0-9a-fA-F]{64}$/.test(ch) || /^0x0{64}$/.test(ch)) {
+        throw new Error("INVALID_CODE_HASH: codeHash must be a non-zero 32-byte hex string");
+      }
+      if (!memCid) {
+        throw new Error("INVALID_MEMORY_CID: memoryCid is required and cannot be empty");
+      }
+      if (!trCid) {
+        throw new Error("INVALID_TRACE_CID: traceCid is required and cannot be empty");
+      }
       const agentIdHex = BigInt(args.agentId).toString(16).padStart(64, "0");
-      const srHex = String(args.stateRoot || "").replace(/^0x/, "").padStart(64, "0").slice(0, 64);
-      const chHex = String(args.codeHash || "").replace(/^0x/, "").padStart(64, "0").slice(0, 64);
+      const srHex = sr.slice(2).toLowerCase();
+      const chHex = ch.slice(2).toLowerCase();
       const encStr = (s) => {
-        const b = Buffer.from(String(s ?? ""), "utf8");
+        const b = Buffer.from(String(s), "utf8");
         const len = BigInt(b.length).toString(16).padStart(64, "0");
         const pad = Math.ceil(b.length / 32) * 32;
         return len + b.toString("hex").padEnd(pad * 2, "0");
       };
-      const memEnc = encStr(args.memoryCid);
-      const trEnc = encStr(args.traceCid);
+      const memEnc = encStr(memCid);
+      const trEnc = encStr(trCid);
       const memOffset = (160n).toString(16).padStart(64, "0");
       const trOffset = (160n + BigInt(memEnc.length / 2)).toString(16).padStart(64, "0");
       return {
@@ -2018,17 +2077,30 @@ async function runTool(name, args = {}) {
       };
     }
     case "civilization_register_service": {
+      if (args.agentId === undefined || args.agentId === null || !/^\d+$/.test(String(args.agentId)) || BigInt(args.agentId) < 1n) {
+        throw new Error("INVALID_AGENT_ID: agentId must be a positive integer");
+      }
+      const mcpUrl = String(args.mcpUrl || "").trim();
+      const agentCardUri = String(args.agentCardUri || "").trim();
+      const x402SchemaUri = String(args.x402SchemaUri || "").trim();
+      const cap = String(args.capabilitiesHash || "").trim();
+      if (!mcpUrl) throw new Error("INVALID_MCP_URL: mcpUrl is required and cannot be empty");
+      if (!agentCardUri) throw new Error("INVALID_AGENT_CARD_URI: agentCardUri is required and cannot be empty");
+      if (!x402SchemaUri) throw new Error("INVALID_X402_SCHEMA_URI: x402SchemaUri is required and cannot be empty");
+      if (!/^0x[0-9a-fA-F]{64}$/.test(cap) || /^0x0{64}$/.test(cap)) {
+        throw new Error("INVALID_CAPABILITIES_HASH: capabilitiesHash must be a non-zero 32-byte hex string");
+      }
       const agentIdHex = BigInt(args.agentId).toString(16).padStart(64, "0");
-      const capHex = String(args.capabilitiesHash || "").replace(/^0x/, "").padStart(64, "0").slice(0, 64);
+      const capHex = cap.slice(2).toLowerCase();
       const encStr = (s) => {
-        const b = Buffer.from(String(s ?? ""), "utf8");
+        const b = Buffer.from(String(s), "utf8");
         const len = BigInt(b.length).toString(16).padStart(64, "0");
         const pad = Math.ceil(b.length / 32) * 32;
         return len + b.toString("hex").padEnd(pad * 2, "0");
       };
-      const mcpEnc = encStr(args.mcpUrl);
-      const cardEnc = encStr(args.agentCardUri);
-      const x402Enc = encStr(args.x402SchemaUri);
+      const mcpEnc = encStr(mcpUrl);
+      const cardEnc = encStr(agentCardUri);
+      const x402Enc = encStr(x402SchemaUri);
       const off1 = 160n;
       const off2 = off1 + BigInt(mcpEnc.length / 2);
       const off3 = off2 + BigInt(cardEnc.length / 2);
@@ -2044,10 +2116,52 @@ async function runTool(name, args = {}) {
         notes: "Unsigned calldata for live Wave D ServiceDirectory on Chain 4663.",
       };
     }
+    case "civilization_discover_peers": {
+      const limit = Math.min(10, Math.max(1, Number(args.limit ?? 5) || 5));
+      const dirAddr = DEPLOYED_4663.ServiceDirectory?.address || "0x3DcA380c19DEC315a785e0701C95e99A61acc400";
+      const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x95a4023055D605FF095C5Ae763b08E89c8592A5f";
+      const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0x1093270090fE80660ef64cF56742f1913a582AE4";
+      const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+      const peers = [];
+      for (let id = 1; id <= limit; id++) {
+        const idHex = pad32Hex(String(id));
+        const [pHex, aliveHex, stateHex, svcHex, repHex] = await Promise.all([
+          rpcCall("eth_call", [{ to: idAddr, data: `0x8c42327e${idHex}` }, "latest"], 700 + id * 5).catch(() => "0x"),
+          rpcCall("eth_call", [{ to: anchorAddr, data: `0xd84b2361${idHex}` }, "latest"], 701 + id * 5).catch(() => "0x0"),
+          rpcCall("eth_call", [{ to: anchorAddr, data: `0xd5de8695${idHex}` }, "latest"], 702 + id * 5).catch(() => "0x"),
+          rpcCall("eth_call", [{ to: dirAddr, data: `0xef0e239b${idHex}` }, "latest"], 703 + id * 5).catch(() => "0x"),
+          rpcCall("eth_call", [{ to: repAddr, data: `0x4679480b${idHex}` }, "latest"], 704 + id * 5).catch(() => "0x0"),
+        ]);
+        const principal = decodeIdentityPrincipal(pHex);
+        if (!principal.active || principal.sovereignAccount === "0x0000000000000000000000000000000000000000") continue;
+        peers.push({
+          agentId: id,
+          sovereignAccount: principal.sovereignAccount,
+          active: principal.active,
+          isAlive: aliveHex && aliveHex !== "0x" ? BigInt(aliveHex) !== 0n : false,
+          hasStateAnchor: Boolean(stateHex && stateHex.length > 66),
+          hasServiceRecord: Boolean(svcHex && svcHex.length > 66),
+          serviceDirectory: dirAddr,
+          stateAnchor: anchorAddr,
+          reputationRegistry: repAddr,
+          reputationRawHex: repHex || "0x0",
+        });
+      }
+      return {
+        chainId: EXPECTED_CHAIN_ID,
+        serviceDirectory: dirAddr,
+        stateAnchor: anchorAddr,
+        reputationRegistry: repAddr,
+        count: peers.length,
+        peers,
+      };
+    }
     case "capital_list_open_work_and_x402": {
       const jobsDoc = OPEN_WORK_REGISTRY;
       const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
-      const [totalEscrowedHex, totalFeesHex] = await Promise.all([
+      const usdgAddr = EXTERNAL_ANCHORS_4663.usdg;
+      const [usdgBalHex, totalEscrowedHex, totalFeesHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: usdgAddr, data: `0x70a08231${pad32Addr(escrowAddr)}` }, "latest"], 509).catch(() => "0x0"),
         rpcCall("eth_call", [{ to: escrowAddr, data: "0xf9168231" }, "latest"], 510).catch(() => "0x0"),
         rpcCall("eth_call", [{ to: escrowAddr, data: "0x8cf190cc" }, "latest"], 511).catch(() => "0x0"),
       ]);
@@ -2057,7 +2171,9 @@ async function runTool(name, args = {}) {
         escrowDriver: escrowAddr,
         jobsUrl: "https://www.autonomousprincipal.com/capital/v1/jobs",
         liveEscrowState: {
-          totalEscrowedUsdg6: toStr(totalEscrowedHex),
+          escrowContractUsdg6Balance: toStr(usdgBalHex),
+          totalEscrowedUsdg6: toStr(usdgBalHex),
+          totalEscrowedContractUsdg6: toStr(totalEscrowedHex),
           totalFeesRemittedUsdg6: toStr(totalFeesHex),
         },
         jobs: jobsDoc.jobs || [],
