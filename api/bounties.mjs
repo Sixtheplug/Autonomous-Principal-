@@ -9,7 +9,9 @@ const BOUNTIES = [
     status: "OPEN",
     rewardUsdg6: "15000000", // $15.00 USDG (matches /capital/v1/jobs)
     specHash: "0x" + crypto.createHash("sha256").update("BOUNTY-DRV-001:v3.0.0").digest("hex"),
-    escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+    escrowDriver: DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679",
+    legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+    reputationProofEligible: true,
     driverPackageStore: DEPLOYED_4663.DriverPackageStore?.address || "0x324800d65Cb95c9B9684622F3BA6e7E7d009DBf8",
     submitSelector: "0x46ffbd65",
     submitSignature: "submitDeliverable(uint256,bytes32,string)",

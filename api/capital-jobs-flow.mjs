@@ -129,8 +129,10 @@ export default async function handler(req, res) {
   const action = String(req.query?.action || url.pathname.split("/").pop() || "deliverables").toLowerCase();
 
   if (action === "deliverables") {
-    const [escrowBalHex, vaultEthHex, stipendWeiHex, minClaimHex] = await Promise.all([
+    const ESCROW_V2 = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679";
+    const [escrowV1BalHex, escrowV2BalHex, vaultEthHex, stipendWeiHex, minClaimHex] = await Promise.all([
       rpcCall("eth_call", [{ to: USDG, data: `0x70a08231${padAddr(ESCROW_V1)}` }, "latest"], 1).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: USDG, data: `0x70a08231${padAddr(ESCROW_V2)}` }, "latest"], 5).catch(() => "0x0"),
       rpcCall("eth_getBalance", [STAGE0_VAULT, "latest"], 2).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: STAGE0_VAULT, data: "0x95470227" }, "latest"], 3).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: STAGE0_VAULT, data: "0x7b8a5e27" }, "latest"], 4).catch(() => "0x0"),
@@ -139,10 +141,15 @@ export default async function handler(req, res) {
       ok: true,
       action: "deliverables",
       chainId: EXPECTED_CHAIN_ID,
-      escrowDriver: ESCROW_V1,
+      escrowDriver: ESCROW_V2,
+      escrowDriverV2: ESCROW_V2,
+      legacyEscrowDriverV1: ESCROW_V1,
+      reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0",
       stage0StipendVault: STAGE0_VAULT,
       liveEscrowState: {
-        totalEscrowedUsdg6: toBig(escrowBalHex).toString(),
+        escrowV2Usdg6: toBig(escrowV2BalHex).toString(),
+        legacyEscrowV1Usdg6: toBig(escrowV1BalHex).toString(),
+        totalEscrowedUsdg6: (toBig(escrowV1BalHex) + toBig(escrowV2BalHex)).toString(),
         vaultEthBalanceWei: toBig(vaultEthHex).toString(),
         stipendWei: toBig(stipendWeiHex).toString(),
         minClaimableUsdg6: toBig(minClaimHex).toString(),

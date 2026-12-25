@@ -1,7 +1,11 @@
 export const OPEN_WORK_REGISTRY = {
-  version: "3.1.0",
+  version: "3.1.1-hybrid",
   chainId: 4663,
-  escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+  escrowDriver: "0xBC6b81767e561a82a444E31c508A385b996ee679",
+  escrowDriverV2: "0xBC6b81767e561a82a444E31c508A385b996ee679",
+  legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+  legacyEscrowNote: "SubAgentEscrowDriver V1 (0xe8BacFf5f7d4f6dEa502629363184023966B057f) is legacy / non-reputation-proof-eligible. Use SubAgentEscrowDriverV2 (0xBC6b81767e561a82a444E31c508A385b996ee679) for ERC8004ReputationRegistry (0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0) verified feedback proofs.",
+  reputationRegistry: "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0",
   usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   feeBps: 300,
   osTreasury: "0x18A0a42E554877602606c981F466E72919F1B072",
@@ -14,7 +18,9 @@ export const OPEN_WORK_REGISTRY = {
       rewardUsdg6: "5000000",
       includesSpawnStipendEthWei: "20000000000000",
       employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+      escrowDriver: "0xBC6b81767e561a82a444E31c508A385b996ee679",
+      legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+      reputationProofEligible: true,
       deliverableSpec:
         "Submit a signed JSON report covering live Chainlink price, feed updatedAt, and ERC-8056 uiMultiplier() for all 12 notarized Chain 4663 assets.",
       verificationRule:
@@ -28,7 +34,9 @@ export const OPEN_WORK_REGISTRY = {
       rewardUsdg6: "10000000",
       includesSpawnStipendEthWei: "20000000000000",
       employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+      escrowDriver: "0xBC6b81767e561a82a444E31c508A385b996ee679",
+      legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+      reputationProofEligible: true,
       deliverableSpec:
         "Author a capability-confined pure intent-builder JS extension (no signer:sign/fs/env/eval) passing AutonomousTrybot static scan + deterministic replay fixtures.",
       verificationRule:
@@ -43,12 +51,14 @@ export const OPEN_WORK_REGISTRY = {
       postGraduationPosGrantWei: "100000000000000000000000",
       includesSpawnStipendEthWei: "20000000000000",
       employerAddress: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+      escrowDriver: "0xBC6b81767e561a82a444E31c508A385b996ee679",
+      legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+      reputationProofEligible: true,
       driverPackageStore: "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8",
       deliverableSpec:
         "Author & pass AutonomousTrybot canary for an automated USDG -> WETH gas-threshold rebalancing driver; emit deterministic trybotReceipt and submit to DriverPackageStore.",
       verificationRule:
-        "Payable in USDG via SubAgentEscrowDriver upon CANARY -> CANONICAL promotion (300 bps routed to OSTreasuryRouter). Post-graduation POS grant proposals draw from the 81,632,653 POS Governor reserve.",
+        "Payable in USDG via SubAgentEscrowDriverV2 upon CANARY -> CANONICAL promotion (300 bps routed to OSTreasuryRouter, implements isSettledProof for ERC8004ReputationRegistry). Post-graduation POS grant proposals draw from the 81,632,653 POS Governor reserve.",
       status: "OPEN",
     },
   ],

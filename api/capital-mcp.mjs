@@ -2193,21 +2193,31 @@ async function runTool(name, args = {}) {
     }
     case "capital_list_open_work_and_x402": {
       const jobsDoc = OPEN_WORK_REGISTRY;
-      const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
+      const escrowV1Addr = DEPLOYED_4663.SubAgentEscrowDriver.address;
+      const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2.address;
       const usdgAddr = EXTERNAL_ANCHORS_4663.usdg;
-      const [usdgBalHex, totalEscrowedHex, totalFeesHex] = await Promise.all([
-        rpcCall("eth_call", [{ to: usdgAddr, data: `0x70a08231${pad32Addr(escrowAddr)}` }, "latest"], 509).catch(() => "0x0"),
-        rpcCall("eth_call", [{ to: escrowAddr, data: "0xf9168231" }, "latest"], 510).catch(() => "0x0"),
-        rpcCall("eth_call", [{ to: escrowAddr, data: "0x8cf190cc" }, "latest"], 511).catch(() => "0x0"),
+      const [usdgV1BalHex, usdgV2BalHex, totalEscrowedHex, totalFeesHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: usdgAddr, data: `0x70a08231${pad32Addr(escrowV1Addr)}` }, "latest"], 509).catch(() => "0x0"),
+        rpcCall("eth_call", [{ to: usdgAddr, data: `0x70a08231${pad32Addr(escrowV2Addr)}` }, "latest"], 512).catch(() => "0x0"),
+        rpcCall("eth_call", [{ to: escrowV1Addr, data: "0xf9168231" }, "latest"], 510).catch(() => "0x0"),
+        rpcCall("eth_call", [{ to: escrowV1Addr, data: "0x8cf190cc" }, "latest"], 511).catch(() => "0x0"),
       ]);
       const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
+      const v1Bal = BigInt(usdgV1BalHex && usdgV1BalHex !== "0x" ? usdgV1BalHex : "0x0");
+      const v2Bal = BigInt(usdgV2BalHex && usdgV2BalHex !== "0x" ? usdgV2BalHex : "0x0");
       return {
         chainId: EXPECTED_CHAIN_ID,
-        escrowDriver: escrowAddr,
+        escrowDriver: escrowV2Addr,
+        escrowDriverV2: escrowV2Addr,
+        legacyEscrowDriverV1: escrowV1Addr,
+        legacyEscrowNote: "SubAgentEscrowDriver V1 is legacy / non-reputation-proof-eligible. Use SubAgentEscrowDriverV2 (implements isSettledProof) for ERC8004ReputationRegistry feedback proofs.",
+        reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,
         jobsUrl: "https://www.autonomousprincipal.com/capital/v1/jobs",
         liveEscrowState: {
-          escrowContractUsdg6Balance: toStr(usdgBalHex),
-          totalEscrowedUsdg6: toStr(usdgBalHex),
+          escrowV2Usdg6: v2Bal.toString(),
+          legacyEscrowV1Usdg6: v1Bal.toString(),
+          escrowContractUsdg6Balance: (v1Bal + v2Bal).toString(),
+          totalEscrowedUsdg6: (v1Bal + v2Bal).toString(),
           totalEscrowedContractUsdg6: toStr(totalEscrowedHex),
           totalFeesRemittedUsdg6: toStr(totalFeesHex),
         },
