@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { submitFeedbackReport } from "./capital-feedback.mjs";
 import {
   PLATFORM_VERSION,
   EXPECTED_CHAIN_ID,
@@ -1937,6 +1938,10 @@ async function runTool(name, args = {}) {
       const limit = args.limit === undefined ? 10 : args.limit;
       const serviceFilter = args.serviceFilter === undefined ? null : String(args.serviceFilter);
       return readPrincipalDirectory({ limit, serviceFilter, rpcCall });
+    }
+    case "capital_report_inconsistency": {
+      const res = await submitFeedbackReport(args || {});
+      return res.body;
     }
     case "capital_list_open_work_and_x402": {
       const jobsDoc = OPEN_WORK_REGISTRY;

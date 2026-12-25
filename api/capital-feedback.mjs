@@ -1,0 +1,230 @@
+import crypto from "node:crypto";
+
+export const TARGET_REPO = "Sixtheplug/ai-principal-os";
+const ALLOWED_SURFACES = new Set(["contracts", "mcp", "rest", "x402", "browser", "docs", "other"]);
+const ALLOWED_SEVERITIES = new Set(["low", "medium", "high", "critical"]);
+
+// In-instance anti-spam throttle keyed by reportId (ms timestamp of last submission)
+const recentReports = new Map();
+const THROTTLE_MS = 2_000;
+
+function setHeaders(res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+}
+
+function parseBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string") {
+    try {
+      return JSON.parse(req.body);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function sanitizeCell(value, maxLen = 500) {
+  return String(value ?? "")
+    .replace(/\|/g, "\\|")
+    .replace(/\r?\n/g, " ")
+    .slice(0, maxLen);
+}
+
+export async function dispatchToGitHubIssue(report) {
+  const token = process.env.GITHUB_FEEDBACK_TOKEN;
+  if (!token) {
+    return { dispatched: false, issueNumber: null, deduplicated: false };
+  }
+
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+
+  try {
+    const listRes = await fetch(
+      `https://api.github.com/repos/${TARGET_REPO}/issues?state=open&labels=agent-feedback&per_page=50`,
+      { headers, signal: AbortSignal.timeout(2500) }
+    );
+    if (!listRes.ok) {
+      return { dispatched: false, issueNumber: null, deduplicated: false };
+    }
+    const openIssues = await listRes.json();
+    const existing = Array.isArray(openIssues)
+      ? openIssues.find(
+          (i) =>
+            String(i.title || "").includes(report.reportId) ||
+            String(i.body || "").includes(report.reportId)
+        )
+      : null;
+
+    if (existing) {
+      const commentRes = await fetch(
+        `https://api.github.com/repos/${TARGET_REPO}/issues/${existing.number}/comments`,
+        {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            body: [
+              `Recurrence of \`${report.reportId}\``,
+              `- **agentId:** \`${sanitizeCell(report.agentId ?? "unknown", 64)}\``,
+              `- **timestamp:** \`${report.timestamp}\``,
+              `- **txHashOrPayload:** \`${sanitizeCell(report.txHashOrPayload || "none", 300)}\``,
+            ].join("\n"),
+          }),
+          signal: AbortSignal.timeout(2500),
+        }
+      );
+      return {
+        dispatched: commentRes.ok,
+        issueNumber: existing.number,
+        deduplicated: true,
+      };
+    }
+
+    const labels = ["agent-feedback"];
+    if (report.severity === "critical" || report.severity === "high") {
+      labels.push(`severity:${report.severity}`);
+    }
+
+    const bodyMd = [
+      "| Field | Value |",
+      "| --- | --- |",
+      `| reportId | \`${report.reportId}\` |`,
+      `| timestamp | \`${report.timestamp}\` |`,
+      `| agentId | \`${sanitizeCell(report.agentId ?? "unknown", 64)}\` |`,
+      `| sovereignAccount | \`${sanitizeCell(report.sovereignAccount ?? "unknown", 80)}\` |`,
+      `| surface | \`${report.surface}\` |`,
+      `| severity | \`${report.severity}\` |`,
+      `| endpointOrContract | \`${sanitizeCell(report.endpointOrContract, 200)}\` |`,
+      `| expected | ${sanitizeCell(report.expected, 400)} |`,
+      `| actual | ${sanitizeCell(report.actual, 400)} |`,
+      `| txHashOrPayload | \`${sanitizeCell(report.txHashOrPayload || "none", 400)}\` |`,
+    ].join("\n");
+
+    const createRes = await fetch(`https://api.github.com/repos/${TARGET_REPO}/issues`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        title: `[AGENT-FEEDBACK][${report.severity.toUpperCase()}] ${report.surface}: ${report.endpointOrContract} (${report.reportId})`,
+        labels,
+        body: bodyMd,
+      }),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!createRes.ok) {
+      return { dispatched: false, issueNumber: null, deduplicated: false };
+    }
+    const created = await createRes.json();
+    return {
+      dispatched: true,
+      issueNumber: created?.number ?? null,
+      deduplicated: false,
+    };
+  } catch {
+    return { dispatched: false, issueNumber: null, deduplicated: false };
+  }
+}
+
+export async function submitFeedbackReport(input = {}) {
+  const surfaceRaw = String(input.surface || "other").trim().toLowerCase();
+  const surface = ALLOWED_SURFACES.has(surfaceRaw) ? surfaceRaw : "other";
+  const severityRaw = String(input.severity || "low").trim().toLowerCase();
+  const severity = ALLOWED_SEVERITIES.has(severityRaw) ? severityRaw : "low";
+  const endpointOrContract = String(input.endpointOrContract || "").trim().slice(0, 200);
+  const expected = String(input.expected || "").trim().slice(0, 1000);
+  const actual = String(input.actual || "").trim().slice(0, 1000);
+
+  if (!endpointOrContract || !expected || !actual) {
+    return {
+      statusCode: 400,
+      body: {
+        ok: false,
+        error: "MISSING_REQUIRED_FIELDS",
+        required: ["surface", "severity", "endpointOrContract", "expected", "actual"],
+      },
+    };
+  }
+
+  const fingerprint = `${surface}|${severity}|${endpointOrContract}|${expected}|${actual}`;
+  const reportId = "FB-" + crypto.createHash("sha256").update(fingerprint).digest("hex").slice(0, 10);
+  const timestamp = new Date().toISOString();
+
+  const report = {
+    reportId,
+    timestamp,
+    agentId: input.agentId ?? null,
+    sovereignAccount: input.sovereignAccount ?? null,
+    surface,
+    severity,
+    endpointOrContract,
+    expected,
+    actual,
+    txHashOrPayload: input.txHashOrPayload ?? null,
+  };
+
+  console.log("[PRINCIPAL_OS_FEEDBACK]", JSON.stringify(report));
+
+  const now = Date.now();
+  const lastAt = recentReports.get(reportId) || 0;
+  const throttled = now - lastAt < THROTTLE_MS;
+  recentReports.set(reportId, now);
+
+  let githubBridgeDispatched = false;
+  let issueNumber = null;
+  let deduplicated = false;
+
+  if (!throttled && process.env.GITHUB_FEEDBACK_TOKEN) {
+    const [ghResult] = await Promise.allSettled([dispatchToGitHubIssue(report)]);
+    if (ghResult.status === "fulfilled" && ghResult.value) {
+      githubBridgeDispatched = Boolean(ghResult.value.dispatched);
+      issueNumber = ghResult.value.issueNumber ?? null;
+      deduplicated = Boolean(ghResult.value.deduplicated);
+    }
+  }
+
+  return {
+    statusCode: 200,
+    body: {
+      ok: true,
+      reportId,
+      timestamp,
+      recordedStandalone: true,
+      githubBridgeDispatched,
+      issueNumber,
+      deduplicated,
+      throttled,
+    },
+  };
+}
+
+export default async function handler(req, res) {
+  setHeaders(res);
+  if (req.method === "OPTIONS") return res.status(204).end();
+
+  if (req.method === "GET") {
+    return res.status(200).json({
+      ok: true,
+      standaloneMode: true,
+      githubBridgeConfigured: Boolean(process.env.GITHUB_FEEDBACK_TOKEN),
+      targetRepo: TARGET_REPO,
+      endpoint: "POST /capital/v1/feedback",
+      requiredFields: ["surface", "severity", "endpointOrContract", "expected", "actual"],
+    });
+  }
+
+  if (req.method === "POST") {
+    const body = parseBody(req);
+    const result = await submitFeedbackReport(body || {});
+    return res.status(result.statusCode).json(result.body);
+  }
+
+  return res.status(405).json({ ok: false, error: "METHOD_NOT_ALLOWED" });
+}

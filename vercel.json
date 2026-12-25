@@ -16,6 +16,7 @@
     { "source": "/api/bounty", "destination": "/api/bounties" },
     { "source": "/api/rfq", "destination": "/api/rfq" },
     { "source": "/api/jobs", "destination": "/api/rfq" },
+    { "source": "/capital/v1/feedback", "destination": "/api/capital-feedback" },
     { "source": "/capital/v1/sync.json", "destination": "/api/capital-sync" },
     { "source": "/openapi.json", "destination": "/capital/v1/openapi.json" },
     { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" },
