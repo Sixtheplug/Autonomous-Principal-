@@ -5,7 +5,7 @@
   "chainId": 4663,
   "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-  "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357",
+  "osTreasury": "0x18A0a42E554877602606c981F466E72919F1B072",
   "feeBps": 300,
   "splitModel": "97% principal payTo / 3% OSTreasuryRouter (bytecode-aligned ceiling fee)",
   "endpoints": [
@@ -17,7 +17,7 @@
       "principalNetUsdg6": "9700",
       "osTreasuryUsdg6": "300",
       "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357"
+      "osTreasury": "0x18A0a42E554877602606c981F466E72919F1B072"
     },
     {
       "path": "/api/x402/principal-audit",
@@ -27,7 +27,7 @@
       "principalNetUsdg6": "19400",
       "osTreasuryUsdg6": "600",
       "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357"
+      "osTreasury": "0x18A0a42E554877602606c981F466E72919F1B072"
     },
     {
       "path": "/api/x402/rpc",
@@ -37,7 +37,7 @@
       "principalNetUsdg6": "4850",
       "osTreasuryUsdg6": "150",
       "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357",
+      "osTreasury": "0x18A0a42E554877602606c981F466E72919F1B072",
       "allowedMethods": [
         "eth_blockNumber",
         "eth_chainId",
@@ -56,7 +56,7 @@
       "principalNetUsdg6": "4850",
       "osTreasuryUsdg6": "150",
       "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357"
+      "osTreasury": "0x18A0a42E554877602606c981F466E72919F1B072"
     },
     {
       "path": "/v1/chat/completions",

@@ -3,7 +3,7 @@ import { recoverEip191Signer } from "./_crypto.mjs";
 import { EXPECTED_CHAIN_ID, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 
-const V30_OS_TREASURY = "0x7ADc3340B0e60718ff5EfcF94887623f63c33357";
+const V30_OS_TREASURY = "0x18A0a42E554877602606c981F466E72919F1B072";
 const ONLINE_PROVIDERS = [
   {
     agentId: 1,

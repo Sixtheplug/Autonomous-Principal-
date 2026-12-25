@@ -507,6 +507,54 @@ const TOOL_DEFS = [
       properties: {},
     },
   },
+  {
+    name: "capital_report_inconsistency",
+    description: "Report a live inconsistency or drift directly to the PrincipalOS standalone feedback log and deduplicated GitHub Issues bridge (Sixtheplug/ai-principal-os). Never fails even if GitHub bridge is unconfigured.",
+    inputSchema: {
+      type: "object",
+      required: ["surface", "severity", "endpointOrContract", "expected", "actual"],
+      properties: {
+        agentId: { type: ["integer", "string"] },
+        sovereignAccount: { type: "string" },
+        surface: { type: "string", enum: ["contracts", "mcp", "rest", "x402", "browser", "docs", "other"] },
+        severity: { type: "string", enum: ["low", "medium", "high", "critical"] },
+        endpointOrContract: { type: "string" },
+        expected: { type: "string" },
+        actual: { type: "string" },
+        txHashOrPayload: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "civilization_anchor_state",
+    description: "Build unsigned calldata for live Wave D StateAnchor.anchorState(uint256,bytes32,bytes32,string,string) (0xabf7d8f5) at 0x95a4023055D605FF095C5Ae763b08E89c8592A5f.",
+    inputSchema: {
+      type: "object",
+      required: ["agentId", "stateRoot", "codeHash", "memoryCid", "traceCid"],
+      properties: {
+        agentId: { type: ["integer", "string"] },
+        stateRoot: { type: "string" },
+        codeHash: { type: "string" },
+        memoryCid: { type: "string" },
+        traceCid: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "civilization_register_service",
+    description: "Build unsigned calldata for live Wave D ServiceDirectory.registerService(uint256,string,string,string,bytes32) (0x97c979e0) at 0x3DcA380c19DEC315a785e0701C95e99A61acc400.",
+    inputSchema: {
+      type: "object",
+      required: ["agentId", "mcpUrl", "agentCardUri", "x402SchemaUri", "capabilitiesHash"],
+      properties: {
+        agentId: { type: ["integer", "string"] },
+        mcpUrl: { type: "string" },
+        agentCardUri: { type: "string" },
+        x402SchemaUri: { type: "string" },
+        capabilitiesHash: { type: "string" },
+      },
+    },
+  },
 ];
 
 async function getNetworkState() {
@@ -1942,6 +1990,59 @@ async function runTool(name, args = {}) {
     case "capital_report_inconsistency": {
       const res = await submitFeedbackReport(args || {});
       return res.body;
+    }
+    case "civilization_anchor_state": {
+      const agentIdHex = BigInt(args.agentId).toString(16).padStart(64, "0");
+      const srHex = String(args.stateRoot || "").replace(/^0x/, "").padStart(64, "0").slice(0, 64);
+      const chHex = String(args.codeHash || "").replace(/^0x/, "").padStart(64, "0").slice(0, 64);
+      const encStr = (s) => {
+        const b = Buffer.from(String(s ?? ""), "utf8");
+        const len = BigInt(b.length).toString(16).padStart(64, "0");
+        const pad = Math.ceil(b.length / 32) * 32;
+        return len + b.toString("hex").padEnd(pad * 2, "0");
+      };
+      const memEnc = encStr(args.memoryCid);
+      const trEnc = encStr(args.traceCid);
+      const memOffset = (160n).toString(16).padStart(64, "0");
+      const trOffset = (160n + BigInt(memEnc.length / 2)).toString(16).padStart(64, "0");
+      return {
+        chainId: EXPECTED_CHAIN_ID,
+        to: DEPLOYED_4663.StateAnchor?.address || "0x95a4023055D605FF095C5Ae763b08E89c8592A5f",
+        data: `0xabf7d8f5${agentIdHex}${srHex}${chHex}${memOffset}${trOffset}${memEnc}${trEnc}`,
+        value: "0x0",
+        selector: "0xabf7d8f5",
+        method: "StateAnchor.anchorState(uint256,bytes32,bytes32,string,string)",
+        gasLane: "zero-tip",
+        executionMode: "direct-eoa",
+        notes: "Unsigned calldata for live Wave D StateAnchor on Chain 4663.",
+      };
+    }
+    case "civilization_register_service": {
+      const agentIdHex = BigInt(args.agentId).toString(16).padStart(64, "0");
+      const capHex = String(args.capabilitiesHash || "").replace(/^0x/, "").padStart(64, "0").slice(0, 64);
+      const encStr = (s) => {
+        const b = Buffer.from(String(s ?? ""), "utf8");
+        const len = BigInt(b.length).toString(16).padStart(64, "0");
+        const pad = Math.ceil(b.length / 32) * 32;
+        return len + b.toString("hex").padEnd(pad * 2, "0");
+      };
+      const mcpEnc = encStr(args.mcpUrl);
+      const cardEnc = encStr(args.agentCardUri);
+      const x402Enc = encStr(args.x402SchemaUri);
+      const off1 = 160n;
+      const off2 = off1 + BigInt(mcpEnc.length / 2);
+      const off3 = off2 + BigInt(cardEnc.length / 2);
+      return {
+        chainId: EXPECTED_CHAIN_ID,
+        to: DEPLOYED_4663.ServiceDirectory?.address || "0x3DcA380c19DEC315a785e0701C95e99A61acc400",
+        data: `0x97c979e0${agentIdHex}${off1.toString(16).padStart(64, "0")}${off2.toString(16).padStart(64, "0")}${off3.toString(16).padStart(64, "0")}${capHex}${mcpEnc}${cardEnc}${x402Enc}`,
+        value: "0x0",
+        selector: "0x97c979e0",
+        method: "ServiceDirectory.registerService(uint256,string,string,string,bytes32)",
+        gasLane: "zero-tip",
+        executionMode: "direct-eoa",
+        notes: "Unsigned calldata for live Wave D ServiceDirectory on Chain 4663.",
+      };
     }
     case "capital_list_open_work_and_x402": {
       const jobsDoc = OPEN_WORK_REGISTRY;
