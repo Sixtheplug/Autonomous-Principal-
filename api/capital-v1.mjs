@@ -144,12 +144,15 @@ export default async function handler(req, res) {
           const empUsdg = toBig(empUsdgHex);
           const empAgentId = Number(toBig(empIdHex));
           const fundingStatus = escrowUsdg >= reward
-            ? "ESCROW_FUNDED"
-            : empUsdg >= reward
-              ? "EMPLOYER_FUNDED_UNESCROWED"
-              : "UNFUNDED_PLEDGE";
+            ? "FUNDED"
+            : escrowUsdg > 0n
+              ? "PARTIALLY_FUNDED"
+              : empUsdg >= reward
+                ? "EMPLOYER_FUNDED_UNESCROWED"
+                : "UNFUNDED";
           return {
             ...job,
+            employerAgentId: empAgentId >= 1 ? empAgentId : null,
             fundingStatus,
             escrowUsdgBalance6: escrowUsdg.toString(),
             employerUsdgBalance6: empUsdg.toString(),

@@ -1,0 +1,82 @@
+{
+  "version": "3.1.0",
+  "chainId": 4663,
+  "caip2": "eip155:4663",
+  "gasLane": "maxPriorityFeePerGas=0",
+  "factory": "0xE9E1955C822B847424af29771982f55715a93C6B",
+  "teeAttestationValidator": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+  "governor": "0xdff1b887181f516e4994464b3397DAf7F730D989",
+  "approvedMrtdV2": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
+  "activeV31Principals": [
+    {
+      "agentId": 1,
+      "sovereignAccount": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
+      "kernelAddress": "0x93b17f15E94fd6E4B406a8Bd11592a69B3FACc57",
+      "isEip1167Clone": true,
+      "isAttested": true,
+      "evolutionWeight": "1",
+      "agentUri": "https://www.autonomousprincipal.com/capital/v1/principals/reason.json"
+    },
+    {
+      "agentId": 2,
+      "sovereignAccount": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba",
+      "kernelAddress": "0xb784368541D014929C5D4e4d6d129CaE624AB884",
+      "isEip1167Clone": true,
+      "isAttested": true,
+      "evolutionWeight": "0",
+      "agentUri": "https://www.autonomousprincipal.com/capital/v1/principals/think/registration.json"
+    }
+  ],
+  "legacyPrincipalsPendingSelfMigration": [
+    {
+      "label": "v2.2.2 Principal #1",
+      "sovereignAccount": "0x89d6b57d33CCE693Ee5f3D66f95cD4f626D633F8",
+      "agentUri": "https://www.autonomousprincipal.com/capital/v1/principals/reason.json",
+      "status": "PENDING_SELF_MIGRATION",
+      "spawnTx": {
+        "chainId": 4663,
+        "to": "0xE9E1955C822B847424af29771982f55715a93C6B",
+        "value": "0",
+        "maxPriorityFeePerGas": "0",
+        "method": "spawnPrincipal(address,uint256,string)",
+        "data": "0x08b1bb1300000000000000000000000089d6b57d33cce693ee5f3d66f95cd4f626d633f800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004568747470733a2f2f7777772e6175746f6e6f6d6f75737072696e636970616c2e636f6d2f6361706974616c2f76312f7072696e636970616c732f726561736f6e2e6a736f6e000000000000000000000000000000000000000000000000000000"
+      },
+      "attestTxTemplate": {
+        "chainId": 4663,
+        "to": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+        "value": "0",
+        "maxPriorityFeePerGas": "0",
+        "method": "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
+        "mrtd": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
+        "quoteHash": "0x93d71e2f99ac415daf4ec27720c41faa4a72d985376723b619d2dddd18eac082",
+        "note": "Replace agentId word[0] with returned agentId and issuedAt word[3] with current block.timestamp",
+        "dataTemplate": "0x980dbf030000000000000000000000000000000000000000000000000000000000000000b9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee93d71e2f99ac415daf4ec27720c41faa4a72d985376723b619d2dddd18eac082000000000000000000000000000000000000000000000000000000006b2de8b6"
+      }
+    },
+    {
+      "label": "v2.2.2 Principal #2",
+      "sovereignAccount": "0xB9F78Fa0cCac2E03fe5f1A9e637FdD0C152bBa90",
+      "agentUri": "https://www.autonomousprincipal.com/capital/v1/principals/think/registration.json",
+      "status": "PENDING_SELF_MIGRATION",
+      "spawnTx": {
+        "chainId": 4663,
+        "to": "0xE9E1955C822B847424af29771982f55715a93C6B",
+        "value": "0",
+        "maxPriorityFeePerGas": "0",
+        "method": "spawnPrincipal(address,uint256,string)",
+        "data": "0x08b1bb13000000000000000000000000b9f78fa0ccac2e03fe5f1a9e637fdd0c152bba900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000005168747470733a2f2f7777772e6175746f6e6f6d6f75737072696e636970616c2e636f6d2f6361706974616c2f76312f7072696e636970616c732f7468696e6b2f726567697374726174696f6e2e6a736f6e000000000000000000000000000000"
+      },
+      "attestTxTemplate": {
+        "chainId": 4663,
+        "to": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+        "value": "0",
+        "maxPriorityFeePerGas": "0",
+        "method": "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
+        "mrtd": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
+        "quoteHash": "0x93d71e2f99ac415daf4ec27720c41faa4a72d985376723b619d2dddd18eac082",
+        "note": "Replace agentId word[0] with returned agentId and issuedAt word[3] with current block.timestamp",
+        "dataTemplate": "0x980dbf030000000000000000000000000000000000000000000000000000000000000000b9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee93d71e2f99ac415daf4ec27720c41faa4a72d985376723b619d2dddd18eac082000000000000000000000000000000000000000000000000000000006b2de8b6"
+      }
+    }
+  ]
+}
