@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { verifyMessage } from "ethers";
+import { recoverEip191Signer } from "./_crypto.mjs";
 import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663 } from "./_contracts.mjs";
 
 const BOUNTIES = [
@@ -48,7 +48,7 @@ async function fetchSovereignAccount(agentId) {
       jsonrpc: "2.0",
       id: 1,
       method: "eth_call",
-      params: [{ to: registry, data: `0x46b06f7e${idHex}` }, "latest"],
+      params: [{ to: registry, data: `0x8c42327e${idHex}` }, "latest"],
     }),
   });
   if (!res.ok) return null;

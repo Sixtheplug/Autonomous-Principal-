@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { verifyMessage } from "ethers";
+import { recoverEip191Signer } from "./_crypto.mjs";
 import { EXPECTED_CHAIN_ID, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
 import { OPEN_JOBS } from "./_jobs.mjs";
 
