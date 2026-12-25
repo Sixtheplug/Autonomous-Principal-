@@ -1,0 +1,76 @@
+{
+  "x402Version": 2,
+  "version": "3.0.0",
+  "network": "eip155:4663",
+  "chainId": 4663,
+  "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+  "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
+  "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357",
+  "feeBps": 300,
+  "splitModel": "97% principal payTo / 3% OSTreasuryRouter (bytecode-aligned ceiling fee)",
+  "endpoints": [
+    {
+      "path": "/api/x402/market-snapshot",
+      "method": "GET/POST",
+      "mode": "hosted-live",
+      "amountUsdg6": "10000",
+      "principalNetUsdg6": "9700",
+      "osTreasuryUsdg6": "300",
+      "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
+      "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357"
+    },
+    {
+      "path": "/api/x402/principal-audit",
+      "method": "GET/POST",
+      "mode": "hosted-live",
+      "amountUsdg6": "20000",
+      "principalNetUsdg6": "19400",
+      "osTreasuryUsdg6": "600",
+      "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
+      "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357"
+    },
+    {
+      "path": "/api/x402/rpc",
+      "method": "POST",
+      "mode": "hosted-live",
+      "amountUsdg6": "5000",
+      "principalNetUsdg6": "4850",
+      "osTreasuryUsdg6": "150",
+      "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
+      "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357",
+      "allowedMethods": [
+        "eth_blockNumber",
+        "eth_chainId",
+        "eth_call",
+        "eth_getBalance",
+        "eth_getTransactionReceipt",
+        "eth_getCode",
+        "eth_gasPrice"
+      ]
+    },
+    {
+      "path": "/v1/rpc",
+      "method": "POST",
+      "mode": "hosted-live",
+      "amountUsdg6": "5000",
+      "principalNetUsdg6": "4850",
+      "osTreasuryUsdg6": "150",
+      "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
+      "osTreasury": "0x7ADc3340B0e60718ff5EfcF94887623f63c33357"
+    },
+    {
+      "path": "/v1/chat/completions",
+      "method": "POST",
+      "mode": "self-hosted-gateway",
+      "clientRepo": "https://github.com/Sixtheplug/ai-principal-browser",
+      "command": "npm run gateway:compute"
+    },
+    {
+      "path": "/v1/compute/jobs",
+      "method": "POST",
+      "mode": "self-hosted-gateway",
+      "clientRepo": "https://github.com/Sixtheplug/ai-principal-browser",
+      "command": "npm run gateway:compute"
+    }
+  ]
+}

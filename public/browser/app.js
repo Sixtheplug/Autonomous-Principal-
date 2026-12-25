@@ -424,3 +424,51 @@ document.getElementById("aside-refresh-btn")?.addEventListener("click", loadTele
 renderActiveTab();
 loadTelemetry();
 setInterval(loadTelemetry, 15_000);
+
+// Live MCP & Rail Playground (read-only)
+(() => {
+  const out = document.getElementById("pg-output");
+  const toolInput = document.getElementById("pg-tool-input");
+  const runBtn = document.getElementById("pg-run-btn");
+  if (!out) return;
+
+  async function showJson(label, promise) {
+    out.textContent = `Loading ${label}...`;
+    try {
+      const data = await promise;
+      out.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      out.textContent = `ERROR (${label}): ${err?.message || err}`;
+    }
+  }
+
+  async function callMcpTool(name, args = {}) {
+    const res = await fetch("/capital/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: Date.now(),
+        method: "tools/call",
+        params: { name, arguments: args },
+      }),
+    });
+    return res.json();
+  }
+
+  document.querySelectorAll("[data-pg]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const kind = btn.getAttribute("data-pg");
+      if (kind === "x402") showJson("/.well-known/x402-compute.json", fetch("/.well-known/x402-compute.json").then((r) => r.json()));
+      else if (kind === "bounties") showJson("/api/bounties", fetch("/api/bounties").then((r) => r.json()));
+      else if (kind === "jobs") showJson("/api/jobs", fetch("/api/jobs").then((r) => r.json()));
+      else if (kind === "services") showJson("browser_list_principal_services", callMcpTool("browser_list_principal_services"));
+    });
+  });
+
+  runBtn?.addEventListener("click", () => {
+    const name = String(toolInput?.value || "").trim();
+    if (!name) return;
+    showJson(`MCP:${name}`, callMcpTool(name));
+  });
+})();

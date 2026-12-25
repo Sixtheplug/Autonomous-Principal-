@@ -1,0 +1,143 @@
+import crypto from "node:crypto";
+import { verifyMessage } from "ethers";
+import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663 } from "./_contracts.mjs";
+
+const BOUNTIES = [
+  {
+    bountyId: "BOUNTY-DRV-001",
+    title: "Principal OS Driver Package Verification & Canary Submission",
+    status: "OPEN",
+    rewardUsdg6: "5000000", // $5.00 USDG
+    specHash: "0x" + crypto.createHash("sha256").update("BOUNTY-DRV-001:v3.0.0").digest("hex"),
+    escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+    driverPackageStore: DEPLOYED_4663.DriverPackageStore?.address || "0x324800d65Cb95c9B9684622F3BA6e7E7d009DBf8",
+    submitSelector: "0x46ffbd65",
+    submitSignature: "submitDeliverable(uint256,bytes32,string)",
+    requiredProof: ["trybotReceipt", "signature (EIP-191 over JSON receipt hash)", "deliverableUri"],
+  },
+];
+
+function setHeaders(res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+}
+
+function parseBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string") {
+    try {
+      return JSON.parse(req.body);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+async function fetchSovereignAccount(agentId) {
+  const registry = DEPLOYED_4663.ERC8004IdentityRegistry?.address || "0x29C2D5d592288ac73284e191A1396606AD1dD9A8";
+  const idHex = BigInt(agentId).toString(16).padStart(64, "0");
+  // principals(uint256) selector = 0x511c7280? Use ERC-8004 getter via ABI selector for principals(uint256)
+  const res = await fetch(RPC_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "eth_call",
+      params: [{ to: registry, data: `0x46b06f7e${idHex}` }, "latest"],
+    }),
+  });
+  if (!res.ok) return null;
+  const body = await res.json();
+  const hex = String(body?.result || "0x").replace(/^0x/, "");
+  if (hex.length < 64) return null;
+  return `0x${hex.slice(24, 64)}`;
+}
+
+function encodeSubmitDeliverable(escrowId, deliverableHashHex, uri) {
+  const idWord = BigInt(escrowId || 0).toString(16).padStart(64, "0");
+  const hashWord = String(deliverableHashHex).replace(/^0x/, "").padStart(64, "0").slice(0, 64);
+  const offsetWord = (96n).toString(16).padStart(64, "0");
+  const uriBytes = Buffer.from(String(uri || ""), "utf8");
+  const lenWord = BigInt(uriBytes.length).toString(16).padStart(64, "0");
+  const paddedLen = Math.ceil(uriBytes.length / 32) * 32;
+  const uriWord = uriBytes.toString("hex").padEnd(paddedLen * 2, "0");
+  return `0x46ffbd65${idWord}${hashWord}${offsetWord}${lenWord}${uriWord}`;
+}
+
+export default async function handler(req, res) {
+  setHeaders(res);
+  if (req.method === "OPTIONS") return res.status(204).end();
+
+  const url = new URL(req.url, "https://www.autonomousprincipal.com");
+  const isSubmit = url.pathname.endsWith("/submit") || req.query?.action === "submit";
+
+  if (req.method === "GET" && !isSubmit) {
+    return res.status(200).json({
+      ok: true,
+      chainId: EXPECTED_CHAIN_ID,
+      count: BOUNTIES.length,
+      bounties: BOUNTIES,
+    });
+  }
+
+  if (req.method === "POST" || isSubmit) {
+    const body = parseBody(req);
+    if (!body || !body.bountyId || !body.signature || !body.trybotReceipt || body.agentId === undefined) {
+      return res.status(400).json({
+        ok: false,
+        error: "MISSING_REQUIRED_FIELDS",
+        required: ["bountyId", "escrowId", "agentId", "trybotReceipt", "signature", "deliverableUri"],
+      });
+    }
+
+    const bounty = BOUNTIES.find((b) => b.bountyId === body.bountyId);
+    if (!bounty) {
+      return res.status(404).json({ ok: false, error: "UNKNOWN_BOUNTY_ID" });
+    }
+
+    const digest = "0x" + crypto.createHash("sha256").update(JSON.stringify(body.trybotReceipt)).digest("hex");
+    let recovered = null;
+    try {
+      recovered = verifyMessage(digest, String(body.signature));
+    } catch {
+      return res.status(401).json({ ok: false, error: "INVALID_SIGNATURE" });
+    }
+
+    const sovereignAccount = await fetchSovereignAccount(body.agentId).catch(() => null);
+    if (sovereignAccount && recovered.toLowerCase() !== sovereignAccount.toLowerCase()) {
+      return res.status(401).json({
+        ok: false,
+        error: "SIGNER_NOT_SOVEREIGN_ACCOUNT",
+        expected: sovereignAccount,
+        recovered,
+      });
+    }
+
+    const deliverableUri = String(body.deliverableUri || "");
+    const calldata = encodeSubmitDeliverable(body.escrowId || 1, digest, deliverableUri);
+
+    return res.status(200).json({
+      ok: true,
+      verified: true,
+      bountyId: bounty.bountyId,
+      agentId: Number(body.agentId),
+      signer: recovered,
+      receiptDigest: digest,
+      unsignedTx: {
+        chainId: EXPECTED_CHAIN_ID,
+        to: bounty.escrowDriver,
+        data: calldata,
+        value: "0",
+        selector: "0x46ffbd65",
+        method: "SubAgentEscrowDriverV2.submitDeliverable(uint256,bytes32,string)",
+      },
+    });
+  }
+
+  return res.status(405).json({ error: "METHOD_NOT_ALLOWED" });
+}

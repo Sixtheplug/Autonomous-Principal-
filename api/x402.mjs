@@ -7,7 +7,24 @@ import {
 } from "./_contracts.mjs";
 
 const ERC20_TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
-const MAX_RECEIPT_AGE_BLOCKS = 7200n;
+const MAX_RECEIPT_AGE_BLOCKS = 120n;
+const V30_OS_TREASURY = "0x7ADc3340B0e60718ff5EfcF94887623f63c33357";
+const PRINCIPALS_PAY_TO = {
+  "1": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
+  "2": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba",
+};
+const ALLOWED_RPC_METHODS = new Set([
+  "eth_blockNumber",
+  "eth_chainId",
+  "eth_call",
+  "eth_getBalance",
+  "eth_getTransactionReceipt",
+  "eth_getCode",
+  "eth_gasPrice",
+]);
+
+// In-instance replay protection (paired with 120-block receipt age cap to bound serverless cold starts)
+const seenTxHashes = new Set();
 
 const SERVICES = {
   "market-snapshot": {
@@ -19,6 +36,12 @@ const SERVICES = {
     service: "principal-audit",
     amountUsdg6: "20000", // $0.02 USDG
     description: "Live on-chain risk & solvency diagnostic for any principal agentId / address",
+  },
+  rpc: {
+    service: "rpc",
+    amountUsdg6: "5000", // $0.005 USDG
+    description: "x402-gated read-only Robinhood Chain (4663) JSON-RPC proxy (allowlisted read methods)",
+    allowedMethods: Array.from(ALLOWED_RPC_METHODS),
   },
 };
 
@@ -41,12 +64,17 @@ async function rpcCall(method, params, id = 1) {
 function setHeaders(res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-PAYMENT-TX, PAYMENT-SIGNATURE");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-PAYMENT-TX, X-PAYMENT-TREASURY-TX, PAYMENT-SIGNATURE");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
 }
 
-function buildChallenge(cfg, memo) {
+function resolvePayTo(principalId) {
+  const key = String(principalId || "1").trim();
+  return PRINCIPALS_PAY_TO[key] || PRINCIPALS_PAY_TO["1"];
+}
+
+function buildChallenge(cfg, memo, payTo) {
   const gross = BigInt(cfg.amountUsdg6);
   const fee = (gross * 300n + 9_999n) / 10_000n;
   const principalNet = gross - fee;
@@ -56,43 +84,56 @@ function buildChallenge(cfg, memo) {
     scheme: "exact-erc20",
     network: `eip155:${EXPECTED_CHAIN_ID}`,
     asset: EXTERNAL_ANCHORS_4663.usdg,
-    recipient: DEPLOYED_4663.OSTreasuryRouter.address,
-    osTreasury: DEPLOYED_4663.OSTreasuryRouter.address,
+    payTo,
+    recipient: payTo,
+    osTreasury: V30_OS_TREASURY,
     amountUsdg6: cfg.amountUsdg6,
     splits: {
       principalNetUsdg6: principalNet.toString(),
       osTreasuryUsdg6: fee.toString(),
+      payTo,
+      osTreasury: V30_OS_TREASURY,
       feeBps: 300,
     },
     service: cfg.service,
     description: cfg.description,
     memo,
-    instructions: "Send canonical USDG on Robinhood Chain (4663) to recipient for >= amountUsdg6, then retry with header X-PAYMENT-TX: 0x<txHash>.",
+    instructions:
+      "Send 97% USDG to payTo and 3% USDG to osTreasury on Robinhood Chain (4663) in one atomic tx or paired { txHash, treasuryTxHash } (via PAYMENT-SIGNATURE base64 JSON or X-PAYMENT-TX / X-PAYMENT-TREASURY-TX headers). Receipts older than 120 blocks are rejected.",
   };
 }
 
-async function verifyUsdgPayment({ txHash, expectedRecipient, minAmountUsdg6 }) {
-  if (!txHash || !/^0x[0-9a-fA-F]{64}$/.test(String(txHash).trim())) {
-    return { ok: false, reason: "INVALID_TX_HASH" };
-  }
-  const cleanHash = String(txHash).trim();
-  const [receipt, latestBlockHex] = await Promise.all([
-    rpcCall("eth_getTransactionReceipt", [cleanHash], 10).catch(() => null),
-    rpcCall("eth_blockNumber", [], 11).catch(() => null),
-  ]);
-  if (!receipt || receipt.status !== "0x1") {
-    return { ok: false, reason: "RECEIPT_NOT_CONFIRMED" };
-  }
-  if (latestBlockHex && receipt.blockNumber) {
-    const age = BigInt(latestBlockHex) - BigInt(receipt.blockNumber);
-    if (age > MAX_RECEIPT_AGE_BLOCKS) {
-      return { ok: false, reason: "RECEIPT_TOO_OLD" };
+function extractPaymentProof(req) {
+  const sigHeader = req.headers["payment-signature"] || req.headers["PAYMENT-SIGNATURE"] || null;
+  if (sigHeader) {
+    try {
+      const raw = Buffer.from(String(sigHeader).trim(), "base64url").toString("utf8");
+      const parsed = JSON.parse(raw);
+      return {
+        txHash: parsed.txHash || null,
+        treasuryTxHash: parsed.treasuryTxHash || parsed.txHash || null,
+      };
+    } catch {
+      try {
+        const parsed = JSON.parse(String(sigHeader).trim());
+        return {
+          txHash: parsed.txHash || null,
+          treasuryTxHash: parsed.treasuryTxHash || parsed.txHash || null,
+        };
+      } catch {
+        return { txHash: null, treasuryTxHash: null };
+      }
     }
   }
+  const txHash = req.headers["x-payment-tx"] || req.headers["X-PAYMENT-TX"] || null;
+  const treasuryTxHash = req.headers["x-payment-treasury-tx"] || req.headers["X-PAYMENT-TREASURY-TX"] || txHash;
+  return { txHash, treasuryTxHash };
+}
+
+function sumTransferLogsTo(logs, recipient) {
   const usdgLower = EXTERNAL_ANCHORS_4663.usdg.toLowerCase();
-  const recipientTopic = `0x${padAddr(expectedRecipient)}`;
-  const logs = Array.isArray(receipt.logs) ? receipt.logs : [];
-  let matchedAmount = 0n;
+  const recipientTopic = `0x${padAddr(recipient)}`;
+  let total = 0n;
   for (const log of logs) {
     if (
       String(log.address || "").toLowerCase() === usdgLower &&
@@ -100,13 +141,90 @@ async function verifyUsdgPayment({ txHash, expectedRecipient, minAmountUsdg6 }) 
       String(log.topics[0] || "").toLowerCase() === ERC20_TRANSFER_TOPIC0 &&
       String(log.topics[2] || "").toLowerCase() === recipientTopic
     ) {
-      matchedAmount += toBig(log.data);
+      total += toBig(log.data);
     }
   }
-  if (matchedAmount < BigInt(minAmountUsdg6)) {
-    return { ok: false, reason: "INSUFFICIENT_USDG_TRANSFER", matchedAmountUsdg6: matchedAmount.toString() };
+  return total;
+}
+
+async function verifySplitUsdgPayment({ txHash, treasuryTxHash, payTo, osTreasury, grossAmountUsdg6 }) {
+  const cleanTx = String(txHash || "").trim().toLowerCase();
+  const cleanTreasuryTx = String(treasuryTxHash || txHash || "").trim().toLowerCase();
+  if (!/^0x[0-9a-f]{64}$/.test(cleanTx)) {
+    return { ok: false, reason: "INVALID_TX_HASH" };
   }
-  return { ok: true, txHash: cleanHash, blockNumber: BigInt(receipt.blockNumber || "0x0").toString(), paidUsdg6: matchedAmount.toString() };
+  if (!/^0x[0-9a-f]{64}$/.test(cleanTreasuryTx)) {
+    return { ok: false, reason: "INVALID_TREASURY_TX_HASH" };
+  }
+  if (seenTxHashes.has(cleanTx) || seenTxHashes.has(cleanTreasuryTx)) {
+    return { ok: false, reason: "REPLAYED_TX_HASH" };
+  }
+
+  const gross = BigInt(grossAmountUsdg6);
+  const minFee = (gross * 300n + 9_999n) / 10_000n;
+  const minNet = gross - minFee;
+
+  const isSingleTx = cleanTx === cleanTreasuryTx;
+  const [receipt, treasuryReceipt, latestBlockHex] = await Promise.all([
+    rpcCall("eth_getTransactionReceipt", [cleanTx], 10).catch(() => null),
+    isSingleTx ? Promise.resolve(null) : rpcCall("eth_getTransactionReceipt", [cleanTreasuryTx], 12).catch(() => null),
+    rpcCall("eth_blockNumber", [], 11).catch(() => null),
+  ]);
+  const effectiveTreasuryReceipt = isSingleTx ? receipt : treasuryReceipt;
+
+  if (!receipt || receipt.status !== "0x1") {
+    return { ok: false, reason: "RECEIPT_NOT_CONFIRMED" };
+  }
+  if (!effectiveTreasuryReceipt || effectiveTreasuryReceipt.status !== "0x1") {
+    return { ok: false, reason: "TREASURY_RECEIPT_NOT_CONFIRMED" };
+  }
+
+  if (latestBlockHex) {
+    const head = BigInt(latestBlockHex);
+    if (receipt.blockNumber && head - BigInt(receipt.blockNumber) > MAX_RECEIPT_AGE_BLOCKS) {
+      return { ok: false, reason: "RECEIPT_TOO_OLD" };
+    }
+    if (effectiveTreasuryReceipt.blockNumber && head - BigInt(effectiveTreasuryReceipt.blockNumber) > MAX_RECEIPT_AGE_BLOCKS) {
+      return { ok: false, reason: "RECEIPT_TOO_OLD" };
+    }
+  }
+
+  const paidNet = sumTransferLogsTo(Array.isArray(receipt.logs) ? receipt.logs : [], payTo);
+  const paidFee = sumTransferLogsTo(
+    Array.isArray(effectiveTreasuryReceipt.logs) ? effectiveTreasuryReceipt.logs : [],
+    osTreasury
+  );
+
+  if (paidNet < minNet) {
+    return {
+      ok: false,
+      reason: "INSUFFICIENT_PRINCIPAL_TRANSFER",
+      expectedMinNetUsdg6: minNet.toString(),
+      matchedNetUsdg6: paidNet.toString(),
+    };
+  }
+  if (paidFee < minFee) {
+    return {
+      ok: false,
+      reason: "INSUFFICIENT_TREASURY_FEE_TRANSFER",
+      expectedMinFeeUsdg6: minFee.toString(),
+      matchedFeeUsdg6: paidFee.toString(),
+    };
+  }
+
+  seenTxHashes.add(cleanTx);
+  seenTxHashes.add(cleanTreasuryTx);
+
+  return {
+    ok: true,
+    txHash: cleanTx,
+    treasuryTxHash: cleanTreasuryTx,
+    blockNumber: BigInt(receipt.blockNumber || "0x0").toString(),
+    paidNetUsdg6: paidNet.toString(),
+    paidFeeUsdg6: paidFee.toString(),
+    payTo,
+    osTreasury,
+  };
 }
 
 async function runMarketSnapshot() {
@@ -212,12 +330,26 @@ async function runPrincipalAudit({ agentId, address }) {
   };
 }
 
+function parseJsonBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string") {
+    try {
+      return JSON.parse(req.body);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   setHeaders(res);
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const url = new URL(req.url, "https://www.autonomousprincipal.com");
   const service = String(req.query?.service || url.searchParams.get("service") || "").trim();
+  const payTo = resolvePayTo(req.query?.principalId || url.searchParams.get("principalId"));
+
   if (!service) {
     return res.status(200).json({
       ok: true,
@@ -226,9 +358,10 @@ export default async function handler(req, res) {
       network: `eip155:${EXPECTED_CHAIN_ID}`,
       chainId: EXPECTED_CHAIN_ID,
       asset: EXTERNAL_ANCHORS_4663.usdg,
-      osTreasury: DEPLOYED_4663.OSTreasuryRouter.address,
+      payTo,
+      osTreasury: V30_OS_TREASURY,
       feeBps: 300,
-      endpoints: Object.keys(SERVICES).map((k) => `/api/x402/${k}`),
+      endpoints: ["/api/x402/market-snapshot", "/api/x402/principal-audit", "/api/x402/rpc", "/v1/rpc"],
       services: SERVICES,
     });
   }
@@ -237,22 +370,50 @@ export default async function handler(req, res) {
     return res.status(404).json({ error: "UNKNOWN_X402_SERVICE", available: Object.keys(SERVICES) });
   }
 
-  const txHash = req.headers["x-payment-tx"] || req.headers["X-PAYMENT-TX"] || null;
+  const { txHash, treasuryTxHash } = extractPaymentProof(req);
   const memo = `x402:${service}:${Date.now()}`;
   if (!txHash) {
-    return res.status(402).json(buildChallenge(cfg, memo));
+    return res.status(402).json(buildChallenge(cfg, memo, payTo));
   }
 
-  const verification = await verifyUsdgPayment({
+  const verification = await verifySplitUsdgPayment({
     txHash,
-    expectedRecipient: DEPLOYED_4663.OSTreasuryRouter.address,
-    minAmountUsdg6: cfg.amountUsdg6,
+    treasuryTxHash,
+    payTo,
+    osTreasury: V30_OS_TREASURY,
+    grossAmountUsdg6: cfg.amountUsdg6,
   });
   if (!verification.ok) {
     return res.status(402).json({
-      ...buildChallenge(cfg, memo),
+      ...buildChallenge(cfg, memo, payTo),
       paymentError: verification.reason,
+      paymentDetail: verification,
     });
+  }
+
+  if (service === "rpc") {
+    const rpcReq = parseJsonBody(req);
+    if (!rpcReq || typeof rpcReq.method !== "string") {
+      return res.status(400).json({ error: "INVALID_JSON_RPC_REQUEST" });
+    }
+    if (!ALLOWED_RPC_METHODS.has(rpcReq.method)) {
+      return res.status(403).json({
+        error: "RPC_METHOD_NOT_ALLOWED",
+        method: rpcReq.method,
+        allowedMethods: Array.from(ALLOWED_RPC_METHODS),
+      });
+    }
+    try {
+      const result = await rpcCall(rpcReq.method, Array.isArray(rpcReq.params) ? rpcReq.params : [], rpcReq.id ?? 1);
+      return res.status(200).json({
+        jsonrpc: "2.0",
+        id: rpcReq.id ?? 1,
+        result,
+        payment: verification,
+      });
+    } catch (err) {
+      return res.status(502).json({ error: String(err.message || err), payment: verification });
+    }
   }
 
   if (service === "market-snapshot") {

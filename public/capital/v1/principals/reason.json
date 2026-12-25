@@ -18,11 +18,15 @@
       "payTo": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
       "endpoints": [
         "/market-snapshot",
-        "/principal-audit"
+        "/principal-audit",
+        "/rpc",
+        "/v1/rpc"
       ],
       "pricesUsdg6": {
         "/market-snapshot": "10000",
-        "/principal-audit": "20000"
+        "/principal-audit": "20000",
+        "/rpc": "5000",
+        "/v1/rpc": "5000"
       },
       "supportedModels": [
         "gpt-4o-mini",

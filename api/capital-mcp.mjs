@@ -225,7 +225,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_pga_userop",
-    description: "Build an unsigned ERC-4337 v0.8 UserOperation with live ArbGasInfo fee lanes (baseline 0-tip or defense EIP-1559).",
+    description: "Build an unsigned ERC-4337 v0.8 UserOperation with live ArbGasInfo fee lanes (baseline 0-tip or defense EIP-1559). Stage 0 note: runs as direct-EOA calldata on Chain 4663 — no external ERC-4337 bundler or paymaster required.",
     inputSchema: {
       type: "object",
       required: ["sender", "callData"],

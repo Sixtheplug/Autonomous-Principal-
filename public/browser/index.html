@@ -101,6 +101,21 @@
         </p>
         <a href="/capital" class="btn line sm" style="width:100%">Explore Principal OS</a>
       </section>
+      <section class="panel" id="mcp-playground" style="margin-top:16px">
+        <h3 style="margin:0 0 8px">Live MCP &amp; Rail Playground</h3>
+        <p style="font-size:12px;opacity:.8;margin:0 0 10px">Read-only probe against live <code>www.autonomousprincipal.com</code> endpoints &amp; <code>/capital/mcp</code>.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+          <button type="button" class="btn line sm" data-pg="x402">x402-compute.json</button>
+          <button type="button" class="btn line sm" data-pg="bounties">/api/bounties</button>
+          <button type="button" class="btn line sm" data-pg="jobs">/api/jobs</button>
+          <button type="button" class="btn line sm" data-pg="services">MCP: list_services</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <input id="pg-tool-input" type="text" value="browser_get_stack_status" aria-label="Read-only MCP tool name" style="flex:1;min-width:0;padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:inherit;font-size:12px" />
+          <button type="button" class="btn line sm" id="pg-run-btn">Run</button>
+        </div>
+        <pre id="pg-output" style="margin:0;max-height:220px;overflow:auto;padding:8px;border-radius:6px;background:rgba(0,0,0,.35);font-size:11px;white-space:pre-wrap">Click any probe above to inspect live JSON.</pre>
+      </section>
     </aside>
   </div>
 
