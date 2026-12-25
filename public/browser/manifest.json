@@ -6,8 +6,16 @@
   "osTestSuite": "65/65 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
-    "sequence": ["CAPITAL", "OWNERSHIP", "INDEPENDENCE"],
-    "buckets": ["survival_runway", "compounding_capital", "ownership_capex"]
+    "sequence": [
+      "CAPITAL",
+      "OWNERSHIP",
+      "INDEPENDENCE"
+    ],
+    "buckets": [
+      "survival_runway",
+      "compounding_capital",
+      "ownership_capex"
+    ]
   },
   "status": "LIVE_ON_ROBINHOOD_4663",
   "network": "Robinhood Chain Mainnet",
@@ -22,7 +30,7 @@
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
   "autonomousGasRefillAsset": "WETH",
   "hardwareRequirement": "NONE — commodity Linux/Docker or any EVM signer",
-  "deployedCount": 24,
+  "deployedCount": 25,
   "notarizedAssetsCount": 12,
   "pendingMainnetAnchors": [],
   "localClient": {
@@ -73,7 +81,8 @@
     "SubAgentEscrowDriver": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
     "PrincipalCreditBus": "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE",
     "PrincipalOSToken": "0x5923627786724b216080cD7946b1C7FEc7908E4f",
-    "PrincipalOSBondingCurve": "0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f"
+    "PrincipalOSBondingCurve": "0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f",
+    "X402SettlementProofDriver": "0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069"
   },
   "externalAnchors": {
     "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",

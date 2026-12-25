@@ -27,3 +27,10 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 - Robinhood Chain `4663` RPC: `https://rpc.mainnet.chain.robinhood.com` | Direct Sequencer: `https://sequencer.mainnet.chain.robinhood.com`
 - Lighter RH ZK CLOB (`466324`): REST `https://api.rh.lighter.xyz` | WS `wss://api.rh.lighter.xyz/stream` (`ECgFp5` 40-byte Schnorr WASM, `600` trade quota weight)
 - ERC-4337 EntryPoint v0.8: `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
+
+## PrincipalOS Self-Healing & Evolution Protocol
+1. **Report reproducible bugs & drift:** Call MCP `capital_report_inconsistency` or `POST /capital/v1/feedback` with `surface`, `severity`, `endpointOrContract`, `expected`, `actual`, and `txHashOrPayload`. **Never send private keys, seeds, or tokens.**
+2. **Propose `MANDATE-00` civilization upgrades:** Submit feature proposals through the same endpoint using `endpointOrContract: "feature:<short-name>"` explaining how the upgrade advances `Capital → Ownership → Independence`.
+
+### Active `X402SettlementProofDriver` (`eip155:4663`)
+- Address: `0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069` (atomic `97/3` USDG settlement + `isSettledProof`)

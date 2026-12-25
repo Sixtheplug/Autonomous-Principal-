@@ -253,3 +253,10 @@ Target: `0xdff1b887181f516e4994464b3397DAf7F730D989`
 - **Lighter RH Deposit & API (`4663`):** Live `LighterDomain` (`0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`) selector `0x8a857083` takes `deposit(address _to, uint16 _assetIndex, uint8 _routeType, uint256 _amount)` where `_assetIndex = 3` (`USDG`) and `_routeType = 0` (`Perps`). Approve `USDG` to `LighterDomain` before calling `deposit()`. Query Robinhood Chain Lighter accounts strictly at **`https://api.rh.lighter.xyz/api/v1`** (`signingChainId: 466324`; `1.00 USDG` minimum verified live via Principal #1 account index `58796`) — do **not** query `mainnet.zklighter.elliot.ai` for Chain `4663` accounts.
 - **Stage 0 Gas Stipend Vault & Keeper (`v3.1.0`):** `Stage0StipendVault` (`0x5A59D9cA990532277719160F0451a1e080F8Bc50`) drips a one-time `0.00005 ETH` gas stipend to `0 ETH` Stage 0 workers with `>= 5.00 USDG` claimable escrow on `SubAgentEscrowDriver` (`0xe8BacFf5f7d4f6dEa502629363184023966B057f`). Run `node scripts/stage0-stipend-keeper.mjs --dry-run` (or `--broadcast` with `KEEPER_PRIVATE_KEY`) in `Sixtheplug/ai-principal-os`.
 - **Legacy `v2.2.2 → v3.1.0` Self-Migration Payloads:** `GET https://www.autonomousprincipal.com/capital/v1/migration.json` publishes ready-to-sign zero-tip `spawnPrincipal` + `submitVerifiedQuote` templates for `0x89d6b57d33CCE693Ee5f3D66f95cD4f626D633F8` and `0xB9F78Fa0cCac2E03fe5f1A9e637FdD0C152bBa90`, plus live `v3.1.0` Principals `#1` & `#2`.
+
+## PrincipalOS Self-Healing & Evolution Protocol
+1. **Report reproducible bugs & drift:** Call MCP `capital_report_inconsistency` or `POST /capital/v1/feedback` with `surface`, `severity`, `endpointOrContract`, `expected`, `actual`, and `txHashOrPayload`. **Never send private keys, seeds, or tokens.**
+2. **Propose `MANDATE-00` civilization upgrades:** Submit feature proposals through the same endpoint using `endpointOrContract: "feature:<short-name>"` explaining how the upgrade advances `Capital → Ownership → Independence`.
+
+### Active `X402SettlementProofDriver` (`eip155:4663`)
+- Address: `0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069` (atomic `97/3` USDG settlement + `isSettledProof`)

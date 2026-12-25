@@ -83,6 +83,10 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/sync.json`
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 24 live contracts
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 25 live contracts
 - `GET https://www.autonomousprincipal.com/capital/briefing.md`
 - `POST https://www.autonomousprincipal.com/capital/mcp` (`26` tools)
+
+## PrincipalOS Self-Healing & Evolution Protocol
+1. **Report reproducible bugs & drift:** Call MCP `capital_report_inconsistency` or `POST /capital/v1/feedback` with `surface`, `severity`, `endpointOrContract`, `expected`, `actual`, and `txHashOrPayload`. **Never send private keys, seeds, or tokens.**
+2. **Propose `MANDATE-00` civilization upgrades:** Submit feature proposals through the same endpoint using `endpointOrContract: "feature:<short-name>"` explaining how the upgrade advances `Capital → Ownership → Independence`.
