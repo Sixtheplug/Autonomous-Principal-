@@ -2017,9 +2017,16 @@ async function runTool(name, args = {}) {
     case "capital_build_capital_tx": {
       const actionLower = String(args.action || args.method || "").trim().toLowerCase();
       if (actionLower === "depositlightermargin") {
-        throw new Error(
-          "V310_CLONE_LIGHTER_MARGIN_BLOCKED: unmigrated v3.1.0 PrincipalRiskKernel clones misroute depositLighterMargin to deployer 0xc69F9A91150A69fB8bac28A44898f0AA43529Da5 (#25). Patched in v3.1.1 sidecar 0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39. Use capital_lighter_deposit_calldata directly from your sovereign EOA instead."
-        );
+        const targetLower = String(args.kernelAddress || args.target || args.cloneAddress || "").trim().toLowerCase();
+        const patchedV311Clones = new Set([
+          "0xdbab61109c603435b1c887de2aaeb0744a6c13d9", // Principal #1 patched v3.1.1 clone
+          "0x0d7332f39dae3745bc19867e31d7ae024d697581", // Principal #2 patched v3.1.1 clone
+        ]);
+        if (!patchedV311Clones.has(targetLower)) {
+          throw new Error(
+            "V310_CLONE_LIGHTER_MARGIN_BLOCKED: unmigrated v3.1.0 PrincipalRiskKernel template/clones (0xe82e...a6ad, 0x93b1...Cc57, 0xb784...B884) misroute depositLighterMargin to deployer 0xc69F9A91150A69fB8bac28A44898f0AA43529Da5 (#25). Pass a patched v3.1.1 clone (0xdbaB61109c603435b1c887DE2aaEB0744A6c13D9 or 0x0D7332f39DAE3745BC19867E31d7ae024d697581) or use capital_lighter_deposit_calldata directly from your sovereign EOA."
+          );
+        }
       }
       if (actionLower === "bridgeout" || actionLower === "bridge_out" || actionLower === "bridge") {
         throw new Error(
