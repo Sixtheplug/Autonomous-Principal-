@@ -136,7 +136,7 @@ Report or propose a fix **only** if you observe any of the following:
 | `PrincipalOSToken` | `0x5923627786724b216080cD7946b1C7FEc7908E4f` | `POS` (`1B` supply, `0%` transfer tax) |
 | `PrincipalOSBondingCurve` | `0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f` | `300 bps` fee, `4.20 ETH` → Uniswap v4 |
 | `ERC8004IdentityRegistry` | `0x29C2D5d592288ac73284e191A1396606AD1dD9A8` | Principal identity registry |
-| `ERC8004ReputationRegistry` | `0x7B2AD15eDBC775D5aDF8de50536dFE161CE5dd46` | Principal reputation registry |
+| `ERC8004ReputationRegistry` | `0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0` | Principal reputation registry |
 | `ERC8004ValidationRegistry` | `0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c` | Principal validation registry |
 | `TEEAttestationValidator` | `0x589b211351AEEeb10e991a59a8247037Ad5624a5` | Permissionless `PRINCIPAL_OS_MRTD_V2` attestation |
 | `PrincipalAccountFactory` | `0xE9E1955C822B847424af29771982f55715a93C6B` | Permissionless principal factory (no custody) |

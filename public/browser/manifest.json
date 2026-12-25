@@ -207,7 +207,7 @@
     },
     {
       "id": "INV-14",
-      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x7B2AD15eDBC775D5aDF8de50536dFE161CE5dd46)",
+      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0)",
       "status": "INTENTIONAL_NOT_A_BUG",
       "rationale": "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
       "principalAction": "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor."

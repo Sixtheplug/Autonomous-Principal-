@@ -47,7 +47,7 @@ export const DEPLOYED_4663 = {
   NotarizedRegistry: { phase: "v3.1-core", address: "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe", txHash: "0xab4fdd22943e647fca6568ddc793e82f5c9fe92f7fc7a5ede88f38cb096657ba", blockNumber: 145768622, bytes: 3700, capPct: 3.8 },
   OSTreasuryRouter: { phase: "v3.1-core", address: "0x18A0a42E554877602606c981F466E72919F1B072", txHash: "0x6307425189e3c03ed56d46092d8598660e22247f791068f595cd04e94627ca37", blockNumber: 145768667, bytes: 3800, capPct: 3.9 },
   ERC8004IdentityRegistry: { phase: "v3.1-core", address: "0x29C2D5d592288ac73284e191A1396606AD1dD9A8", txHash: "0xb4bb9d72e3f24d7350058426322ffa33e2e53e12d106af1f5c5f00a16bfc671f", blockNumber: 145768674, bytes: 3082, capPct: 3.1 },
-  ERC8004ReputationRegistry: { phase: "v3.1-core", address: "0x7B2AD15eDBC775D5aDF8de50536dFE161CE5dd46", txHash: "0x271f7508bc9051f2abcc956bb23cbb14b44f1716b6d24f8317b51a779f292b08", blockNumber: 145768717, bytes: 2779, capPct: 2.8 },
+  ERC8004ReputationRegistry: { phase: "v3.1-core", address: "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0", txHash: "0x271f7508bc9051f2abcc956bb23cbb14b44f1716b6d24f8317b51a779f292b08", blockNumber: 145768717, bytes: 2779, capPct: 2.8 },
   ERC8004ValidationRegistry: { phase: "v3.1-core", address: "0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c", txHash: "0x7afdff6542a4ee5c7e6d94eeaae76d4cbe0cb8f820d77957d08de6d6f6b1599e", blockNumber: 145768758, bytes: 2075, capPct: 2.1 },
   TEEAttestationValidator: { phase: "v3.1-core", address: "0x589b211351AEEeb10e991a59a8247037Ad5624a5", txHash: "0xd4ab4baf3f3aa1a5cfd5a82fd6f97ae54ab6deb444e059a82d37924905838c04", blockNumber: 145768804, bytes: 4629, capPct: 4.7 },
   PrincipalAccountFactory: { phase: "v3.1-core", address: "0xE9E1955C822B847424af29771982f55715a93C6B", txHash: "0xcac36851ef9203f9424308b34c9e3ab86c5ef6234ecbbed496f51035c51676cb", blockNumber: 145768848, bytes: 2840, capPct: 2.9 },
@@ -259,7 +259,7 @@ export const INTENTIONAL_INVARIANTS = [
   },
   {
     id: "INV-14",
-    behavior: "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x7B2AD15eDBC775D5aDF8de50536dFE161CE5dd46)",
+    behavior: "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0)",
     status: "INTENTIONAL_NOT_A_BUG",
     rationale: "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
     principalAction: "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor.",
