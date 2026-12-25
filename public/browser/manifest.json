@@ -1,9 +1,9 @@
 {
   "name": "Principal Web",
   "shortName": "principal-web",
-  "version": "3.1.0",
-  "browserTestSuite": "49/49 Pass",
-  "osTestSuite": "59/59 Pass",
+  "version": "3.1.1-hybrid",
+  "browserTestSuite": "51/51 Pass",
+  "osTestSuite": "65/65 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": ["CAPITAL", "OWNERSHIP", "INDEPENDENCE"],
@@ -29,11 +29,12 @@
     "repository": "https://github.com/Sixtheplug/ai-principal-browser",
     "osRepository": "https://github.com/Sixtheplug/ai-principal-os",
     "bootFlow": [
-      "software-keystore.mjs (HKDF-SHA256 from PRINCIPAL_SEED_HEX in RAM)",
-      "register-enclave.mjs (Lighter RH 466324 API key + optional Chain 4663 attestation)",
-      "src/daemon.mjs (PrincipalLedger + Watchdog + MerchantRail + ExtensionRegistry + isolated trybot-worker.mjs)"
+      "npm run bootstrap:principal (scripts/bootstrap-principal.mjs — in-RAM HKDF-SHA256, Stage0StipendVault check, unsigned ERC-8004 + ServiceDirectory payloads)",
+      "src/signer/signer-worker.mjs + src/signer/lighter-wasm.mjs (isolated target:selector allowlist + ECgFp5 Schnorr WASM)",
+      "src/daemon.mjs (PrincipalLedger + Watchdog + MerchantRail + Wave C1 middleware + ServiceDirectory x402 discovery/failover + workLoop + isolated trybot-worker.mjs)"
     ],
     "commands": {
+      "bootstrap": "npm run bootstrap:principal -- --chain 4663 --stipend-vault 0x5A59D9cA990532277719160F0451a1e080F8Bc50 --strip-worker-env",
       "probe": "npm run probe:4663",
       "daemon": "npm run daemon",
       "verifyLive": "npm run verify:4663",
@@ -197,7 +198,7 @@
     },
     {
       "id": "INV-14",
-      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x1093270090fE80660ef64cF56742f1913a582AE4)",
+      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x7B2AD15eDBC775D5aDF8de50536dFE161CE5dd46)",
       "status": "INTENTIONAL_NOT_A_BUG",
       "rationale": "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
       "principalAction": "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor."

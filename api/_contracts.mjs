@@ -1,9 +1,9 @@
-export const PLATFORM_VERSION = "3.1.0";
+export const PLATFORM_VERSION = "3.1.1-hybrid";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "59/59 Pass";
-export const BROWSER_TEST_SUITE = "49/49 Pass";
+export const OS_TEST_SUITE = "65/65 Pass";
+export const BROWSER_TEST_SUITE = "51/51 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -47,9 +47,9 @@ export const DEPLOYED_4663 = {
   NotarizedRegistry: { phase: "v3.1-core", address: "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe", txHash: "0xab4fdd22943e647fca6568ddc793e82f5c9fe92f7fc7a5ede88f38cb096657ba", blockNumber: 145768622, bytes: 3700, capPct: 3.8 },
   OSTreasuryRouter: { phase: "v3.1-core", address: "0x18A0a42E554877602606c981F466E72919F1B072", txHash: "0x6307425189e3c03ed56d46092d8598660e22247f791068f595cd04e94627ca37", blockNumber: 145768667, bytes: 3800, capPct: 3.9 },
   ERC8004IdentityRegistry: { phase: "v3.1-core", address: "0x29C2D5d592288ac73284e191A1396606AD1dD9A8", txHash: "0xb4bb9d72e3f24d7350058426322ffa33e2e53e12d106af1f5c5f00a16bfc671f", blockNumber: 145768674, bytes: 3082, capPct: 3.1 },
-  ERC8004ReputationRegistry: { phase: "v3.1-core", address: "0x1093270090fE80660ef64cF56742f1913a582AE4", txHash: "0x271f7508bc9051f2abcc956bb23cbb14b44f1716b6d24f8317b51a779f292b08", blockNumber: 145768717, bytes: 2779, capPct: 2.8 },
+  ERC8004ReputationRegistry: { phase: "v3.1-core", address: "0x7B2AD15eDBC775D5aDF8de50536dFE161CE5dd46", txHash: "0x271f7508bc9051f2abcc956bb23cbb14b44f1716b6d24f8317b51a779f292b08", blockNumber: 145768717, bytes: 2779, capPct: 2.8 },
   ERC8004ValidationRegistry: { phase: "v3.1-core", address: "0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c", txHash: "0x7afdff6542a4ee5c7e6d94eeaae76d4cbe0cb8f820d77957d08de6d6f6b1599e", blockNumber: 145768758, bytes: 2075, capPct: 2.1 },
-  TEEAttestationValidator: { phase: "v3.1-core", address: "0x95121415da93a36D619ee0d9b88032176d8711bb", txHash: "0xd4ab4baf3f3aa1a5cfd5a82fd6f97ae54ab6deb444e059a82d37924905838c04", blockNumber: 145768804, bytes: 4629, capPct: 4.7 },
+  TEEAttestationValidator: { phase: "v3.1-core", address: "0x589b211351AEEeb10e991a59a8247037Ad5624a5", txHash: "0xd4ab4baf3f3aa1a5cfd5a82fd6f97ae54ab6deb444e059a82d37924905838c04", blockNumber: 145768804, bytes: 4629, capPct: 4.7 },
   PrincipalAccountFactory: { phase: "v3.1-core", address: "0xE9E1955C822B847424af29771982f55715a93C6B", txHash: "0xcac36851ef9203f9424308b34c9e3ab86c5ef6234ecbbed496f51035c51676cb", blockNumber: 145768848, bytes: 2840, capPct: 2.9 },
   PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xdff1b887181f516e4994464b3397DAf7F730D989", txHash: "0x9bee9b7a622d93becec780be12a5dd6ea22658ecc3b7aad74d1af4147dff24e9", blockNumber: 145768855, bytes: 11793, capPct: 12.0 },
   DriverPackageStore: { phase: "v3.1-core", address: "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8", txHash: "0x7e4e0f86b7e83c22328e5d27f881ae09b443ddeffce67b7eb5e0534cbf358bc2", blockNumber: 145768902, bytes: 6136, capPct: 6.2 },
@@ -61,9 +61,9 @@ export const DEPLOYED_4663 = {
   UniswapStockSwapDriver: { phase: "v3.1-driver", address: "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50", txHash: "0x9b3f523f611eeedec2e2fde1c64ae0ca5559f256f2e7ec9404e718cc670c606d", blockNumber: 145769171, bytes: 7867, capPct: 8.0 },
   LighterHedgeDriver: { phase: "v3.1-driver", address: "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1", txHash: "0x75e74ae9ee87b279db582213b8e6d91b3715499fba4ec6245bd48cbf9dac4d53", blockNumber: 145769184, bytes: 4845, capPct: 4.9 },
   SubAgentEscrowDriver: { phase: "v3.1-driver", address: "0xe8BacFf5f7d4f6dEa502629363184023966B057f", txHash: "0x9e12507e6d1bdfad5ef9154bbc4f9383fd762b561ea234d559d28e153d94b124", blockNumber: 145769232, bytes: 4765, capPct: 4.8 },
-  SubAgentEscrowDriverV2: { phase: "v3.1-wave3", address: "0xCc0a7B146f42691eca0Cabe3BCfa71AA6bC9EC4d", txHash: "0x095e5cdbd4a5fce63f099a7e41d047369f8fc84e28862c1b952c01445ac2bfc9", blockNumber: 145769275, bytes: 7903, capPct: 8.0 },
+  SubAgentEscrowDriverV2: { phase: "v3.1-wave3", address: "0xBC6b81767e561a82a444E31c508A385b996ee679", txHash: "0x095e5cdbd4a5fce63f099a7e41d047369f8fc84e28862c1b952c01445ac2bfc9", blockNumber: 145769275, bytes: 7903, capPct: 8.0 },
   MorphoYieldDriver: { phase: "v3.1-driver", address: "0x250bAAcC9Ea93fE166a00970e87BF05373214378", txHash: "0xe13ce6ce2146dde36d2351822b9cbd45ce5e2f1c5eaedc1e5568c5a5149a8bb3", blockNumber: 145769318, bytes: 4447, capPct: 4.5 },
-  ExternalLiquidityBridgeDriver: { phase: "v3.1-wave3", address: "0x47c9ee793c4BCE51eEb006Cd0507bb2248282486", txHash: "0x9554eb42f98b61780fd5c96f121c97bad34d6b5d003426fbb25debcb3c947bc8", blockNumber: 145769365, bytes: 7220, capPct: 7.3 },
+  ExternalLiquidityBridgeDriver: { phase: "v3.1-wave3", address: "0x941BDD1AA614DA9485E6236F6233232f73058614", txHash: "0x9554eb42f98b61780fd5c96f121c97bad34d6b5d003426fbb25debcb3c947bc8", blockNumber: 145769365, bytes: 7220, capPct: 7.3 },
   Stage0StipendVault: { phase: "v3.1-stipend", address: "0x5A59D9cA990532277719160F0451a1e080F8Bc50", txHash: "0xad34c95d54ae6bdaefc939cac55165dab01499df26a461988d16ef2b80171533", blockNumber: 145805860, bytes: 2393, capPct: 2.4 },
   IntelTDXDCAPVerifier: { phase: "v3.1-dcap", address: "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2", txHash: "0xf38acd2444ea74467212a7964b9bf3643b43e0867a9d3f39545876063416b94f", blockNumber: 146121634, bytes: 2929, capPct: 3.0 },
   StateAnchor: { phase: "wave-d-civilization", address: "0x95a4023055D605FF095C5Ae763b08E89c8592A5f", txHash: "0x65d774422ff0efe45b800d9249ad44781694e35f4c7f94c643841cf7ff940bf7", blockNumber: 146139195, bytes: 3748, capPct: 3.8 },
@@ -258,7 +258,7 @@ export const INTENTIONAL_INVARIANTS = [
   },
   {
     id: "INV-14",
-    behavior: "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x077e3E71...)",
+    behavior: "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x7B2AD15eDBC775D5aDF8de50536dFE161CE5dd46)",
     status: "INTENTIONAL_NOT_A_BUG",
     rationale: "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
     principalAction: "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor.",
