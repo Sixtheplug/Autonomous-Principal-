@@ -65,6 +65,7 @@ export const DEPLOYED_4663 = {
   MorphoYieldDriver: { phase: "v3.1-driver", address: "0x250bAAcC9Ea93fE166a00970e87BF05373214378", txHash: "0xe13ce6ce2146dde36d2351822b9cbd45ce5e2f1c5eaedc1e5568c5a5149a8bb3", blockNumber: 145769318, bytes: 4447, capPct: 4.5 },
   ExternalLiquidityBridgeDriver: { phase: "v3.1-wave3", address: "0x47c9ee793c4BCE51eEb006Cd0507bb2248282486", txHash: "0x9554eb42f98b61780fd5c96f121c97bad34d6b5d003426fbb25debcb3c947bc8", blockNumber: 145769365, bytes: 7220, capPct: 7.3 },
   Stage0StipendVault: { phase: "v3.1-stipend", address: "0x5A59D9cA990532277719160F0451a1e080F8Bc50", txHash: "0xad34c95d54ae6bdaefc939cac55165dab01499df26a461988d16ef2b80171533", blockNumber: 145805860, bytes: 2393, capPct: 2.4 },
+  IntelTDXDCAPVerifier: { phase: "v3.1-dcap", address: "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2", txHash: "0xf38acd2444ea74467212a7964b9bf3643b43e0867a9d3f39545876063416b94f", blockNumber: 146121634, bytes: 2929, capPct: 3.0 },
 };
 
 export const REVENUE_GATE_CONFIG = {
