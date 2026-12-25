@@ -66,6 +66,8 @@ export const DEPLOYED_4663 = {
   ExternalLiquidityBridgeDriver: { phase: "v3.1-wave3", address: "0x47c9ee793c4BCE51eEb006Cd0507bb2248282486", txHash: "0x9554eb42f98b61780fd5c96f121c97bad34d6b5d003426fbb25debcb3c947bc8", blockNumber: 145769365, bytes: 7220, capPct: 7.3 },
   Stage0StipendVault: { phase: "v3.1-stipend", address: "0x5A59D9cA990532277719160F0451a1e080F8Bc50", txHash: "0xad34c95d54ae6bdaefc939cac55165dab01499df26a461988d16ef2b80171533", blockNumber: 145805860, bytes: 2393, capPct: 2.4 },
   IntelTDXDCAPVerifier: { phase: "v3.1-dcap", address: "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2", txHash: "0xf38acd2444ea74467212a7964b9bf3643b43e0867a9d3f39545876063416b94f", blockNumber: 146121634, bytes: 2929, capPct: 3.0 },
+  StateAnchor: { phase: "wave-d-civilization", address: "0x95a4023055D605FF095C5Ae763b08E89c8592A5f", txHash: "0x65d774422ff0efe45b800d9249ad44781694e35f4c7f94c643841cf7ff940bf7", blockNumber: 146139195, bytes: 3748, capPct: 3.8 },
+  ServiceDirectory: { phase: "wave-d-civilization", address: "0x3DcA380c19DEC315a785e0701C95e99A61acc400", txHash: "0x15620338d2847b23f704eedd39ccfb116c0d569d30b16d2250ea443d142c0b35", blockNumber: 146139231, bytes: 3583, capPct: 3.6 },
 };
 
 export const REVENUE_GATE_CONFIG = {
