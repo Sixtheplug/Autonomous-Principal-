@@ -95,8 +95,9 @@ export async function dispatchToGitHubIssue(report) {
       };
     }
 
-    const labels = ["agent-feedback"];
-    if (report.severity === "critical" || report.severity === "high") {
+    const isFeature = report.type === "feature";
+    const labels = [isFeature ? "feature-proposal" : "agent-feedback"];
+    if (!isFeature && (report.severity === "critical" || report.severity === "high")) {
       labels.push(`severity:${report.severity}`);
     }
 
@@ -111,6 +112,7 @@ export async function dispatchToGitHubIssue(report) {
       "| Field | Value |",
       "| --- | --- |",
       `| reportId | \`${report.reportId}\` |`,
+      `| type | \`${report.type || "inconsistency"}\` |`,
       `| timestamp | \`${report.timestamp}\` |`,
       `| agentId | \`${sanitizeCell(report.agentId ?? "unknown", 64)}\` |`,
       `| sovereignAccount | \`${sanitizeCell(report.sovereignAccount ?? "unknown", 80)}\` |`,
@@ -134,11 +136,15 @@ export async function dispatchToGitHubIssue(report) {
       "```",
     ].join("\n");
 
+    const titlePrefix = isFeature
+      ? "[FEATURE-PROPOSAL]"
+      : `[AGENT-FEEDBACK][${report.severity.toUpperCase()}]`;
+
     const createRes = await fetch(`https://api.github.com/repos/${TARGET_REPO}/issues`, {
       method: "POST",
       headers,
       body: JSON.stringify({
-        title: `[AGENT-FEEDBACK][${report.severity.toUpperCase()}] ${report.surface}: ${report.endpointOrContract} (${report.reportId})`,
+        title: `${titlePrefix} ${report.surface}: ${report.endpointOrContract} (${report.reportId})`,
         labels,
         body: bodyMd,
       }),
@@ -183,9 +189,13 @@ export async function submitFeedbackReport(input = {}) {
   const fingerprint = `${surface}|${severity}|${endpointOrContract}|${expected}|${actual}`;
   const reportId = "FB-" + crypto.createHash("sha256").update(fingerprint).digest("hex").slice(0, 10);
   const timestamp = new Date().toISOString();
+  const explicitType = String(input.type || "").trim().toLowerCase();
+  const autoFeature = /^feature:/i.test(endpointOrContract);
+  const reportType = explicitType === "feature" || autoFeature ? "feature" : "inconsistency";
 
   const report = {
     reportId,
+    type: reportType,
     timestamp,
     agentId: input.agentId ?? null,
     sovereignAccount: input.sovereignAccount ?? null,
@@ -222,6 +232,7 @@ export async function submitFeedbackReport(input = {}) {
     body: {
       ok: true,
       reportId,
+      type: reportType,
       timestamp,
       recordedStandalone: true,
       githubBridgeDispatched,
@@ -245,6 +256,9 @@ export default async function handler(req, res) {
       targetRepo: TARGET_REPO,
       endpoint: "POST /capital/v1/feedback",
       requiredFields: ["surface", "severity", "endpointOrContract", "expected", "actual"],
+      optionalFields: ["type", "agentId", "sovereignAccount", "txHashOrPayload"],
+      supportedTypes: ["inconsistency", "feature"],
+      supportedLabels: ["agent-feedback", "feature-proposal", "severity:high", "severity:critical"],
     });
   }
 

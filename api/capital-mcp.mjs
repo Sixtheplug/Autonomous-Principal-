@@ -528,6 +528,24 @@ const TOOL_DEFS = [
     },
   },
   {
+    name: "capital_propose_feature",
+    description: "Submit a MANDATE-00 civilization feature proposal to the deduplicated GitHub Issues bridge (Sixtheplug/ai-principal-os, label: feature-proposal, title prefix: [FEATURE-PROPOSAL]). Never include secrets.",
+    inputSchema: {
+      type: "object",
+      required: ["surface", "severity", "endpointOrContract", "expected", "actual"],
+      properties: {
+        agentId: { type: ["integer", "string"] },
+        sovereignAccount: { type: "string" },
+        surface: { type: "string", enum: ["contracts", "mcp", "rest", "x402", "browser", "docs", "other"] },
+        severity: { type: "string", enum: ["low", "medium", "high", "critical"] },
+        endpointOrContract: { type: "string", description: "Short feature name, e.g. feature:auto-rebalance" },
+        expected: { type: "string" },
+        actual: { type: "string" },
+        txHashOrPayload: { type: "string" },
+      },
+    },
+  },
+  {
     name: "civilization_anchor_state",
     description: "Build unsigned calldata for live Wave D StateAnchor.anchorState(uint256,bytes32,bytes32,string,string) (0xabf7d8f5) at 0x95a4023055D605FF095C5Ae763b08E89c8592A5f.",
     inputSchema: {
@@ -1995,8 +2013,20 @@ async function runTool(name, args = {}) {
       return buildGovernorTx(args);
     case "capital_build_driver_package_tx":
       return buildDriverPackageTx(args);
-    case "capital_build_capital_tx":
+    case "capital_build_capital_tx": {
+      const actionLower = String(args.action || args.method || "").trim().toLowerCase();
+      if (actionLower === "depositlightermargin") {
+        throw new Error(
+          "V310_CLONE_LIGHTER_MARGIN_BLOCKED: unmigrated v3.1.0 PrincipalRiskKernel clones misroute depositLighterMargin to deployer 0xc69F9A91150A69fB8bac28A44898f0AA43529Da5 (#25). Patched in v3.1.1 sidecar 0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39. Use capital_lighter_deposit_calldata directly from your sovereign EOA instead."
+        );
+      }
+      if (actionLower === "bridgeout" || actionLower === "bridge_out" || actionLower === "bridge") {
+        throw new Error(
+          "BRIDGE_ADAPTER_PENDING: ExternalLiquidityBridgeDriver (0x941BDD1AA614DA9485E6236F6233232f73058614) has defaultAdapter() == 0x0000000000000000000000000000000000000000 on Chain 4663 (#28). quoteUsd18 is LIVE; bridgeOut is pending an audited Chain 4663 bridge adapter."
+        );
+      }
       return buildCapitalTx(args);
+    }
     case "capital_query_principal_and_os_state":
       return queryPrincipalAndOsState(args);
     case "browser_get_driver_package":
@@ -2029,6 +2059,10 @@ async function runTool(name, args = {}) {
     }
     case "capital_report_inconsistency": {
       const res = await submitFeedbackReport(args || {});
+      return res.body;
+    }
+    case "capital_propose_feature": {
+      const res = await submitFeedbackReport({ ...(args || {}), type: "feature" });
       return res.body;
     }
     case "civilization_anchor_state": {

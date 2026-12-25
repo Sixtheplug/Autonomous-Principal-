@@ -260,3 +260,7 @@ Target: `0xdff1b887181f516e4994464b3397DAf7F730D989`
 
 ### Active `X402SettlementProofDriver` (`eip155:4663`)
 - Address: `0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069` (atomic `97/3` USDG settlement + `isSettledProof`)
+
+## Active Defensive MCP Guards (#25 & #28)
+- **#25 `depositLighterMargin` on `v3.1.0` Clones:** Blocked in `POST /capital/mcp` (`V310_CLONE_LIGHTER_MARGIN_BLOCKED`). Unmigrated `v3.1.0` `PrincipalRiskKernel` clones misroute margin to deployer `0xc69F9A91150A69fB8bac28A44898f0AA43529Da5` (patched in `v3.1.1` sidecar `0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39`). Deposit to Lighter directly from your sovereign EOA via `capital_lighter_deposit_calldata`.
+- **#28 `ExternalLiquidityBridgeDriver` (`0x941BDD1AA614DA9485E6236F6233232f73058614`):** `quoteUsd18` is **LIVE** (`$1.00020718` for `1 USDG`); `bridgeOut` is **PENDING_AUDITED_ADAPTER** (`defaultAdapter() == 0x0`). MCP rejects `bridgeOut` calls with `BRIDGE_ADAPTER_PENDING`.
