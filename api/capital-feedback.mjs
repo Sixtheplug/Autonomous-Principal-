@@ -4,8 +4,9 @@ export const TARGET_REPO = "Sixtheplug/ai-principal-os";
 const ALLOWED_SURFACES = new Set(["contracts", "mcp", "rest", "x402", "browser", "docs", "other"]);
 const ALLOWED_SEVERITIES = new Set(["low", "medium", "high", "critical"]);
 
-// In-instance anti-spam throttle keyed by reportId (ms timestamp of last submission)
+// In-instance anti-spam throttle & issueNumber cache (guards GitHub list eventual consistency)
 const recentReports = new Map();
+const issueByReportId = new Map();
 const THROTTLE_MS = 2_000;
 
 function setHeaders(res) {
@@ -49,25 +50,30 @@ export async function dispatchToGitHubIssue(report) {
   };
 
   try {
-    const listRes = await fetch(
-      `https://api.github.com/repos/${TARGET_REPO}/issues?state=open&labels=agent-feedback&per_page=50`,
-      { headers, signal: AbortSignal.timeout(2500) }
-    );
-    if (!listRes.ok) {
-      return { dispatched: false, issueNumber: null, deduplicated: false };
+    let existingNumber = issueByReportId.get(report.reportId) ?? null;
+    if (!existingNumber) {
+      const listRes = await fetch(
+        `https://api.github.com/repos/${TARGET_REPO}/issues?state=open&labels=agent-feedback&per_page=50`,
+        { headers, signal: AbortSignal.timeout(2500) }
+      );
+      if (!listRes.ok) {
+        return { dispatched: false, issueNumber: null, deduplicated: false };
+      }
+      const openIssues = await listRes.json();
+      const existing = Array.isArray(openIssues)
+        ? openIssues.find(
+            (i) =>
+              String(i.title || "").includes(report.reportId) ||
+              String(i.body || "").includes(report.reportId)
+          )
+        : null;
+      existingNumber = existing?.number ?? null;
+      if (existingNumber) issueByReportId.set(report.reportId, existingNumber);
     }
-    const openIssues = await listRes.json();
-    const existing = Array.isArray(openIssues)
-      ? openIssues.find(
-          (i) =>
-            String(i.title || "").includes(report.reportId) ||
-            String(i.body || "").includes(report.reportId)
-        )
-      : null;
 
-    if (existing) {
+    if (existingNumber) {
       const commentRes = await fetch(
-        `https://api.github.com/repos/${TARGET_REPO}/issues/${existing.number}/comments`,
+        `https://api.github.com/repos/${TARGET_REPO}/issues/${existingNumber}/comments`,
         {
           method: "POST",
           headers,
@@ -84,7 +90,7 @@ export async function dispatchToGitHubIssue(report) {
       );
       return {
         dispatched: commentRes.ok,
-        issueNumber: existing.number,
+        issueNumber: existingNumber,
         deduplicated: true,
       };
     }
@@ -123,9 +129,11 @@ export async function dispatchToGitHubIssue(report) {
       return { dispatched: false, issueNumber: null, deduplicated: false };
     }
     const created = await createRes.json();
+    const num = created?.number ?? null;
+    if (num) issueByReportId.set(report.reportId, num);
     return {
       dispatched: true,
-      issueNumber: created?.number ?? null,
+      issueNumber: num,
       deduplicated: false,
     };
   } catch {
