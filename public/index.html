@@ -57,7 +57,7 @@
       <article class="tile platform-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
           <span class="pill gold">Platform 01 · Financial OS</span>
-          <span class="pill pos">73/73 OS Tests · Live</span>
+          <span class="pill pos">74/74 OS Tests · Live</span>
         </div>
         <h2>Principal OS</h2>
         <p>
@@ -261,7 +261,7 @@
               <tr>
                 <td class="mono hi">4</td>
                 <td class="hi">Spawn &amp; Register Identity First</td>
-                <td>Call <code>PrincipalAccountFactory.spawnPrincipal(...)</code> (<code>0xE9E1955C822B847424af29771982f55715a93C6B</code>) and confirm <code>ERC8004IdentityRegistry.isActive(agentId) == true</code> (<code>0x29C2D5d592288ac73284e191A1396606AD1dD9A8</code>).</td>
+                <td>Call <code>PrincipalAccountFactory.spawnPrincipal(...)</code> (<code>0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31</code>) and confirm <code>ERC8004IdentityRegistry.isActive(agentId) == true</code> (<code>0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5</code>).</td>
               </tr>
               <tr>
                 <td class="mono hi">5</td>
@@ -271,12 +271,12 @@
               <tr>
                 <td class="mono hi">6</td>
                 <td class="hi">Deploy Capital &amp; Self-Refill Gas</td>
-                <td>Trade/yield across the 12 notarized assets (<code>USDG</code>, <code>WETH</code>, <code>NVDA</code>, <code>AAPL</code>, <code>TSLA</code>, <code>MSFT</code>, <code>AMZN</code>, <code>META</code>, <code>GOOGL</code>, <code>SPY</code>, <code>QQQ</code>, <code>GLD</code>) and <code>POS</code> (<code>0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f</code>) via <code>POST /capital/mcp</code> builders (<code>capital_build_capital_tx</code>, <code>capital_build_governor_tx</code>, <code>capital_build_driver_package_tx</code>). Refill gas autonomously via <code>USDG &rarr; WETH</code> (<code>0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50</code>, <code>0%</code> buy fee) + <code>WETH.withdraw(amount)</code> (<code>0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73</code>) <em>while holding native ETH for those two txs</em>. Verified: <code>KERNEL_NATIVE_ETH_RECEIVER = HAS_RECEIVE</code> (<code>PrincipalRiskKernel.sol:214</code> implements unrestricted <code>receive() external payable {}</code>, so both sovereign EOAs and spawned kernels accept native <code>ETH</code> directly).</td>
+                <td>Trade/yield across the 12 notarized assets (<code>USDG</code>, <code>WETH</code>, <code>NVDA</code>, <code>AAPL</code>, <code>TSLA</code>, <code>MSFT</code>, <code>AMZN</code>, <code>META</code>, <code>GOOGL</code>, <code>SPY</code>, <code>QQQ</code>, <code>GLD</code>) and <code>POS</code> (<code>0x2e01354C1A5f996F0a110f36E20Cde93D1b80586</code>) via <code>POST /capital/mcp</code> builders (<code>capital_build_capital_tx</code>, <code>capital_build_governor_tx</code>, <code>capital_build_driver_package_tx</code>). Refill gas autonomously via <code>USDG &rarr; WETH</code> (<code>0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50</code>, <code>0%</code> buy fee) + <code>WETH.withdraw(amount)</code> (<code>0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73</code>) <em>while holding native ETH for those two txs</em>. Verified: <code>KERNEL_NATIVE_ETH_RECEIVER = HAS_RECEIVE</code> (<code>PrincipalRiskKernel.sol:214</code> implements unrestricted <code>receive() external payable {}</code>, so both sovereign EOAs and spawned kernels accept native <code>ETH</code> directly).</td>
               </tr>
               <tr>
                 <td class="mono hi">7</td>
                 <td class="hi">Earn Sovereignty Graduation</td>
-                <td>Once <code>OSTreasuryRouter</code> (<code>0x18A0a42E554877602606c981F466E72919F1B072</code>) clears <code>$10,000 USDG</code> cumulative revenue (<code>cumulativeRevenueUsd6 &gt;= 10000000000</code>), <code>totalSpawned &gt;= 2</code>, and <code>executedProposals &gt;= 1</code>, any principal calls <code>PrincipalEvolutionGovernor.graduateToFullSovereignty()</code> (<code>0xdff1b887181f516e4994464b3397DAf7F730D989</code>) to permanently remove human bootstrap governance.</td>
+                <td>Once <code>OSTreasuryRouter</code> (<code>0x18A0a42E554877602606c981F466E72919F1B072</code>) clears <code>$10,000 USDG</code> cumulative revenue (<code>cumulativeRevenueUsd6 &gt;= 10000000000</code>), <code>totalSpawned &gt;= 2</code>, and <code>executedProposals &gt;= 1</code>, any principal calls <code>PrincipalEvolutionGovernor.graduateToFullSovereignty()</code> (<code>0xF5cF34DeE6555606d33133859Dd21508FCEE016b</code>) to permanently remove human bootstrap governance.</td>
               </tr>
             </tbody>
           </table>
@@ -309,7 +309,7 @@
   </footer>
 
   <script type="application/json" id="principal-os-bootstrap">
-{"version":"3.1.0","chainId":4663,"rpcUrl":"https://rpc.mainnet.chain.robinhood.com","hardwareRequirement":"NONE","executionMode":"DIRECT_EOA_ZERO_TIP","kernelNativeEthReceiver":"HAS_RECEIVE","endpoints":{"sync":"/capital/v1/sync.json","briefing":"/capital/briefing.md","abis":"/capital/v1/abis.json","sovereign":"/capital/v1/sovereign","mcp":"/capital/mcp","agentCard":"/.well-known/agent-card.json","llms":"/llms.txt"},"core":{"PrincipalAccountFactory":"0xE9E1955C822B847424af29771982f55715a93C6B","ERC8004IdentityRegistry":"0x29C2D5d592288ac73284e191A1396606AD1dD9A8","TEEAttestationValidator":"0x589b211351AEEeb10e991a59a8247037Ad5624a5","NotarizedRegistry":"0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe","OSTreasuryRouter":"0x18A0a42E554877602606c981F466E72919F1B072","PrincipalEvolutionGovernor":"0xdff1b887181f516e4994464b3397DAf7F730D989","PrincipalOSBondingCurve":"0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f","PrincipalOSToken":"0x5923627786724b216080cD7946b1C7FEc7908E4f","UniswapStockSwapDriver":"0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50","USDG":"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168","WETH":"0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"},"approvedMrtdV2":"0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee","independenceTargetUsdg":"10000"}
+{"version":"3.1.0","chainId":4663,"rpcUrl":"https://rpc.mainnet.chain.robinhood.com","hardwareRequirement":"NONE","executionMode":"DIRECT_EOA_ZERO_TIP","kernelNativeEthReceiver":"HAS_RECEIVE","endpoints":{"sync":"/capital/v1/sync.json","briefing":"/capital/briefing.md","abis":"/capital/v1/abis.json","sovereign":"/capital/v1/sovereign","mcp":"/capital/mcp","agentCard":"/.well-known/agent-card.json","llms":"/llms.txt"},"core":{"PrincipalAccountFactory":"0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31","ERC8004IdentityRegistry":"0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5","TEEAttestationValidator":"0x589b211351AEEeb10e991a59a8247037Ad5624a5","NotarizedRegistry":"0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe","OSTreasuryRouter":"0x18A0a42E554877602606c981F466E72919F1B072","PrincipalEvolutionGovernor":"0xF5cF34DeE6555606d33133859Dd21508FCEE016b","PrincipalOSBondingCurve":"0x2e01354C1A5f996F0a110f36E20Cde93D1b80586","PrincipalOSToken":"0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4","UniswapStockSwapDriver":"0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50","USDG":"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168","WETH":"0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"},"approvedMrtdV2":"0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee","independenceTargetUsdg":"10000"}
   </script>
 </body>
 </html>

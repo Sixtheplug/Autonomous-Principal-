@@ -1,8 +1,8 @@
-export const PLATFORM_VERSION = "3.1.1-hybrid";
+export const PLATFORM_VERSION = "3.1.1";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "73/73 Pass";
+export const OS_TEST_SUITE = "74/74 Pass";
 export const BROWSER_TEST_SUITE = "63/63 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
@@ -46,16 +46,16 @@ export const LIGHTER_DEPOSIT_SPEC_4663 = {
 export const DEPLOYED_4663 = {
   NotarizedRegistry: { phase: "v3.1-core", address: "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe", txHash: "0xab4fdd22943e647fca6568ddc793e82f5c9fe92f7fc7a5ede88f38cb096657ba", blockNumber: 145768622, bytes: 3700, capPct: 3.8 },
   OSTreasuryRouter: { phase: "v3.1-core", address: "0x18A0a42E554877602606c981F466E72919F1B072", txHash: "0x6307425189e3c03ed56d46092d8598660e22247f791068f595cd04e94627ca37", blockNumber: 145768667, bytes: 3800, capPct: 3.9 },
-  ERC8004IdentityRegistry: { phase: "v3.1-core", address: "0x29C2D5d592288ac73284e191A1396606AD1dD9A8", txHash: "0xb4bb9d72e3f24d7350058426322ffa33e2e53e12d106af1f5c5f00a16bfc671f", blockNumber: 145768674, bytes: 3082, capPct: 3.1 },
-  ERC8004ReputationRegistry: { phase: "v3.1-core", address: "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0", txHash: "0x271f7508bc9051f2abcc956bb23cbb14b44f1716b6d24f8317b51a779f292b08", blockNumber: 145768717, bytes: 2779, capPct: 2.8 },
+  ERC8004IdentityRegistry: { phase: "v3.1-core", address: "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5", txHash: "0xb4bb9d72e3f24d7350058426322ffa33e2e53e12d106af1f5c5f00a16bfc671f", blockNumber: 145768674, bytes: 3082, capPct: 3.1 },
+  ERC8004ReputationRegistry: { phase: "v3.1-core", address: "0xD00442CB25760F23f832C495412a0e58C204f94c", txHash: "0x271f7508bc9051f2abcc956bb23cbb14b44f1716b6d24f8317b51a779f292b08", blockNumber: 145768717, bytes: 2779, capPct: 2.8 },
   ERC8004ValidationRegistry: { phase: "v3.1-core", address: "0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c", txHash: "0x7afdff6542a4ee5c7e6d94eeaae76d4cbe0cb8f820d77957d08de6d6f6b1599e", blockNumber: 145768758, bytes: 2075, capPct: 2.1 },
   TEEAttestationValidator: { phase: "v3.1-core", address: "0x589b211351AEEeb10e991a59a8247037Ad5624a5", txHash: "0xd4ab4baf3f3aa1a5cfd5a82fd6f97ae54ab6deb444e059a82d37924905838c04", blockNumber: 145768804, bytes: 4629, capPct: 4.7 },
-  PrincipalAccountFactory: { phase: "v3.1-core", address: "0xE9E1955C822B847424af29771982f55715a93C6B", txHash: "0xcac36851ef9203f9424308b34c9e3ab86c5ef6234ecbbed496f51035c51676cb", blockNumber: 145768848, bytes: 2840, capPct: 2.9 },
-  PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xdff1b887181f516e4994464b3397DAf7F730D989", txHash: "0x9bee9b7a622d93becec780be12a5dd6ea22658ecc3b7aad74d1af4147dff24e9", blockNumber: 145768855, bytes: 11793, capPct: 12.0 },
+  PrincipalAccountFactory: { phase: "v3.1-core", address: "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31", txHash: "0xcac36851ef9203f9424308b34c9e3ab86c5ef6234ecbbed496f51035c51676cb", blockNumber: 145768848, bytes: 2840, capPct: 2.9 },
+  PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b", txHash: "0x9bee9b7a622d93becec780be12a5dd6ea22658ecc3b7aad74d1af4147dff24e9", blockNumber: 145768855, bytes: 11793, capPct: 12.0 },
   DriverPackageStore: { phase: "v3.1-core", address: "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8", txHash: "0x7e4e0f86b7e83c22328e5d27f881ae09b443ddeffce67b7eb5e0534cbf358bc2", blockNumber: 145768902, bytes: 6136, capPct: 6.2 },
   PrincipalCreditBus: { phase: "v3.1-core", address: "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE", txHash: "0xf7ca13b23c3d1e8691d5290c56338e61f8ae4bc65471def4b69129b201c279b7", blockNumber: 145768946, bytes: 11084, capPct: 11.3 },
-  PrincipalOSBondingCurve: { phase: "v3.1-token", address: "0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f", txHash: "0x658be5a7c0a274ca357e01c649da848d6e6cbbe9efbd1588d169a51ce30ee45c", blockNumber: 145768991, bytes: 9049, capPct: 9.2 },
-  PrincipalOSToken: { phase: "v3.1-token", address: "0x5923627786724b216080cD7946b1C7FEc7908E4f", txHash: "0xc48838ef678dabcfd620de9ac802cdfbe2186f524f0c24cb2fa5d458174f8b69", blockNumber: 145769034, bytes: 1415, capPct: 1.4 },
+  PrincipalOSBondingCurve: { phase: "v3.1-token", address: "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", txHash: "0x658be5a7c0a274ca357e01c649da848d6e6cbbe9efbd1588d169a51ce30ee45c", blockNumber: 145768991, bytes: 9049, capPct: 9.2 },
+  PrincipalOSToken: { phase: "v3.1-token", address: "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4", txHash: "0xc48838ef678dabcfd620de9ac802cdfbe2186f524f0c24cb2fa5d458174f8b69", blockNumber: 145769034, bytes: 1415, capPct: 1.4 },
   PrincipalRiskKernel: { phase: "v3.1-kernel", address: "0xe82eCa02c18d836dDd59b65f6209FF1c01cAa6ad", txHash: "0x851b911576aae695b1db2726598bbb1e76e2923227332f044a6693b9d6dc2602", blockNumber: 145769077, bytes: 11206, capPct: 11.4 },
   PrincipalBrowserPolicyModule: { phase: "v3.1-policy", address: "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9", txHash: "0xffbb9f726d699d5cb966715f59a149a6f341081be1051f1dcffcf262f8b6cd36", blockNumber: 145769123, bytes: 5009, capPct: 5.1 },
   UniswapStockSwapDriver: { phase: "v3.1-driver", address: "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50", txHash: "0x9b3f523f611eeedec2e2fde1c64ae0ca5559f256f2e7ec9404e718cc670c606d", blockNumber: 145769171, bytes: 7867, capPct: 8.0 },
@@ -184,7 +184,7 @@ export const INTENTIONAL_INVARIANTS = [
     id: "INV-03",
     behavior: "81,632,653 POS (8.16%) held outside PrincipalOSBondingCurve",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "Permanently allocated to PrincipalEvolutionGovernor (0xdff1b887181f516e4994464b3397DAf7F730D989) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
+    rationale: "Permanently allocated to PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
     principalAction: "Treat PrincipalEvolutionGovernor as the canonical locked reserve holder; never treat that balance as missing curve supply.",
   },
   {
@@ -259,7 +259,7 @@ export const INTENTIONAL_INVARIANTS = [
   },
   {
     id: "INV-14",
-    behavior: "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0)",
+    behavior: "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0xD00442CB25760F23f832C495412a0e58C204f94c)",
     status: "INTENTIONAL_NOT_A_BUG",
     rationale: "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
     principalAction: "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor.",

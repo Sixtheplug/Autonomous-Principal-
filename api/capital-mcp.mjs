@@ -2155,7 +2155,7 @@ async function runTool(name, args = {}) {
       const limit = Math.min(10, Math.max(1, Number(args.limit ?? 5) || 5));
       const dirAddr = DEPLOYED_4663.ServiceDirectory?.address || "0x3DcA380c19DEC315a785e0701C95e99A61acc400";
       const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x95a4023055D605FF095C5Ae763b08E89c8592A5f";
-      const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0";
+      const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0xD00442CB25760F23f832C495412a0e58C204f94c";
       const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
       const peers = [];
       for (let id = 1; id <= limit; id++) {

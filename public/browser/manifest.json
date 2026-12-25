@@ -1,9 +1,9 @@
 {
   "name": "Principal Web",
   "shortName": "principal-web",
-  "version": "3.1.1-hybrid",
+  "version": "3.1.1",
   "browserTestSuite": "63/63 Pass",
-  "osTestSuite": "73/73 Pass",
+  "osTestSuite": "74/74 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -74,14 +74,14 @@
     "PrincipalRiskKernel": "0xe82eCa02c18d836dDd59b65f6209FF1c01cAa6ad",
     "NotarizedRegistry": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
-    "PrincipalEvolutionGovernor": "0xdff1b887181f516e4994464b3397DAf7F730D989",
+    "PrincipalEvolutionGovernor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
     "UniswapStockSwapDriver": "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50",
     "LighterHedgeDriver": "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1",
     "MorphoYieldDriver": "0x250bAAcC9Ea93fE166a00970e87BF05373214378",
     "SubAgentEscrowDriver": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
     "PrincipalCreditBus": "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE",
-    "PrincipalOSToken": "0x5923627786724b216080cD7946b1C7FEc7908E4f",
-    "PrincipalOSBondingCurve": "0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f",
+    "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4",
+    "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
     "X402SettlementProofDriver": "0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069"
   },
   "externalAnchors": {
@@ -132,7 +132,7 @@
       "id": "INV-03",
       "behavior": "81,632,653 POS (8.16%) held outside PrincipalOSBondingCurve",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "Permanently allocated to PrincipalEvolutionGovernor (0xdff1b887181f516e4994464b3397DAf7F730D989) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
+      "rationale": "Permanently allocated to PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
       "principalAction": "Treat PrincipalEvolutionGovernor as the canonical locked reserve holder; never treat that balance as missing curve supply."
     },
     {
@@ -207,7 +207,7 @@
     },
     {
       "id": "INV-14",
-      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0)",
+      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0xD00442CB25760F23f832C495412a0e58C204f94c)",
       "status": "INTENTIONAL_NOT_A_BUG",
       "rationale": "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
       "principalAction": "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor."
@@ -216,7 +216,7 @@
       "id": "INV-15",
       "behavior": "PrincipalBrowserPolicyModule (0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9) reverts Unauthorized() on calls from other principals",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9 is the canonical Governor-bound (0xdff1b887181f516e4994464b3397DAf7F730D989) single-owner reference instance (immutable sovereignAccount).",
+      "rationale": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9 is the canonical Governor-bound (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) single-owner reference instance (immutable sovereignAccount).",
       "principalAction": "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs."
     },
     {

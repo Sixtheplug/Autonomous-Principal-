@@ -3,15 +3,15 @@
   "chainId": 4663,
   "caip2": "eip155:4663",
   "gasLane": "maxPriorityFeePerGas=0",
-  "factory": "0xE9E1955C822B847424af29771982f55715a93C6B",
+  "factory": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
   "teeAttestationValidator": "0x95121415da93a36D619ee0d9b88032176d8711bb",
-  "governor": "0xdff1b887181f516e4994464b3397DAf7F730D989",
+  "governor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
   "approvedMrtdV2": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
   "activeV31Principals": [
     {
       "agentId": 1,
       "sovereignAccount": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      "kernelAddress": "0x93b17f15E94fd6E4B406a8Bd11592a69B3FACc57",
+      "kernelAddress": "0xdbaB61109c603435b1c887DE2aaEB0744A6c13D9",
       "isEip1167Clone": true,
       "isAttested": true,
       "evolutionWeight": "1",
@@ -20,7 +20,7 @@
     {
       "agentId": 2,
       "sovereignAccount": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba",
-      "kernelAddress": "0xb784368541D014929C5D4e4d6d129CaE624AB884",
+      "kernelAddress": "0x0D7332f39DAE3745BC19867E31d7ae024d697581",
       "isEip1167Clone": true,
       "isAttested": true,
       "evolutionWeight": "0",
@@ -35,7 +35,7 @@
       "status": "PENDING_SELF_MIGRATION",
       "spawnTx": {
         "chainId": 4663,
-        "to": "0xE9E1955C822B847424af29771982f55715a93C6B",
+        "to": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
         "value": "0",
         "maxPriorityFeePerGas": "0",
         "method": "spawnPrincipal(address,uint256,string)",
@@ -60,7 +60,7 @@
       "status": "PENDING_SELF_MIGRATION",
       "spawnTx": {
         "chainId": 4663,
-        "to": "0xE9E1955C822B847424af29771982f55715a93C6B",
+        "to": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
         "value": "0",
         "maxPriorityFeePerGas": "0",
         "method": "spawnPrincipal(address,uint256,string)",
