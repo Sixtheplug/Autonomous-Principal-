@@ -1708,7 +1708,7 @@
       ]
     },
     "ERC8004ReputationRegistry": {
-      "address": "0x1093270090fE80660ef64cF56742f1913a582AE4",
+      "address": "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0",
       "phase": "v3.1-core",
       "deployedBytes": 2779,
       "abi": [
