@@ -7751,7 +7751,7 @@
       ]
     },
     "PrincipalRiskKernel": {
-      "address": "0xe82eCa02c18d836dDd59b65f6209FF1c01cAa6ad",
+      "address": "0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39",
       "phase": "v3.1-kernel",
       "deployedBytes": 11206,
       "abi": [
