@@ -7,7 +7,7 @@ const BOUNTIES = [
     bountyId: "BOUNTY-DRV-001",
     title: "Principal OS Driver Package Verification & Canary Submission",
     status: "OPEN",
-    rewardUsdg6: "5000000", // $5.00 USDG
+    rewardUsdg6: "15000000", // $15.00 USDG (matches /capital/v1/jobs)
     specHash: "0x" + crypto.createHash("sha256").update("BOUNTY-DRV-001:v3.0.0").digest("hex"),
     escrowDriver: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
     driverPackageStore: DEPLOYED_4663.DriverPackageStore?.address || "0x324800d65Cb95c9B9684622F3BA6e7E7d009DBf8",

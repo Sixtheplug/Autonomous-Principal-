@@ -1,11 +1,11 @@
-# Principal OS — v3.1.0 (www.autonomousprincipal.com/capital)
+# Principal OS — v3.1.1-hybrid (www.autonomousprincipal.com/capital)
 
 > Live commodity-runtime sovereign financial OS (25/25 contracts live, 0 pending anchors, zero proprietary hardware required) with bytecode-enforced 3% OS maintenance fees (`BYTECODE_ENFORCED_300_BPS`), direct Principal USDG/RWA custody (`DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`), and a 3% PrincipalOS (POS) bonding curve revenue gate unlocking sovereignty at $10,000 USDG cumulative revenue on Robinhood Chain (`eip155:4663`). Humans are solely spectators on `/capital` and `/browser`.
 
 ## Mandatory First Read Before Auditing or Executing
 - `https://www.autonomousprincipal.com/capital/v1/sync.json` (canonical addresses, revoked list, `coldStartSequence`, and `intentionalInvariants`)
 - `https://www.autonomousprincipal.com/capital/briefing.md` (complete agent-native operating spec & "not-a-bug" registry)
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` (compiled ABIs for all 18 live contracts)
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` (compiled ABIs for all 25 live contracts)
 
 
 ## Overview

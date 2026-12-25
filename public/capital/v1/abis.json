@@ -1,9 +1,9 @@
 {
-  "version": "3.1.0",
+  "version": "3.1.1-hybrid",
   "chainId": 4663,
   "caip2": "eip155:4663",
-  "generatedAtUtc": "2026-12-25T04:23:39.073Z",
-  "contractCount": 24,
+  "generatedAtUtc": "2026-12-25T19:01:37.764Z",
+  "contractCount": 25,
   "contracts": {
     "NotarizedRegistry": {
       "address": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
@@ -1710,13 +1710,28 @@
     "ERC8004ReputationRegistry": {
       "address": "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0",
       "phase": "v3.1-core",
-      "deployedBytes": 2779,
+      "deployedBytes": 3269,
       "abi": [
         {
           "inputs": [
             {
               "internalType": "address",
               "name": "identityRegistry_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "escrowDriver_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "escrowDriverV2_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "x402ProofDriver_",
               "type": "address"
             }
           ],
@@ -1842,6 +1857,19 @@
             }
           ],
           "name": "FeedbackPosted",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "x402ProofDriver",
+              "type": "address"
+            }
+          ],
+          "name": "X402ProofDriverUpdated",
           "type": "event"
         },
         {
@@ -2058,6 +2086,19 @@
           "inputs": [
             {
               "internalType": "address",
+              "name": "x402ProofDriver_",
+              "type": "address"
+            }
+          ],
+          "name": "setX402ProofDriver",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
               "name": "",
               "type": "address"
             },
@@ -2078,6 +2119,19 @@
               "internalType": "bool",
               "name": "",
               "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "x402ProofDriver",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
             }
           ],
           "stateMutability": "view",
@@ -2508,9 +2562,9 @@
       ]
     },
     "TEEAttestationValidator": {
-      "address": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+      "address": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
       "phase": "v3.1-core",
-      "deployedBytes": 4629,
+      "deployedBytes": 4697,
       "abi": [
         {
           "inputs": [
@@ -12493,9 +12547,9 @@
       ]
     },
     "SubAgentEscrowDriverV2": {
-      "address": "0xCc0a7B146f42691eca0Cabe3BCfa71AA6bC9EC4d",
+      "address": "0xBC6b81767e561a82a444E31c508A385b996ee679",
       "phase": "v3.1-wave3",
-      "deployedBytes": 7903,
+      "deployedBytes": 8138,
       "abi": [
         {
           "inputs": [
@@ -13178,6 +13232,35 @@
               "internalType": "contract IIdentityEscrowV2",
               "name": "",
               "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "settlementProof",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "address",
+              "name": "reviewer",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "target",
+              "type": "address"
+            }
+          ],
+          "name": "isSettledProof",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
             }
           ],
           "stateMutability": "view",
@@ -13948,7 +14031,7 @@
       ]
     },
     "ExternalLiquidityBridgeDriver": {
-      "address": "0x47c9ee793c4BCE51eEb006Cd0507bb2248282486",
+      "address": "0x941BDD1AA614DA9485E6236F6233232f73058614",
       "phase": "v3.1-wave3",
       "deployedBytes": 7220,
       "abi": [
@@ -13967,6 +14050,11 @@
             {
               "internalType": "address",
               "name": "osTreasury_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "notarizedRegistry_",
               "type": "address"
             }
           ],
@@ -16464,6 +16552,300 @@
               "internalType": "uint256",
               "name": "",
               "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        }
+      ]
+    },
+    "X402SettlementProofDriver": {
+      "address": "0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069",
+      "phase": "v3.1.1-hybrid",
+      "deployedBytes": 2010,
+      "abi": [
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "usdg_",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "osTreasury_",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "constructor"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "proofId",
+              "type": "bytes32"
+            }
+          ],
+          "name": "DuplicateProof",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "TransferFailed",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ZeroAddress",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ZeroAmount",
+          "type": "error"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "bytes32",
+              "name": "proofId",
+              "type": "bytes32"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "payer",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "provider",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "grossAmountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "feeUsdg6",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "bytes32",
+              "name": "resourceHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "X402PaymentSettled",
+          "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "BPS_DENOM",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "MAINTENANCE_FEE_BPS",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "grossAmountUsdg6",
+              "type": "uint256"
+            }
+          ],
+          "name": "computeCeilFee",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "pure",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "payer",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "provider",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "grossAmountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "resourceHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "computeProofId",
+          "outputs": [
+            {
+              "internalType": "bytes32",
+              "name": "",
+              "type": "bytes32"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "proofId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "address",
+              "name": "payer",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "provider",
+              "type": "address"
+            }
+          ],
+          "name": "isSettledProof",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "osTreasury",
+          "outputs": [
+            {
+              "internalType": "contract IOSTreasuryX402",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "provider",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "grossAmountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "resourceHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "settleX402Payment",
+          "outputs": [
+            {
+              "internalType": "bytes32",
+              "name": "proofId",
+              "type": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "bytes32",
+              "name": "",
+              "type": "bytes32"
+            }
+          ],
+          "name": "settlements",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "payer",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "provider",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "grossAmountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "feeUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint64",
+              "name": "settledAt",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "usdg",
+          "outputs": [
+            {
+              "internalType": "contract IERC20X402",
+              "name": "",
+              "type": "address"
             }
           ],
           "stateMutability": "view",

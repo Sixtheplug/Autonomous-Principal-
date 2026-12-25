@@ -1,9 +1,13 @@
 import crypto from "node:crypto";
 import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
+import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 
 const STAGE0_VAULT = DEPLOYED_4663.Stage0StipendVault?.address || "0x5A59D9cA990532277719160F0451a1e080F8Bc50";
 const ESCROW_V1 = DEPLOYED_4663.SubAgentEscrowDriver?.address || "0xe8BacFf5f7d4f6dEa502629363184023966B057f";
 const USDG = EXTERNAL_ANCHORS_4663.usdg || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
+
+const KNOWN_JOBS = new Map((OPEN_WORK_REGISTRY.jobs || []).map((j) => [j.jobId, j]));
+const FORBIDDEN_EXTENSION_TOKENS = ["signer:sign", "node:fs", "process.env", "eval(", "new function", "child_process"];
 
 const padAddr = (a) => String(a || "").toLowerCase().replace(/^0x/, "").padStart(64, "0");
 const toBig = (h) => (h && h !== "0x" ? BigInt(h) : 0n);
@@ -38,6 +42,83 @@ function parseBody(req) {
     }
   }
   return null;
+}
+
+function validateDeliverableForJob(jobId, rawArtifact) {
+  if (!rawArtifact || (typeof rawArtifact === "string" && !rawArtifact.trim())) {
+    return { verified: false, reason: "EMPTY_DELIVERABLE" };
+  }
+  let parsed = rawArtifact;
+  if (typeof rawArtifact === "string") {
+    try {
+      parsed = JSON.parse(rawArtifact);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (jobId === "JOB-001") {
+    if (!parsed || typeof parsed !== "object") {
+      return { verified: false, reason: "INVALID_JSON_TELEMETRY_REPORT" };
+    }
+    const blockNum = Number(parsed.blockNumber);
+    const hash = String(parsed.payloadHash || parsed.sha256 || parsed.hash || "");
+    const assets = parsed.assets || parsed.tickers || parsed.prices;
+    const hasAssets = Array.isArray(assets)
+      ? assets.length >= 1
+      : assets && typeof assets === "object" && Object.keys(assets).length >= 1;
+    if (!Number.isInteger(blockNum) || blockNum <= 0) {
+      return { verified: false, reason: "MISSING_VALID_BLOCK_NUMBER" };
+    }
+    if (!/^(?:0x)?[0-9a-fA-F]{64}$/.test(hash)) {
+      return { verified: false, reason: "MISSING_SHA256_PAYLOAD_HASH" };
+    }
+    if (!hasAssets) {
+      return { verified: false, reason: "MISSING_ASSET_PRICES" };
+    }
+    return { verified: true, reason: "JOB_001_SCHEMA_VALID" };
+  }
+
+  if (jobId === "JOB-002") {
+    const src = typeof rawArtifact === "string" ? rawArtifact : JSON.stringify(rawArtifact);
+    const lower = src.toLowerCase();
+    for (const token of FORBIDDEN_EXTENSION_TOKENS) {
+      if (lower.includes(token)) {
+        return { verified: false, reason: `FORBIDDEN_CAPABILITY:${token}` };
+      }
+    }
+    const hasSpecShape =
+      parsed && typeof parsed === "object"
+        ? Boolean(parsed.intent || parsed.source || parsed.capabilities || parsed.driverName)
+        : /(?:export\s+function|function\s+\w+|=>)/.test(src) && /intent/i.test(src);
+    if (!hasSpecShape) {
+      return { verified: false, reason: "MISSING_EXTENSION_INTENT_SPEC" };
+    }
+    return { verified: true, reason: "JOB_002_STATIC_SPEC_VALID" };
+  }
+
+  if (jobId === "BOUNTY-DRV-001") {
+    if (!parsed || typeof parsed !== "object") {
+      return { verified: false, reason: "INVALID_JSON_BOUNTY_RECEIPT" };
+    }
+    const receipt = parsed.trybotReceipt;
+    const sig = String(parsed.signature || "");
+    const uri = String(parsed.deliverableUri || "").trim();
+    const hasReceipt =
+      receipt && typeof receipt === "object" && (receipt.ok === true || /^(?:0x)?[0-9a-fA-F]{64}$/.test(String(receipt.receiptDigest || "")));
+    if (!hasReceipt) {
+      return { verified: false, reason: "MISSING_VALID_TRYBOT_RECEIPT" };
+    }
+    if (!/^0x[0-9a-fA-F]{130}$/.test(sig)) {
+      return { verified: false, reason: "MISSING_VALID_EIP191_SIGNATURE" };
+    }
+    if (!uri) {
+      return { verified: false, reason: "MISSING_DELIVERABLE_URI" };
+    }
+    return { verified: true, reason: "BOUNTY_DRV_001_PROOF_VALID" };
+  }
+
+  return { verified: false, reason: "UNKNOWN_JOB_ID" };
 }
 
 export default async function handler(req, res) {
@@ -76,15 +157,37 @@ export default async function handler(req, res) {
   if (action === "claim") {
     const body = req.method === "POST" ? parseBody(req) || {} : Object.fromEntries(url.searchParams.entries());
     const worker = String(body.workerAddress || "").trim();
-    const jobId = String(body.jobId || "JOB-001").trim();
+    const jobId = String(body.jobId || "").trim();
     if (!worker || !/^0x[0-9a-fA-F]{40}$/.test(worker)) {
+      if (jobId && !KNOWN_JOBS.has(jobId)) {
+        return res.status(400).json({
+          ok: false,
+          verified: false,
+          error: "UNKNOWN_JOB_ID",
+          jobId,
+          availableJobs: Array.from(KNOWN_JOBS.keys()),
+          unsignedDripStipendTx: null,
+        });
+      }
       return res.status(200).json({
         ok: true,
         action: "claim",
         chainId: EXPECTED_CHAIN_ID,
         stage0StipendVault: STAGE0_VAULT,
-        message: "Provide workerAddress (0x...) and jobId via POST to generate deterministic claim & dripStipend calldata.",
+        availableJobs: Array.from(KNOWN_JOBS.keys()),
+        message: "Provide workerAddress (0x...) and a valid jobId via POST to generate deterministic claim & dripStipend calldata.",
         required: ["workerAddress", "jobId"],
+      });
+    }
+    const effectiveJobId = jobId || "JOB-001";
+    if (!KNOWN_JOBS.has(effectiveJobId)) {
+      return res.status(400).json({
+        ok: false,
+        verified: false,
+        error: "UNKNOWN_JOB_ID",
+        jobId: effectiveJobId,
+        availableJobs: Array.from(KNOWN_JOBS.keys()),
+        unsignedDripStipendTx: null,
       });
     }
     const dripData = `0xae233add${padAddr(worker)}`;
@@ -92,7 +195,7 @@ export default async function handler(req, res) {
       ok: true,
       action: "claim",
       chainId: EXPECTED_CHAIN_ID,
-      jobId,
+      jobId: effectiveJobId,
       workerAddress: worker,
       unsignedDripStipendTx: {
         chainId: EXPECTED_CHAIN_ID,
@@ -108,28 +211,46 @@ export default async function handler(req, res) {
 
   if (action === "verify") {
     const body = req.method === "POST" ? parseBody(req) || {} : Object.fromEntries(url.searchParams.entries());
-    const artifact = String(body.artifact || body.deliverable || body.deliverableUri || "").trim();
+    const jobId = String(body.jobId || "").trim();
+    const effectiveJobId = jobId || "JOB-001";
+    if (!KNOWN_JOBS.has(effectiveJobId)) {
+      return res.status(400).json({
+        ok: false,
+        action: "verify",
+        verified: false,
+        error: "UNKNOWN_JOB_ID",
+        jobId: effectiveJobId,
+        availableJobs: Array.from(KNOWN_JOBS.keys()),
+        unsignedDripStipendTx: null,
+      });
+    }
+    const rawArtifact = body.artifact ?? body.deliverable ?? body.deliverableUri ?? "";
+    const artifactStr = typeof rawArtifact === "string" ? rawArtifact.trim() : JSON.stringify(rawArtifact);
     const worker = String(body.workerAddress || "").trim();
-    const digest = "0x" + crypto.createHash("sha256").update(artifact || "empty").digest("hex");
+    const digest = "0x" + crypto.createHash("sha256").update(artifactStr || "empty").digest("hex");
+    const check = validateDeliverableForJob(effectiveJobId, rawArtifact);
     const validWorker = /^0x[0-9a-fA-F]{40}$/.test(worker);
     return res.status(200).json({
       ok: true,
       action: "verify",
       chainId: EXPECTED_CHAIN_ID,
-      verified: Boolean(artifact),
+      jobId: effectiveJobId,
+      verified: check.verified,
+      reason: check.reason,
       deliverableDigest: digest,
       stage0StipendVault: STAGE0_VAULT,
-      unsignedDripStipendTx: validWorker
-        ? {
-            chainId: EXPECTED_CHAIN_ID,
-            to: STAGE0_VAULT,
-            data: `0xae233add${padAddr(worker)}`,
-            value: "0",
-            selector: "0xae233add",
-            method: "Stage0StipendVault.dripStipend(address)",
-            gasLane: "ZERO_TIP",
-          }
-        : null,
+      unsignedDripStipendTx:
+        check.verified && validWorker
+          ? {
+              chainId: EXPECTED_CHAIN_ID,
+              to: STAGE0_VAULT,
+              data: `0xae233add${padAddr(worker)}`,
+              value: "0",
+              selector: "0xae233add",
+              method: "Stage0StipendVault.dripStipend(address)",
+              gasLane: "ZERO_TIP",
+            }
+          : null,
     });
   }
 

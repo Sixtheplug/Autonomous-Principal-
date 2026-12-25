@@ -74,10 +74,11 @@ function resolvePayTo(principalId) {
   return PRINCIPALS_PAY_TO[key] || PRINCIPALS_PAY_TO["1"];
 }
 
-function buildChallenge(cfg, memo, payTo) {
+function buildChallenge(cfg, memo, payTo, resourceUrl = null) {
   const gross = BigInt(cfg.amountUsdg6);
   const fee = (gross * 300n + 9_999n) / 10_000n;
   const principalNet = gross - fee;
+  const effectiveUrl = resourceUrl || `https://www.autonomousprincipal.com/api/x402/${cfg.service}`;
   return {
     x402Version: 2,
     error: "PAYMENT_REQUIRED",
@@ -88,11 +89,14 @@ function buildChallenge(cfg, memo, payTo) {
     recipient: payTo,
     osTreasury: V30_OS_TREASURY,
     amountUsdg6: cfg.amountUsdg6,
+    amount: cfg.amountUsdg6,
+    resource: { url: effectiveUrl },
     splits: {
+      principal: { to: payTo, amount: principalNet.toString() },
+      osTreasury: { to: V30_OS_TREASURY, amount: fee.toString() },
       principalNetUsdg6: principalNet.toString(),
       osTreasuryUsdg6: fee.toString(),
       payTo,
-      osTreasury: V30_OS_TREASURY,
       feeBps: 300,
     },
     service: cfg.service,
@@ -372,7 +376,7 @@ export default async function handler(req, res) {
 
   const { txHash, treasuryTxHash } = extractPaymentProof(req);
   const memo = `x402:${service}:${Date.now()}`;
-  const challenge = buildChallenge(cfg, memo, payTo);
+  const challenge = buildChallenge(cfg, memo, payTo, `${url.origin}${url.pathname}`);
   const sendChallenge = (body) => {
     const encoded = Buffer.from(JSON.stringify(challenge), "utf8").toString("base64url");
     res.setHeader("PAYMENT-REQUIRED", encoded);

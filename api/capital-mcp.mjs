@@ -127,6 +127,7 @@ function padAddrHex(addr) {
   if (!/^[0-9a-f]{40}$/.test(clean)) throw new Error(`INVALID_ADDRESS:${addr}`);
   return clean.padStart(64, "0");
 }
+const pad32Addr = padAddrHex;
 
 function padBytes32Hex(hex) {
   const clean = String(hex || "").toLowerCase().replace(/^0x/, "");

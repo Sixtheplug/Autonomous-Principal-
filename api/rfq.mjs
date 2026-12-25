@@ -49,7 +49,10 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       chainId: EXPECTED_CHAIN_ID,
-      jobs: OPEN_WORK_REGISTRY.jobs || OPEN_WORK_REGISTRY,
+      rfqOpenCount: 0,
+      rfqs: [],
+      jobsEndpoint: "GET /capital/v1/jobs",
+      bountiesEndpoint: "GET /api/bounties",
       rfqEndpoint: "POST /api/rfq",
       rfqSchema: {
         required: ["requesterAddress", "capability", "maxPriceUsdg6", "deadline", "nonce", "signature"],

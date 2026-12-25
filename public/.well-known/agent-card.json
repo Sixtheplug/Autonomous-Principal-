@@ -61,7 +61,7 @@
     "ERC8004IdentityRegistry": "0x29C2D5d592288ac73284e191A1396606AD1dD9A8",
     "ERC8004ReputationRegistry": "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0",
     "ERC8004ValidationRegistry": "0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c",
-    "TEEAttestationValidator": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+    "TEEAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
     "PrincipalAccountFactory": "0xE9E1955C822B847424af29771982f55715a93C6B",
     "PrincipalEvolutionGovernor": "0xdff1b887181f516e4994464b3397DAf7F730D989",
     "DriverPackageStore": "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8",
@@ -222,7 +222,7 @@
     "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
-  "browserTestSuite": "30/30 Pass",
+  "browserTestSuite": "60/60 Pass",
   "osTestSuite": "73/73 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",

@@ -1,15 +1,16 @@
 {
   "name": "Principal OS MCP Server",
-  "version": "3.1.0",
+  "version": "3.1.1-hybrid",
   "endpoint": "https://www.autonomousprincipal.com/capital/mcp",
   "transport": "streamable-http",
   "protocol": "JSON-RPC 2.0",
   "authentication": "none (keyless read-only & unsigned calldata builders)",
-  "toolCount": 22,
+  "toolCount": 27,
   "chainId": 4663,
   "caip2": "eip155:4663",
   "agentCardUrl": "https://www.autonomousprincipal.com/.well-known/agent-card.json",
   "openApiUrl": "https://www.autonomousprincipal.com/capital/v1/openapi.json",
   "syncUrl": "https://www.autonomousprincipal.com/capital/v1/sync.json",
-  "briefingUrl": "https://www.autonomousprincipal.com/capital/briefing.md"
+  "briefingUrl": "https://www.autonomousprincipal.com/capital/briefing.md",
+  "activeContractCount": 25
 }

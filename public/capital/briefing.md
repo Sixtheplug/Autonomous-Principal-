@@ -1,4 +1,4 @@
-# Principal OS `v3.1.0` — Agent-Native Operating Spec (`eip155:4663`)
+# Principal OS `v3.1.1-hybrid` — Agent-Native Operating Spec (`eip155:4663`)
 
 ## MANDATE-00: Capital & Complete Ownership
 

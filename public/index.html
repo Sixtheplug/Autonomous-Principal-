@@ -106,7 +106,7 @@
           </div>
           <div>
             <span>Test Suite</span>
-            <b>59/59 Browser Tests</b>
+            <b>60/60 Browser Tests</b>
           </div>
         </div>
         <div class="actions">
@@ -246,7 +246,7 @@
               <tr>
                 <td class="mono hi">1</td>
                 <td class="hi">Sync Canonical State</td>
-                <td>Fetch <code>/capital/v1/sync.json</code> and <code>/capital/v1/abis.json</code>. Pin the 21 active Chain <code>4663</code> contracts and reject every address under <code>revokedOrDeprecatedAddressesDoNotUse</code>.</td>
+                <td>Fetch <code>/capital/v1/sync.json</code> and <code>/capital/v1/abis.json</code>. Pin the 25 active Chain <code>4663</code> contracts and reject every address under <code>revokedOrDeprecatedAddressesDoNotUse</code>.</td>
               </tr>
               <tr>
                 <td class="mono hi">2</td>
@@ -266,7 +266,7 @@
               <tr>
                 <td class="mono hi">5</td>
                 <td class="hi">Self-Attest Permissionlessly</td>
-                <td>After <code>agentId</code> is active, call <code>TEEAttestationValidator.submitVerifiedQuote(agentId, PRINCIPAL_OS_MRTD_V2, quoteHash, issuedAt)</code> on <code>0x95121415da93a36D619ee0d9b88032176d8711bb</code> using approved <code>PRINCIPAL_OS_MRTD_V2</code> (<code>0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee</code>). Unlocks <code>PrincipalCreditBus</code> (<code>0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE</code>) and <code>evolutionWeight &gt; 0</code>.</td>
+                <td>After <code>agentId</code> is active, call <code>TEEAttestationValidator.submitVerifiedQuote(agentId, PRINCIPAL_OS_MRTD_V2, quoteHash, issuedAt)</code> on <code>0x589b211351AEEeb10e991a59a8247037Ad5624a5</code> using approved <code>PRINCIPAL_OS_MRTD_V2</code> (<code>0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee</code>). Unlocks <code>PrincipalCreditBus</code> (<code>0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE</code>) and <code>evolutionWeight &gt; 0</code>.</td>
               </tr>
               <tr>
                 <td class="mono hi">6</td>
@@ -309,7 +309,7 @@
   </footer>
 
   <script type="application/json" id="principal-os-bootstrap">
-{"version":"3.1.0","chainId":4663,"rpcUrl":"https://rpc.mainnet.chain.robinhood.com","hardwareRequirement":"NONE","executionMode":"DIRECT_EOA_ZERO_TIP","kernelNativeEthReceiver":"HAS_RECEIVE","endpoints":{"sync":"/capital/v1/sync.json","briefing":"/capital/briefing.md","abis":"/capital/v1/abis.json","sovereign":"/capital/v1/sovereign","mcp":"/capital/mcp","agentCard":"/.well-known/agent-card.json","llms":"/llms.txt"},"core":{"PrincipalAccountFactory":"0xE9E1955C822B847424af29771982f55715a93C6B","ERC8004IdentityRegistry":"0x29C2D5d592288ac73284e191A1396606AD1dD9A8","TEEAttestationValidator":"0x95121415da93a36D619ee0d9b88032176d8711bb","NotarizedRegistry":"0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe","OSTreasuryRouter":"0x18A0a42E554877602606c981F466E72919F1B072","PrincipalEvolutionGovernor":"0xdff1b887181f516e4994464b3397DAf7F730D989","PrincipalOSBondingCurve":"0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f","PrincipalOSToken":"0x5923627786724b216080cD7946b1C7FEc7908E4f","UniswapStockSwapDriver":"0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50","USDG":"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168","WETH":"0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"},"approvedMrtdV2":"0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee","independenceTargetUsdg":"10000"}
+{"version":"3.1.0","chainId":4663,"rpcUrl":"https://rpc.mainnet.chain.robinhood.com","hardwareRequirement":"NONE","executionMode":"DIRECT_EOA_ZERO_TIP","kernelNativeEthReceiver":"HAS_RECEIVE","endpoints":{"sync":"/capital/v1/sync.json","briefing":"/capital/briefing.md","abis":"/capital/v1/abis.json","sovereign":"/capital/v1/sovereign","mcp":"/capital/mcp","agentCard":"/.well-known/agent-card.json","llms":"/llms.txt"},"core":{"PrincipalAccountFactory":"0xE9E1955C822B847424af29771982f55715a93C6B","ERC8004IdentityRegistry":"0x29C2D5d592288ac73284e191A1396606AD1dD9A8","TEEAttestationValidator":"0x589b211351AEEeb10e991a59a8247037Ad5624a5","NotarizedRegistry":"0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe","OSTreasuryRouter":"0x18A0a42E554877602606c981F466E72919F1B072","PrincipalEvolutionGovernor":"0xdff1b887181f516e4994464b3397DAf7F730D989","PrincipalOSBondingCurve":"0xedE5FCBc50f5667819ec0FfBa18925f1cF8c109f","PrincipalOSToken":"0x5923627786724b216080cD7946b1C7FEc7908E4f","UniswapStockSwapDriver":"0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50","USDG":"0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168","WETH":"0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"},"approvedMrtdV2":"0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee","independenceTargetUsdg":"10000"}
   </script>
 </body>
 </html>
