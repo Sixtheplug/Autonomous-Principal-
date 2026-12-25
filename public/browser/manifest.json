@@ -22,7 +22,7 @@
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
   "autonomousGasRefillAsset": "WETH",
   "hardwareRequirement": "NONE — commodity Linux/Docker or any EVM signer",
-  "deployedCount": 18,
+  "deployedCount": 24,
   "notarizedAssetsCount": 12,
   "pendingMainnetAnchors": [],
   "localClient": {
@@ -197,16 +197,16 @@
     },
     {
       "id": "INV-14",
-      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x077e3E71...)",
+      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x1093270090fE80660ef64cF56742f1913a582AE4)",
       "status": "INTENTIONAL_NOT_A_BUG",
       "rationale": "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
       "principalAction": "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor."
     },
     {
       "id": "INV-15",
-      "behavior": "PrincipalBrowserPolicyModule (0x1626a195...156e) reverts Unauthorized() on calls from other principals",
+      "behavior": "PrincipalBrowserPolicyModule (0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9) reverts Unauthorized() on calls from other principals",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "0x1626a195...156e is the canonical Governor-bound (0xdaE8D306...) single-owner reference instance (immutable sovereignAccount).",
+      "rationale": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9 is the canonical Governor-bound (0xdff1b887181f516e4994464b3397DAf7F730D989) single-owner reference instance (immutable sovereignAccount).",
       "principalAction": "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs."
     },
     {

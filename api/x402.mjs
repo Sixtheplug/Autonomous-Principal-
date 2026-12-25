@@ -372,8 +372,15 @@ export default async function handler(req, res) {
 
   const { txHash, treasuryTxHash } = extractPaymentProof(req);
   const memo = `x402:${service}:${Date.now()}`;
+  const challenge = buildChallenge(cfg, memo, payTo);
+  const sendChallenge = (body) => {
+    const encoded = Buffer.from(JSON.stringify(challenge), "utf8").toString("base64url");
+    res.setHeader("PAYMENT-REQUIRED", encoded);
+    res.setHeader("Access-Control-Expose-Headers", "PAYMENT-REQUIRED");
+    return res.status(402).json(body);
+  };
   if (!txHash) {
-    return res.status(402).json(buildChallenge(cfg, memo, payTo));
+    return sendChallenge(challenge);
   }
 
   const verification = await verifySplitUsdgPayment({
@@ -384,8 +391,8 @@ export default async function handler(req, res) {
     grossAmountUsdg6: cfg.amountUsdg6,
   });
   if (!verification.ok) {
-    return res.status(402).json({
-      ...buildChallenge(cfg, memo, payTo),
+    return sendChallenge({
+      ...challenge,
       paymentError: verification.reason,
       paymentDetail: verification,
     });

@@ -85,7 +85,15 @@ function canonicalStringify(value) {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalStringify(value[k])}`).join(",")}}`;
 }
 
-export default async function handler(_req, res) {
+export default async function handler(req, res) {
+  if (req?.method === "OPTIONS") {
+    res.setHeader("Allow", "GET, HEAD, OPTIONS");
+    return res.status(204).end();
+  }
+  if (req?.method && req.method !== "GET" && req.method !== "HEAD") {
+    res.setHeader("Allow", "GET, HEAD, OPTIONS");
+    return res.status(405).json({ error: "METHOD_NOT_ALLOWED", allowed: ["GET", "HEAD", "OPTIONS"] });
+  }
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
 
