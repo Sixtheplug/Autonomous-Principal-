@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.1.1",
-  "browserTestSuite": "65/65 Pass",
-  "osTestSuite": "74/74 Pass",
+  "browserTestSuite": "66/66 Pass",
+  "osTestSuite": "77/77 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -42,7 +42,7 @@
       "src/daemon.mjs (PrincipalLedger + Watchdog + MerchantRail + Wave C1 middleware + ServiceDirectory x402 discovery/failover + workLoop + isolated trybot-worker.mjs)"
     ],
     "commands": {
-      "bootstrap": "npm run bootstrap:principal -- --chain 4663 --stipend-vault 0x5A59D9cA990532277719160F0451a1e080F8Bc50 --strip-worker-env",
+      "bootstrap": "npm run bootstrap:principal -- --chain 4663 --stipend-vault 0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30 --strip-worker-env",
       "probe": "npm run probe:4663",
       "daemon": "npm run daemon",
       "verifyLive": "npm run verify:4663",

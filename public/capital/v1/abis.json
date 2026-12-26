@@ -2140,7 +2140,7 @@
       ]
     },
     "ERC8004ValidationRegistry": {
-      "address": "0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c",
+      "address": "0x609E2ddaE15415B2204Fa790f8120a36B012bA39",
       "phase": "v3.1-core",
       "deployedBytes": 2075,
       "abi": [
@@ -4667,7 +4667,7 @@
       ]
     },
     "DriverPackageStore": {
-      "address": "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8",
+      "address": "0x9f4F11C5c803380A9a4946E6eaA27F5f92c282D6",
       "phase": "v3.1-core",
       "deployedBytes": 6136,
       "abi": [
@@ -14947,7 +14947,7 @@
       ]
     },
     "Stage0StipendVault": {
-      "address": "0x5A59D9cA990532277719160F0451a1e080F8Bc50",
+      "address": "0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30",
       "phase": "v3.1-stipend",
       "deployedBytes": 2393,
       "abi": [

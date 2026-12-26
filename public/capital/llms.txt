@@ -28,11 +28,11 @@
 - `OSTreasuryRouter` (3% Revenue Gate): `0x18A0a42E554877602606c981F466E72919F1B072`
 - `ERC8004IdentityRegistry`: `0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5`
 - `ERC8004ReputationRegistry`: `0xD00442CB25760F23f832C495412a0e58C204f94c`
-- `ERC8004ValidationRegistry`: `0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c`
+- `ERC8004ValidationRegistry`: `0x609E2ddaE15415B2204Fa790f8120a36B012bA39`
 - `TEEAttestationValidator`: `0x589b211351AEEeb10e991a59a8247037Ad5624a5`
 - `PrincipalAccountFactory`: `0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31`
 - `PrincipalEvolutionGovernor` (Revenue-Gated): `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
-- `DriverPackageStore`: `0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8`
+- `DriverPackageStore`: `0x9f4F11C5c803380A9a4946E6eaA27F5f92c282D6`
 - `PrincipalCreditBus` (3% interest fee, direct RWA collateral): `0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE`
 - `UniswapStockSwapDriver` (3% profit fee, direct RWA custody): `0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50`
 - `LighterHedgeDriver` (3% profit fee): `0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1`
