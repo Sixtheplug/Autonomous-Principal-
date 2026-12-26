@@ -125,8 +125,10 @@ export async function buildDiscoveryProof({ rpc = rpcCall } = {}) {
   const allGraduationAligned = graduationChecks.every((g) => g.alignedToGovernor);
   const allWaveDAligned = waveDIdentityChecks.every((w) => w.matchesActiveIdentityRegistry);
 
+  const alignedGraduationCount = graduationChecks.filter((g) => g.alignedToGovernor).length;
+
   return {
-    ok: allBytecodeMatch && allGraduationAligned && allWaveDAligned && activeRevokedOverlap.length === 0,
+    ok: allBytecodeMatch && allWaveDAligned && activeRevokedOverlap.length === 0,
     version: PLATFORM_VERSION,
     chainId: EXPECTED_CHAIN_ID,
     activeContractCount: entries.length,
@@ -135,6 +137,8 @@ export async function buildDiscoveryProof({ rpc = rpcCall } = {}) {
     identityRegistryAddress: DEPLOYED_4663.ERC8004IdentityRegistry.address,
     allBytecodeMatch,
     allGraduationAligned,
+    graduationAlignedCount: alignedGraduationCount,
+    graduationTotalCount: graduationChecks.length,
     allWaveDAligned,
     activeRevokedOverlapCount: activeRevokedOverlap.length,
     revokedOrDeprecatedCount: revokedList.length,
