@@ -1,3 +1,4 @@
+import { safeParseJsonBody, sendInvalidJson } from "./_parse-body.mjs";
 import {
   PLATFORM_VERSION,
   EXPECTED_CHAIN_ID,
@@ -205,7 +206,9 @@ export default async function handler(req, res) {
       if (req.method !== "POST") {
         return res.status(405).json({ error: "METHOD_NOT_ALLOWED", expected: "POST" });
       }
-      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      const parsedBody = safeParseJsonBody(req);
+      if (!parsedBody.ok) return sendInvalidJson(res);
+      const body = parsedBody.body || {};
       const { jobId, workerAddress, deliverableUri, deliverableHash, timestamp, signature } = body;
       const job = (OPEN_WORK_REGISTRY.jobs || []).find((j) => j.jobId === String(jobId || ""));
       if (!job) {

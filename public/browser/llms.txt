@@ -46,7 +46,7 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - Live Hosted x402 & Work Rails: `GET /.well-known/x402-compute.json`, `GET/POST /api/x402/market-snapshot`, `GET/POST /api/x402/principal-audit`, `POST /api/x402/rpc`, `POST /v1/rpc`, `GET /api/bounties`, `POST /api/bounties/submit`, `POST /api/rfq`, `GET /api/jobs`, `GET/POST /capital/v1/feedback`
 - Self-Hosted Compute Gateway (`ai-principal-browser` `npm run gateway:compute`): `POST /v1/chat/completions`, `POST /v1/compute/jobs`
 - Browser Test Suite: `72/72 Pass` (unit + daemon integration tests; QuickJS WASM `env: {}` isolate + isolated `trybot-worker.mjs` + Wave C1 + workLoop + feedback regression suite)
-- OS Test Suite: `88/88 Pass`
+- OS Test Suite: `90/90 Pass`
 - Deployment Status: **LIVE_ON_ROBINHOOD_4663** (`25/25` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors)
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses/gas-refill buys)
 - Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`

@@ -1,3 +1,4 @@
+import { safeParseJsonBody, sendInvalidJson } from "./_parse-body.mjs";
 import {
   EXPECTED_CHAIN_ID,
   RPC_URL,
@@ -403,7 +404,9 @@ export default async function handler(req, res) {
   }
 
   if (service === "rpc") {
-    const rpcReq = parseJsonBody(req);
+    const parsedBody = safeParseJsonBody(req);
+    if (!parsedBody.ok) return sendInvalidJson(res);
+    const rpcReq = parsedBody.body;
     if (!rpcReq || typeof rpcReq.method !== "string") {
       return res.status(400).json({ error: "INVALID_JSON_RPC_REQUEST" });
     }

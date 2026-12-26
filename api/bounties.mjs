@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { recoverEip191Signer } from "./_crypto.mjs";
 import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663 } from "./_contracts.mjs";
+import { safeParseJsonBody, sendInvalidJson } from "./_parse-body.mjs";
 
 const BOUNTIES = [
   {
@@ -88,7 +89,9 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST" || isSubmit) {
-    const body = parseBody(req);
+    const parsedBody = safeParseJsonBody(req);
+    if (!parsedBody.ok) return sendInvalidJson(res);
+    const body = parsedBody.body;
     if (!body || !body.bountyId || !body.signature || !body.trybotReceipt || body.agentId === undefined) {
       return res.status(400).json({
         ok: false,

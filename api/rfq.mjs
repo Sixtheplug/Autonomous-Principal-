@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { recoverEip191Signer } from "./_crypto.mjs";
 import { EXPECTED_CHAIN_ID, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
+import { safeParseJsonBody, sendInvalidJson } from "./_parse-body.mjs";
 
 const V30_OS_TREASURY = "0x18A0a42E554877602606c981F466E72919F1B072";
 const ONLINE_PROVIDERS = [
@@ -62,7 +63,9 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
-    const body = parseBody(req);
+    const parsedBody = safeParseJsonBody(req);
+    if (!parsedBody.ok) return sendInvalidJson(res);
+    const body = parsedBody.body;
     if (
       !body ||
       !body.requesterAddress ||

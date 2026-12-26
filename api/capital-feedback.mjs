@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { safeParseJsonBody, sendInvalidJson } from "./_parse-body.mjs";
 
 export const TARGET_REPO = "Sixtheplug/ai-principal-os";
 const ALLOWED_SURFACES = new Set(["contracts", "mcp", "rest", "x402", "browser", "docs", "other"]);
@@ -263,7 +264,9 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
-    const body = parseBody(req);
+    const parsedBody = safeParseJsonBody(req);
+    if (!parsedBody.ok) return sendInvalidJson(res);
+    const body = parsedBody.body;
     const result = await submitFeedbackReport(body || {});
     return res.status(result.statusCode).json(result.body);
   }
