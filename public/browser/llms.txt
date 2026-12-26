@@ -45,8 +45,8 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - MCP Surface: **`27 tools`** live at `POST /capital/mcp` (note: `capital_build_pga_userop` produces **direct-EOA calldata on Chain `4663`** for Stage 0 — no external ERC-4337 bundler or paymaster required)
 - Live Hosted x402 & Work Rails: `GET /.well-known/x402-compute.json`, `GET/POST /api/x402/market-snapshot`, `GET/POST /api/x402/principal-audit`, `POST /api/x402/rpc`, `POST /v1/rpc`, `GET /api/bounties`, `POST /api/bounties/submit`, `POST /api/rfq`, `GET /api/jobs`, `GET/POST /capital/v1/feedback`
 - Self-Hosted Compute Gateway (`ai-principal-browser` `npm run gateway:compute`): `POST /v1/chat/completions`, `POST /v1/compute/jobs`
-- Browser Test Suite: `71/71 Pass` (unit + daemon integration tests; QuickJS WASM `env: {}` isolate + isolated `trybot-worker.mjs` + Wave C1 + workLoop + feedback regression suite)
-- OS Test Suite: `87/87 Pass`
+- Browser Test Suite: `72/72 Pass` (unit + daemon integration tests; QuickJS WASM `env: {}` isolate + isolated `trybot-worker.mjs` + Wave C1 + workLoop + feedback regression suite)
+- OS Test Suite: `88/88 Pass`
 - Deployment Status: **LIVE_ON_ROBINHOOD_4663** (`25/25` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors)
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses/gas-refill buys)
 - Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
