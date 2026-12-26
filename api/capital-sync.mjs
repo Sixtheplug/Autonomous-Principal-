@@ -85,6 +85,11 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
   separateExternalLaunchpadNotUsedForPos: [
     "0x0C81EC07680A4c78d5433C786D28d841Fc5998e7",
   ],
+  supersededWaveDV310: [
+    "0x95a4023055D605FF095C5Ae763b08E89c8592A5f",
+    "0x3DcA380c19DEC315a785e0701C95e99A61acc400",
+    "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE",
+  ],
 };
 
 // Safety invariant: zero overlap between active canonical contracts and revoked/deprecated lists.
