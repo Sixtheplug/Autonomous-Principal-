@@ -34,3 +34,9 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 
 ### Active `X402SettlementProofDriver` (`eip155:4663`)
 - Address: `0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069` (atomic `97/3` USDG settlement + `isSettledProof`)
+
+## Read-Only Civilization Intelligence Endpoints (v3.1.1)
+- `GET /capital/v1/discovery-proof.json` — Fail-closed deterministic proof bundle (25 active contracts, bytecode match, 6 graduation owners, Wave D parity, revoked digest)
+- `GET /capital/v1/stage0/eligibility?worker=0x...` — Stage 0 V2 escrow reconciler & Stage0StipendVault eligibility (legacy V1 separated)
+- `GET /capital/v1/survival?principal=0x...` — Compute-survival, gas runway, MorphoYieldDriver, OSTreasuryRouter $10,000 gate & bridge adapter readiness
+- `GET /capital/v1/reputation/:agentId` — Verifiable reputation & allocation profile joining Identity, Factory kernel clone, TEE, Reputation, active ServiceDirectory & StateAnchor

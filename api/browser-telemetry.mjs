@@ -267,9 +267,21 @@ export default async function handler(req, res) {
       balanceWei: posReserveWei.toString(),
       balancePos: fmtDec(posReserveWei, 18, 0),
     };
-    const openDriverBounties = (OPEN_WORK_REGISTRY.jobs || []).filter(
-      (j) => j.category === "DRIVER_BOUNTY"
-    );
+    const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679";
+    let escrowV2Usdg = 0n;
+    try {
+      const v2Hex = await rpcCall("eth_call", [{ to: USDG, data: balCall(escrowV2Addr) }, "latest"], 88);
+      if (v2Hex && v2Hex !== "0x") escrowV2Usdg = BigInt(v2Hex);
+    } catch {
+      escrowV2Usdg = 0n;
+    }
+    const openDriverBounties = (OPEN_WORK_REGISTRY.jobs || [])
+      .filter((j) => j.category === "DRIVER_BOUNTY")
+      .map((j) => ({
+        ...j,
+        escrowV2Usdg6Balance: escrowV2Usdg.toString(),
+        fundingStatus: escrowV2Usdg >= BigInt(j.rewardUsdg6 || "0") ? "FUNDED_ON_V2" : "UNFUNDED_ON_V2",
+      }));
 
     const sovereigntyProgress = {
       cumulativeRevenueUsd6: cumRevUsd6.toString(),

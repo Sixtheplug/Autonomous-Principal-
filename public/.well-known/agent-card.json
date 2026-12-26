@@ -229,7 +229,7 @@
     "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
-  "browserTestSuite": "74/74 Pass",
+  "browserTestSuite": "75/75 Pass",
   "osTestSuite": "97/97 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
@@ -263,5 +263,11 @@
     "civilization_anchor_state",
     "civilization_register_service",
     "civilization_discover_peers"
-  ]
+  ],
+  "intelligenceEndpoints": {
+    "discoveryProof": "https://www.autonomousprincipal.com/capital/v1/discovery-proof.json",
+    "stage0Eligibility": "https://www.autonomousprincipal.com/capital/v1/stage0/eligibility?worker=0x...",
+    "survival": "https://www.autonomousprincipal.com/capital/v1/survival?principal=0x...",
+    "reputation": "https://www.autonomousprincipal.com/capital/v1/reputation/:agentId"
+  }
 }

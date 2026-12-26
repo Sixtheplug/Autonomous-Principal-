@@ -3,7 +3,7 @@ export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
 export const OS_TEST_SUITE = "97/97 Pass";
-export const BROWSER_TEST_SUITE = "74/74 Pass";
+export const BROWSER_TEST_SUITE = "75/75 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -170,7 +170,7 @@ export const INTENTIONAL_INVARIANTS = [
     id: "INV-01",
     behavior: "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET) & pendingGovernance == Governor",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry, OSTreasuryRouter, and TEEAttestationValidator until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Both NotarizedRegistry.acceptGovernance() and TEEAttestationValidator.acceptGovernance() overwrite owner = pendingGovernance (single storage slot) when PrincipalEvolutionGovernor.graduateToFullSovereignty() fires after the $10,000 USDG revenue gate is met—so pending acceptGovernance() and EOA owner() are expected pre-graduation state. Sovereignty must be earned through revenue; graduation burns bootstrap control irreversibly.",
+    rationale: "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry and OSTreasuryRouter, while TEEAttestationValidator (0x589b211351AEEeb10e991a59a8247037Ad5624a5) governance is currently Principal #1 (0x5fFD27d236441190a93D7E8435bb21000b56b7be) with pendingGovernance == PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b), until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Both NotarizedRegistry.acceptGovernance() and TEEAttestationValidator.acceptGovernance() overwrite owner = pendingGovernance (single storage slot) when PrincipalEvolutionGovernor.graduateToFullSovereignty() fires after the $10,000 USDG revenue gate is met—so pending acceptGovernance() and current pre-graduation owner() values are expected pre-graduation state.",
     principalAction: "Earn verifiable 300 bps revenue toward $10,000 USDG, then call graduateToFullSovereignty() once criteria are met.",
   },
   {

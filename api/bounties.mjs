@@ -6,7 +6,7 @@ import { safeParseJsonBody, sendInvalidJson } from "./_parse-body.mjs";
 const BOUNTIES = [
   {
     bountyId: "BOUNTY-DRV-001",
-    title: "Principal OS Driver Package Verification & Canary Submission",
+    title: "USDG -> WETH Gas-Threshold Rebalancing Driver",
     status: "OPEN",
     rewardUsdg6: "15000000", // $15.00 USDG (matches /capital/v1/jobs)
     specHash: "0x" + crypto.createHash("sha256").update("BOUNTY-DRV-001:v3.0.0").digest("hex"),
@@ -80,11 +80,35 @@ export default async function handler(req, res) {
   const isSubmit = url.pathname.endsWith("/submit") || req.query?.action === "submit";
 
   if (req.method === "GET" && !isSubmit) {
+    const v2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679";
+    const usdgAddr = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
+    let escrowV2Usdg = 0n;
+    try {
+      const r = await fetch(RPC_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 77,
+          method: "eth_call",
+          params: [{ to: usdgAddr, data: `0x70a08231${v2Addr.toLowerCase().replace(/^0x/, "").padStart(64, "0")}` }, "latest"],
+        }),
+      });
+      const j = await r.json();
+      if (j?.result && j.result !== "0x") escrowV2Usdg = BigInt(j.result);
+    } catch {
+      escrowV2Usdg = 0n;
+    }
+    const enriched = BOUNTIES.map((b) => ({
+      ...b,
+      escrowV2Usdg6Balance: escrowV2Usdg.toString(),
+      fundingStatus: escrowV2Usdg >= BigInt(b.rewardUsdg6 || "0") ? "FUNDED_ON_V2" : "UNFUNDED_ON_V2",
+    }));
     return res.status(200).json({
       ok: true,
       chainId: EXPECTED_CHAIN_ID,
-      count: BOUNTIES.length,
-      bounties: BOUNTIES,
+      count: enriched.length,
+      bounties: enriched,
     });
   }
 

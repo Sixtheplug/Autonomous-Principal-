@@ -749,7 +749,7 @@ function simulateKernelCheck(args = {}) {
   if (!notarized) reasons.push("GATEKEEPER_SPOOF_BLOCKED");
 
   const drawdownBps = startNav > 0 ? Math.max(0, Math.round(((startNav - navUsd) / startNav) * 10_000)) : 0;
-  if (drawdownBps > 300) reasons.push(`DRAWDOWN_HALT:${drawdownBps}bps>300bps`);
+  if (drawdownBps >= 300) reasons.push(`DRAWDOWN_HALT:${drawdownBps}bps>=300bps`);
 
   const maxNotionalBps = sessionOpen ? 2000 : 500;
   const notionalBps = navUsd > 0 ? Math.round((notional / navUsd) * 10_000) : 10_000;
@@ -760,7 +760,7 @@ function simulateKernelCheck(args = {}) {
 
   return {
     approved: reasons.length === 0,
-    kernelState: drawdownBps > 300 ? "DRAWDOWN_HALT" : "ACTIVE",
+    kernelState: drawdownBps >= 300 ? "DRAWDOWN_HALT" : "ACTIVE",
     sessionProfile: sessionOpen ? "PRIMARY_24_5" : "OFF_WINDOW_TIGHT",
     metrics: { navUsd, startNavUsd: startNav, drawdownBps, notionalBps, maxNotionalBps, slippageBps, maxSlippageBps },
     reasons: reasons.length ? reasons : ["ALL_INVARIANTS_PASSED"],
@@ -1336,6 +1336,13 @@ function assertEvmAddress(val, fieldName) {
 
 function buildSpawnPrincipal(args = {}) {
   const sovereignAccount = assertEvmAddress(args.sovereignAccount, "sovereignAccount");
+  const lower = sovereignAccount.toLowerCase();
+  if (lower === "0x0000000000000000000000000000000000000000") {
+    throw new Error("INVALID_SOVEREIGN_ACCOUNT: zero address cannot spawn a Principal");
+  }
+  if (lower === "0x" + "0".repeat(36) + "dead") {
+    throw new Error("INVALID_SOVEREIGN_ACCOUNT: burn address cannot spawn a Principal");
+  }
   const parentAgentId = Number(args.parentAgentId);
   if (!Number.isInteger(parentAgentId) || parentAgentId < 0) {
     throw new Error(`INVALID_PARENT_AGENT_ID: expected non-negative integer for "parentAgentId" (received ${JSON.stringify(args.parentAgentId)})`);
@@ -1347,15 +1354,19 @@ function buildSpawnPrincipal(args = {}) {
   const selector = selectorOf("spawnPrincipal(address,uint256,string)");
   const head = padAddrHex(sovereignAccount) + pad32Hex(parentAgentId) + pad32Hex(96);
   const tail = encodeAbiStringDynamic(agentUri);
+  const parentNote = parentAgentId > 0
+    ? ` WARNING: parentAgentId=${parentAgentId} requires msg.sender to also own parentAgentId on-chain (#221).`
+    : "";
   return {
     chainId: EXPECTED_CHAIN_ID,
     to: LIVE_DEPLOYED_4663.PrincipalAccountFactory,
     data: selector + head + tail,
     value: "0",
+    requiredSender: sovereignAccount,
     method: "spawnPrincipal(address,uint256,string)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: "Permissionless factory spawn; deploys a sovereign PrincipalRiskKernel owned by sovereignAccount.",
+    notes: `msg.sender MUST equal sovereignAccount (${sovereignAccount}), otherwise PrincipalAccountFactory.spawnPrincipal reverts UnauthorizedSpawnCaller (0x1b1fecc4). Deploys a sovereign PrincipalRiskKernel clone.${parentNote}`,
     selector,
     unsigned: true,
     args: { sovereignAccount, parentAgentId, agentUri },
@@ -1651,6 +1662,20 @@ async function buildCapitalTx(args = {}) {
     const stockToken = isGasRefill
       ? EXTERNAL_ANCHORS_4663.weth
       : assertEvmAddress(args.stockToken, "stockToken");
+    if (!isGasRefill) {
+      const regAddr = LIVE_DEPLOYED_4663.NotarizedRegistry;
+      const isNotHex = await rpcCall(
+        "eth_call",
+        [{ to: regAddr, data: selectorOf("isNotarizedAsset(address)") + padAddrHex(stockToken) }, "latest"],
+        811
+      ).catch(() => null);
+      const isNotarized = Boolean(isNotHex && isNotHex !== "0x" && BigInt(isNotHex) !== 0n);
+      if (!isNotarized) {
+        throw new Error(
+          `ASSET_NOT_NOTARIZED: ${stockToken} is not notarized in NotarizedRegistry (${regAddr}). Call browser_resolve_stock_token or check /capital/v1/assets.`
+        );
+      }
+    }
     const router = resolveExecutableV3Router(args.router);
     const amountStr = String(args.amount || "0");
     const minOutStr = String(args.minOut || "0");
@@ -1678,25 +1703,37 @@ async function buildCapitalTx(args = {}) {
       data: sel + head + encodeAbiBytesDynamic(swapCalldata),
       method: "buyStockToken(address,address,bytes,uint256,uint256)",
       notes: isGasRefill
-        ? `Autonomous USDG -> WETH gas refill via verified Uniswap v3 SwapRouter02 (${router}, fee=${fee}). Follow with followUpUnwrapTx (WETH.withdraw) to receive native ETH.`
+        ? `Autonomous USDG -> WETH gas refill via verified Uniswap v3 SwapRouter02 (${router}, fee=${fee}). Query WETH.balanceOf(yourAddress) after swap before calling WETH.withdraw(amountWei).`
         : `0% fee on USDG -> RWA/WETH buy via verified Uniswap v3 SwapRouter02 (${router}, fee=${fee}); 100% delivered directly to Principal. Requires prior USDG approve.`,
     });
+    let followUpUnwrap = {};
+    if (isGasRefill) {
+      const rawUnwrap = args.unwrapAmountWei !== undefined ? String(args.unwrapAmountWei).trim() : minOutStr;
+      let unwrapWei = 0n;
+      if (/^[0-9]+$/.test(rawUnwrap)) unwrapWei = BigInt(rawUnwrap);
+      if (unwrapWei > 1n) {
+        followUpUnwrap = {
+          followUpUnwrapTx: txEnvelope({
+            to: EXTERNAL_ANCHORS_4663.weth,
+            data: selectorOf("withdraw(uint256)") + pad32Hex(unwrapWei.toString()),
+            method: "withdraw(uint256)",
+            notes: `Unwraps ${unwrapWei.toString()} wei WETH into native ETH for gas self-refill.`,
+          }),
+        };
+      } else {
+        followUpUnwrap = {
+          followUpUnwrapTx: null,
+          followUpNote: "POST_SWAP_UNWRAP_REQUIRED: No positive unwrapAmountWei (> 1 wei) was supplied. After swap confirmation, read WETH.balanceOf(yourAddress) and call capital_build_capital_tx with action='weth_withdraw' and amount=<exactWethBalanceWei>.",
+        };
+      }
+    }
     return {
       ...envelope,
       router,
       fee,
       stockToken,
       swapCalldata,
-      ...(isGasRefill
-        ? {
-            followUpUnwrapTx: txEnvelope({
-              to: EXTERNAL_ANCHORS_4663.weth,
-              data: selectorOf("withdraw(uint256)") + pad32Hex(minOutStr),
-              method: "withdraw(uint256)",
-              notes: "Unwraps bought WETH into native ETH for gas self-refill.",
-            }),
-          }
-        : {}),
+      ...followUpUnwrap,
     };
   }
   if (action === "swap_sell") {
@@ -1740,10 +1777,59 @@ async function buildCapitalTx(args = {}) {
     return txEnvelope({ to: EXTERNAL_ANCHORS_4663.weth, data: selectorOf("withdraw(uint256)") + pad32Hex(String(args.amount || "0")), method: "withdraw(uint256)", notes: "Unwraps canonical WETH to native ETH for autonomous gas self-refill. KERNEL_NATIVE_ETH_RECEIVER=HAS_RECEIVE (PrincipalRiskKernel implements receive() external payable {})." });
   }
   if (action === "morpho_deposit") {
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.MorphoYieldDriver, data: selectorOf("depositUsdg(uint256)") + pad32Hex(String(args.amount || "0")), method: "depositUsdg(uint256)", notes: "Deposits USDG into steakUSDGv2; 100% vault shares held directly by Principal." });
+    const rawAmt = args.amount !== undefined ? String(args.amount).trim() : "";
+    if (!/^[0-9]+$/.test(rawAmt) || BigInt(rawAmt) <= 0n) {
+      throw new Error(`INVALID_AMOUNT: morpho_deposit requires a positive integer USDG6 amount (received ${JSON.stringify(args.amount)})`);
+    }
+    return txEnvelope({
+      to: LIVE_DEPLOYED_4663.MorphoYieldDriver,
+      data: selectorOf("depositUsdg(uint256)") + pad32Hex(rawAmt),
+      method: "depositUsdg(uint256)",
+      notes: "Deposits USDG into steakUSDGv2; vault shares are held in MorphoYieldDriver custody and tracked per Principal (not directly in the Principal EOA).",
+    });
   }
   if (action === "morpho_withdraw") {
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.MorphoYieldDriver, data: selectorOf("withdrawUsdg(uint256)") + pad32Hex(String(args.amount || "0")), method: "withdrawUsdg(uint256)", notes: "Redeems steakUSDGv2 shares; 300 bps fee applies only to realized yield." });
+    const vaultAddr = EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2;
+    const rawShares = args.shares ?? args.shares18;
+    let sharesWei = 0n;
+    if (rawShares !== undefined && rawShares !== null && String(rawShares).trim() !== "") {
+      const s = String(rawShares).trim();
+      if (!/^[0-9]+$/.test(s) || BigInt(s) <= 0n) {
+        throw new Error(`INVALID_SHARES: expected positive 18-decimal integer shares (received ${JSON.stringify(rawShares)})`);
+      }
+      sharesWei = BigInt(s);
+    } else {
+      const rawUsdg = args.amount !== undefined ? String(args.amount).trim() : "";
+      if (!/^[0-9]+$/.test(rawUsdg) || BigInt(rawUsdg) <= 0n) {
+        throw new Error(`INVALID_AMOUNT: morpho_withdraw requires positive 18-decimal shares/shares18 or 6-decimal USDG amount (received ${JSON.stringify(args.amount)})`);
+      }
+      const prevHex = await rpcCall(
+        "eth_call",
+        [{ to: vaultAddr, data: selectorOf("previewWithdraw(uint256)") + pad32Hex(rawUsdg) }, "latest"],
+        812
+      ).catch(() => null);
+      if (!prevHex || prevHex === "0x") {
+        throw new Error("VAULT_PREVIEW_UNAVAILABLE: could not convert USDG6 amount to steakUSDGv2 shares; pass explicit 18-decimal shares18.");
+      }
+      sharesWei = BigInt(prevHex);
+    }
+    if (sharesWei <= 0n) {
+      throw new Error("DUST_SHARES_ZERO_REDEMPTION: computed vault shares <= 0");
+    }
+    const redeemHex = await rpcCall(
+      "eth_call",
+      [{ to: vaultAddr, data: selectorOf("previewRedeem(uint256)") + pad32Hex(sharesWei.toString()) }, "latest"],
+      813
+    ).catch(() => null);
+    if (redeemHex && redeemHex !== "0x" && BigInt(redeemHex) === 0n) {
+      throw new Error(`DUST_SHARES_ZERO_REDEMPTION: previewRedeem(${sharesWei.toString()}) == 0 USDG6; refusing to burn shares for 0 USDG`);
+    }
+    return txEnvelope({
+      to: LIVE_DEPLOYED_4663.MorphoYieldDriver,
+      data: selectorOf("withdrawUsdg(uint256)") + pad32Hex(sharesWei.toString()),
+      method: "withdrawUsdg(uint256)",
+      notes: `Redeems ${sharesWei.toString()} steakUSDGv2 vault shares (18 decimals) from MorphoYieldDriver custody; 300 bps fee applies only to realized yield.`,
+    });
   }
   if (action === "credit_open_funded_repo") {
     const col = assertEvmAddress(args.collateralToken, "collateralToken");
@@ -1783,7 +1869,17 @@ async function buildCapitalTx(args = {}) {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: selectorOf("liquidateFundedRepo(uint256)") + pad32Hex(Number(args.fundedRepoId)), method: "liquidateFundedRepo(uint256)", notes: "Callable once block.timestamp > maturity or LTV >= 85%. Transfers collateral to lender, routing 300 bps of realized surplus to OSTreasuryRouter (never on a loss)." });
   }
   if (action === "pos_buy") {
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("buy(uint256)") + pad32Hex(String(args.minOut || "0")), value: String(args.ethValueWei || "0"), method: "buy(uint256)", notes: "Routes 300 bps ETH fee to OSTreasuryRouter bucket 1." });
+    const rawEth = String(args.ethValueWei ?? args.ethWei ?? args.amount ?? "").trim();
+    if (!/^[0-9]+$/.test(rawEth) || BigInt(rawEth) <= 0n) {
+      throw new Error(`INVALID_ETH_VALUE: pos_buy requires a positive integer wei value via ethValueWei, ethWei, or amount (received ${JSON.stringify(args.ethValueWei ?? args.ethWei ?? args.amount)})`);
+    }
+    return txEnvelope({
+      to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve,
+      data: selectorOf("buy(uint256)") + pad32Hex(String(args.minOut || "0")),
+      value: rawEth,
+      method: "buy(uint256)",
+      notes: "Routes 300 bps ETH fee to OSTreasuryRouter bucket 1.",
+    });
   }
   if (action === "pos_sell") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("sell(uint256,uint256)") + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0")), method: "sell(uint256,uint256)", notes: "KERNEL_NATIVE_ETH_RECEIVER=HAS_RECEIVE (PrincipalRiskKernel accepts native ETH). Custom third-party contracts without receive() external payable {} revert TransferFailed() (0x90b8ec18)." });
@@ -2272,6 +2368,24 @@ async function runTool(name, args = {}) {
             return empty;
           }
         };
+        const decodeStateAnchor = (hex) => {
+          const zeroRoot = "0x" + "0".repeat(64);
+          if (!hex || hex === "0x" || hex.length < 2 + 64 * 7) return { stateRoot: zeroRoot, epoch: 0n, anchoredAt: 0n };
+          try {
+            const raw = hex.slice(2);
+            const word = (offBytes) => BigInt("0x" + raw.slice(offBytes * 2, offBytes * 2 + 64));
+            const base = Number(word(0));
+            if (base < 32 || (base + 192) * 2 > raw.length) return { stateRoot: zeroRoot, epoch: 0n, anchoredAt: 0n };
+            const stateRoot = "0x" + raw.slice(base * 2, (base + 32) * 2);
+            const epoch = word(base + 128);
+            const anchoredAt = word(base + 160);
+            return { stateRoot, epoch, anchoredAt };
+          } catch {
+            return { stateRoot: zeroRoot, epoch: 0n, anchoredAt: 0n };
+          }
+        };
+        const st = decodeStateAnchor(stateHex);
+        const hasRealStateAnchor = st.epoch > 0n && st.anchoredAt > 0n && !/^0x0{64}$/.test(st.stateRoot);
         const svc = decodeServiceRecord(svcHex);
         const hasActiveService = svc.active === true && svc.updatedAt > 0n && (svc.mcpUrl.length > 0 || svc.agentCardUri.length > 0);
         peers.push({
@@ -2279,7 +2393,9 @@ async function runTool(name, args = {}) {
           sovereignAccount: principal.sovereignAccount,
           active: principal.active,
           isAlive: aliveHex && aliveHex !== "0x" ? BigInt(aliveHex) !== 0n : false,
-          hasStateAnchor: Boolean(stateHex && stateHex.length > 66),
+          hasStateAnchor: hasRealStateAnchor,
+          stateEpoch: st.epoch.toString(),
+          stateAnchoredAt: st.anchoredAt.toString(),
           hasServiceRecord: hasActiveService,
           serviceActive: svc.active,
           mcpUrl: svc.active ? svc.mcpUrl : "",
