@@ -266,9 +266,9 @@ export const INTENTIONAL_INVARIANTS = [
   },
   {
     id: "INV-15",
-    behavior: "PrincipalBrowserPolicyModule (0x1626a195...156e) reverts Unauthorized() on calls from other principals",
+    behavior: "PrincipalBrowserPolicyModule (0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9) reverts Unauthorized() on calls from other principals",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "0x1626a195...156e is the canonical Governor-bound (0xdaE8D306...) single-owner reference instance (immutable sovereignAccount).",
+    rationale: "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9 is the canonical Governor-bound (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) single-owner reference instance (immutable sovereignAccount).",
     principalAction: "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs.",
   },
   {
