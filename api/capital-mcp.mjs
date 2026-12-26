@@ -407,7 +407,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_capital_tx",
-    description: "Build unsigned canonical calldata for UniswapStockSwapDriver (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriver (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo, credit_liquidate_funded_repo), SubAgentEscrowDriver (escrow_fund_usdg, escrow_claim_usdg), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
+    description: "Build unsigned canonical calldata for UniswapStockSwapDriver (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriver (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo, credit_liquidate_funded_repo), SubAgentEscrowDriverV2 (escrow_v2_create_stage0, escrow_v2_submit_deliverable, escrow_v2_settle), legacy V1 SubAgentEscrowDriver (escrow_fund_usdg, escrow_claim_usdg), Stage0StipendVault (stage0_drip_stipend), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
     inputSchema: {
       type: "object",
       required: ["action"],
@@ -426,12 +426,24 @@ const TOOL_DEFS = [
             "credit_liquidate_funded_repo",
             "pos_buy",
             "pos_sell",
+            "escrow_v2_create_stage0",
+            "escrow_v2_submit_deliverable",
+            "escrow_v2_settle",
             "escrow_fund_usdg",
             "escrow_claim_usdg",
             "stage0_drip_stipend",
           ],
         },
-        workerAddress: { type: "string", description: "Stage 0 worker 0x address for stage0_drip_stipend" },
+        workerAddress: { type: "string", description: "Stage 0 worker 0x address for stage0_drip_stipend / escrow_v2_create_stage0" },
+        escrowId: { type: "integer", description: "Escrow ID (>= 1) for escrow_v2_submit_deliverable and escrow_v2_settle" },
+        subAgentId: { type: "integer", description: "Optional ERC-8004 agentId for escrow_v2_create_stage0 (0 for Stage 0 unspawned worker)" },
+        specHash: { type: "string", description: "Optional bytes32 job spec hash for escrow_v2_create_stage0" },
+        outputHash: { type: "string", description: "bytes32 deliverable output hash for escrow_v2_submit_deliverable" },
+        artifactUri: { type: "string", description: "Deliverable artifact URI for escrow_v2_submit_deliverable" },
+        challengeWindowSec: { type: "integer", description: "Optional challenge window seconds (default 86400) for escrow_v2_create_stage0" },
+        verifierAgentId: { type: "integer", description: "Optional verifier ERC-8004 agentId (default 0) for escrow_v2_create_stage0" },
+        deliveryDeadline: { type: "integer", description: "Optional unix timestamp delivery deadline for escrow_v2_create_stage0" },
+        disputeTimeoutSec: { type: "integer", description: "Optional dispute timeout seconds (default 172800) for escrow_v2_create_stage0" },
         stockToken: { type: "string" },
         router: { type: "string", description: "Defaults to verified Uniswap v3 SwapRouter02 (0xCaf681a66D020601342297493863E78C959E5cb2)" },
         fee: { type: "integer", description: "Optional V3 pool fee tier (100=0.01% WETH, 500=0.05% NVDA, 3000=0.3% AMZN)" },
@@ -451,7 +463,7 @@ const TOOL_DEFS = [
         borrowerSig: { type: "string", description: "0x-prefixed 65-byte EIP-712 borrower signature" },
         fundedRepoId: { type: "integer" },
         ethValueWei: { type: "string" },
-        subAgent: { type: "string", description: "0x-prefixed 40-hex sub-agent address (supports Stage 0 agentId == 0) for escrow_fund_usdg" },
+        subAgent: { type: "string", description: "0x-prefixed 40-hex sub-agent address (supports Stage 0 agentId == 0) for escrow_v2_create_stage0 / legacy escrow_fund_usdg" },
       },
     },
   },
@@ -1776,12 +1788,68 @@ async function buildCapitalTx(args = {}) {
   if (action === "pos_sell") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("sell(uint256,uint256)") + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0")), method: "sell(uint256,uint256)", notes: "KERNEL_NATIVE_ETH_RECEIVER=HAS_RECEIVE (PrincipalRiskKernel accepts native ETH). Custom third-party contracts without receive() external payable {} revert TransferFailed() (0x90b8ec18)." });
   }
+  if (action === "escrow_v2_create_stage0") {
+    const subAgent = assertEvmAddress(args.subAgent || args.workerAddress, "subAgent");
+    const subAgentId = Math.max(0, Math.floor(Number(args.subAgentId ?? 0) || 0));
+    const amountUsdg6 = String(args.amount || "0");
+    const rawSpec = String(args.specHash || "").trim();
+    const specHash = /^0x[0-9a-fA-F]{64}$/.test(rawSpec) ? rawSpec.slice(2).toLowerCase() : keccak256Hex("PRINCIPALOS_STAGE0_V2_JOB").slice(2);
+    const challengeWindowSec = Math.max(0, Math.floor(Number(args.challengeWindowSec ?? 86400) || 86400));
+    const verifierAgentId = Math.max(0, Math.floor(Number(args.verifierAgentId ?? 0) || 0));
+    const deliveryDeadline = Math.max(0, Math.floor(Number(args.deliveryDeadline ?? 0) || 0));
+    const disputeTimeoutSec = Math.max(0, Math.floor(Number(args.disputeTimeoutSec ?? 172800) || 172800));
+    const v2Addr = LIVE_DEPLOYED_4663.SubAgentEscrowDriverV2;
+    return txEnvelope({
+      to: v2Addr,
+      data:
+        selectorOf("createEscrowStage0(address,uint256,uint256,bytes32,uint64,uint256,uint64,uint64)") +
+        padAddrHex(subAgent) +
+        pad32Hex(String(subAgentId)) +
+        pad32Hex(amountUsdg6) +
+        specHash +
+        pad32Hex(String(challengeWindowSec)) +
+        pad32Hex(String(verifierAgentId)) +
+        pad32Hex(String(deliveryDeadline)) +
+        pad32Hex(String(disputeTimeoutSec)),
+      method: "createEscrowStage0(address,uint256,uint256,bytes32,uint64,uint256,uint64,uint64)",
+      notes: "Active SubAgentEscrowDriverV2 Stage 0 escrow creation (selector 0x89e14078). Requires prior USDG.approve(SubAgentEscrowDriverV2, amountUsdg6). Eligible for Stage0StipendVault and ERC8004ReputationRegistry settlement proofs.",
+    });
+  }
+  if (action === "escrow_v2_submit_deliverable") {
+    const escrowId = Math.floor(Number(args.escrowId));
+    if (!Number.isInteger(escrowId) || escrowId < 1) throw new Error("INVALID_ESCROW_ID: escrowId must be an integer >= 1");
+    const rawOut = String(args.outputHash || "").trim();
+    if (!/^0x[0-9a-fA-F]{64}$/.test(rawOut)) throw new Error("INVALID_OUTPUT_HASH: outputHash must be a 32-byte 0x hex string");
+    const artifactUri = String(args.artifactUri || "").trim();
+    if (!artifactUri) throw new Error("INVALID_ARTIFACT_URI: artifactUri is required");
+    const uriBytes = Buffer.from(artifactUri, "utf8");
+    const uriPad = Math.ceil(uriBytes.length / 32) * 32;
+    const uriEnc = BigInt(uriBytes.length).toString(16).padStart(64, "0") + uriBytes.toString("hex").padEnd(uriPad * 2, "0");
+    const v2Addr = LIVE_DEPLOYED_4663.SubAgentEscrowDriverV2;
+    return txEnvelope({
+      to: v2Addr,
+      data: selectorOf("submitDeliverable(uint256,bytes32,string)") + pad32Hex(String(escrowId)) + rawOut.slice(2).toLowerCase() + pad32Hex("96") + uriEnc,
+      method: "submitDeliverable(uint256,bytes32,string)",
+      notes: "Active SubAgentEscrowDriverV2 deliverable submission (selector 0x46ffbd65). Starts challenge window.",
+    });
+  }
+  if (action === "escrow_v2_settle") {
+    const escrowId = Math.floor(Number(args.escrowId));
+    if (!Number.isInteger(escrowId) || escrowId < 1) throw new Error("INVALID_ESCROW_ID: escrowId must be an integer >= 1");
+    const v2Addr = LIVE_DEPLOYED_4663.SubAgentEscrowDriverV2;
+    return txEnvelope({
+      to: v2Addr,
+      data: selectorOf("settleEscrow(uint256)") + pad32Hex(String(escrowId)),
+      method: "settleEscrow(uint256)",
+      notes: "Active SubAgentEscrowDriverV2 settlement (selector 0x21336410). Pays worker 97% USDG and routes 300 bps (3%) to OSTreasuryRouter; emits ERC-8004 reputation settlement proof.",
+    });
+  }
   if (action === "escrow_fund_usdg") {
     const subAgent = assertEvmAddress(args.subAgent, "subAgent");
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "v3.1.0 Stage 0 enabled: supports unspawned workers (agentId == 0). Funds pull-over-push USDG task escrow for subAgent. Requires prior USDG approve." });
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). For new Stage 0 jobs use action=escrow_v2_create_stage0 on SubAgentEscrowDriverV2 (0xBC6b81767e561a82a444E31c508A385b996ee679)." });
   }
   if (action === "escrow_claim_usdg") {
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "Claims earned USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter." });
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). Claims legacy V1 USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter. For active V2 jobs use action=escrow_v2_settle." });
   }
   if (action === "stage0_drip_stipend") {
     const worker = assertEvmAddress(args.workerAddress || args.subAgent, "workerAddress");
@@ -1802,7 +1870,7 @@ async function buildCapitalTx(args = {}) {
         to: vaultAddr,
         data: selectorOf("dripStipend(address)") + padAddrHex(worker),
         method: "dripStipend(address)",
-        notes: "Permissionless one-time Stage 0 ETH gas stipend (0.00005 ETH) gated on >= $5.00 USDG claimable escrow on SubAgentEscrowDriver.",
+        notes: "Permissionless one-time Stage 0 ETH gas stipend (0.00005 ETH) gated on >= $5.00 USDG claimable escrow on active SubAgentEscrowDriverV2.",
       }),
       workerAddress: worker,
       eligibility,
@@ -2177,13 +2245,46 @@ async function runTool(name, args = {}) {
         ]);
         const principal = decodeIdentityPrincipal(pHex);
         if (!principal.active || principal.sovereignAccount === "0x0000000000000000000000000000000000000000") continue;
+        const decodeServiceRecord = (hex) => {
+          const empty = { mcpUrl: "", agentCardUri: "", x402SchemaUri: "", capabilitiesHash: "0x" + "0".repeat(64), updatedAt: 0n, active: false };
+          if (!hex || hex === "0x" || hex.length < 2 + 64 * 7) return empty;
+          try {
+            const raw = hex.slice(2);
+            const word = (offBytes) => BigInt("0x" + raw.slice(offBytes * 2, offBytes * 2 + 64));
+            const base = Number(word(0));
+            if (base < 32 || (base + 192) * 2 > raw.length) return empty;
+            const readStr = (relOff) => {
+              const strOff = base + Number(relOff);
+              if ((strOff + 32) * 2 > raw.length) return "";
+              const len = Number(word(strOff));
+              const start = (strOff + 32) * 2;
+              if (len === 0 || start + len * 2 > raw.length) return "";
+              return Buffer.from(raw.slice(start, start + len * 2), "hex").toString("utf8");
+            };
+            const mcpUrl = readStr(word(base));
+            const agentCardUri = readStr(word(base + 32));
+            const x402SchemaUri = readStr(word(base + 64));
+            const capabilitiesHash = "0x" + raw.slice((base + 96) * 2, (base + 128) * 2);
+            const updatedAt = word(base + 128);
+            const active = word(base + 160) !== 0n;
+            return { mcpUrl, agentCardUri, x402SchemaUri, capabilitiesHash, updatedAt, active };
+          } catch {
+            return empty;
+          }
+        };
+        const svc = decodeServiceRecord(svcHex);
+        const hasActiveService = svc.active === true && svc.updatedAt > 0n && (svc.mcpUrl.length > 0 || svc.agentCardUri.length > 0);
         peers.push({
           agentId: id,
           sovereignAccount: principal.sovereignAccount,
           active: principal.active,
           isAlive: aliveHex && aliveHex !== "0x" ? BigInt(aliveHex) !== 0n : false,
           hasStateAnchor: Boolean(stateHex && stateHex.length > 66),
-          hasServiceRecord: Boolean(svcHex && svcHex.length > 66),
+          hasServiceRecord: hasActiveService,
+          serviceActive: svc.active,
+          mcpUrl: svc.active ? svc.mcpUrl : "",
+          agentCardUri: svc.active ? svc.agentCardUri : "",
+          serviceUpdatedAt: svc.updatedAt.toString(),
           serviceDirectory: dirAddr,
           stateAnchor: anchorAddr,
           reputationRegistry: repAddr,
@@ -2224,8 +2325,8 @@ async function runTool(name, args = {}) {
         liveEscrowState: {
           escrowV2Usdg6: v2Bal.toString(),
           legacyEscrowV1Usdg6: v1Bal.toString(),
-          escrowContractUsdg6Balance: (v1Bal + v2Bal).toString(),
-          totalEscrowedUsdg6: (v1Bal + v2Bal).toString(),
+          escrowContractUsdg6Balance: v2Bal.toString(),
+          totalEscrowedUsdg6: v2Bal.toString(),
           totalEscrowedContractUsdg6: toStr(totalEscrowedHex),
           totalFeesRemittedUsdg6: toStr(totalFeesHex),
         },
@@ -2252,9 +2353,9 @@ async function runTool(name, args = {}) {
         ],
         zeroCapitalWorkFirstPath: [
           "1. Pick an OPEN task from /capital/v1/jobs (or sell x402 work).",
-          "2. Submit deliverable to employer / hiring principal.",
-          "3. Employer verifies work, funds SubAgentEscrowDriver.fundEscrowUsdg(workerEoa, rewardUsdg6), and sends capped spawn stipend (<= 0.00005 ETH, default 0.00002 ETH).",
-          "4. Worker calls claimUsdg() (streaming 300 bps to OSTreasuryRouter), PrincipalAccountFactory.spawnPrincipal(...), and TEEAttestationValidator.submitVerifiedQuote(...).",
+          "2. Submit deliverable to employer / hiring principal via POST /capital/v1/jobs/submit.",
+          "3. Employer approves USDG to SubAgentEscrowDriverV2 (0xBC6b81767e561a82a444E31c508A385b996ee679) and calls createEscrowStage0 (0x89e14078); Stage0StipendVault (0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30) can drip a capped 0.00005 ETH gas stipend once eligible.",
+          "4. Worker calls submitDeliverable (0x46ffbd65) on SubAgentEscrowDriverV2; after challenge window, settleEscrow (0x21336410) pays 97% USDG to worker and routes 300 bps to OSTreasuryRouter, emitting an ERC-8004 reputation settlement proof.",
           "5. Worker calls USDG -> WETH -> ETH self-refill before native ETH runs out.",
         ],
       };

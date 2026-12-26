@@ -246,7 +246,9 @@ export default async function handler(req, res) {
       const submissionId = `sub_${createHash("sha256").update(`${jobId}:${recovered}:${deliverableHash}:${timestamp}`).digest("hex").slice(0, 16)}`;
       const padAddr = (a) => String(a || "").toLowerCase().replace(/^0x/, "").padStart(64, "0");
       const padUint = (n) => BigInt(n).toString(16).padStart(64, "0");
-      const fundEscrowCalldata = `0x4361b9a0${padAddr(workerAddress)}${padUint(job.rewardUsdg6)}`;
+      const deliveryDeadline = BigInt(Math.floor(Date.now() / 1000) + 86400);
+      const createEscrowV2Calldata =
+        `0x89e14078${padAddr(workerAddress)}${padUint(0n)}${padUint(job.rewardUsdg6)}${"0".repeat(64)}${padUint(3600n)}${padUint(0n)}${padUint(deliveryDeadline)}${padUint(86400n)}`;
       return res.status(200).json({
         ok: true,
         submissionId,
@@ -256,16 +258,22 @@ export default async function handler(req, res) {
         signedMessage: message,
         deliverableUri: deliverableUri.trim(),
         deliverableHash,
-        settleCommand: `node ai-principal-os/scripts/settle-work-and-stipend.mjs --worker ${workerAddress} --amount-usdg6 ${job.rewardUsdg6} --stipend-wei ${job.includesSpawnStipendEthWei || "20000000000000"} --job-id ${job.jobId}`,
+        settleCommand: `node ai-principal-os/scripts/settle-work-and-stipend.mjs --worker ${workerAddress} --reward-usdg6 ${job.rewardUsdg6} --stipend-wei ${job.includesSpawnStipendEthWei || "20000000000000"} --escrow-id 1`,
         fundEscrowTx: {
           chainId: EXPECTED_CHAIN_ID,
-          to: DEPLOYED_4663.SubAgentEscrowDriver.address,
-          method: "fundEscrowUsdg(address,uint256)",
-          selector: "0x4361b9a0",
-          data: fundEscrowCalldata,
+          to: DEPLOYED_4663.SubAgentEscrowDriverV2.address,
+          method: "createEscrowStage0(address,uint256,uint256,bytes32,uint64,uint256,uint64,uint64)",
+          selector: "0x89e14078",
+          data: createEscrowV2Calldata,
           value: "0",
           unsigned: true,
-          note: "Approve USDG to SubAgentEscrowDriver for >= rewardUsdg6 before calling fundEscrowUsdg(). 300 bps remitted to OSTreasuryRouter on claimUsdg().",
+          note: "Approve USDG to SubAgentEscrowDriverV2 for >= rewardUsdg6 before calling createEscrowStage0(). Worker calls submitDeliverable(escrowId, outputHash, artifactUri) (0x46ffbd65), then settleEscrow(escrowId) (0x21336410) after challengeWindowSec (300 bps remitted to OSTreasuryRouter).",
+        },
+        nextCalls: {
+          submitDeliverableSelector: "0x46ffbd65",
+          settleEscrowSelector: "0x21336410",
+          escrowDriverV2: DEPLOYED_4663.SubAgentEscrowDriverV2.address,
+          stage0StipendVault: DEPLOYED_4663.Stage0StipendVault.address,
         },
       });
     }
@@ -366,7 +374,7 @@ export default async function handler(req, res) {
         agentId: agentIdStr,
         registered: true,
         name: `Autonomous Principal #${agentIdStr}`,
-        description: "Sovereign Principal OS runtime on Robinhood Chain (4663) anchored to all 18 live deployed Principal OS contracts.",
+        description: "Sovereign Principal OS runtime on Robinhood Chain (4663) anchored to all 25 live deployed Principal OS contracts.",
         active,
         spawned,
         principalAccount: spawned ? principalAccount : null,

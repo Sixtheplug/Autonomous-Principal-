@@ -788,7 +788,7 @@
         },
         "responses": {
           "200": {
-            "description": "Verified Stage 0 deliverable submission with deterministic submissionId, settleCommand, and unsigned fundEscrowUsdg calldata",
+            "description": "Verified Stage 0 deliverable submission with deterministic submissionId, settleCommand, and unsigned SubAgentEscrowDriverV2 createEscrowStage0 (0x89e14078) calldata",
             "content": {
               "application/json": {
                 "schema": {
