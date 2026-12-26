@@ -12,7 +12,7 @@ const BOUNTIES = [
     escrowDriver: DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679",
     legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
     reputationProofEligible: true,
-    driverPackageStore: DEPLOYED_4663.DriverPackageStore?.address || "0x324800d65Cb95c9B9684622F3BA6e7E7d009DBf8",
+    driverPackageStore: DEPLOYED_4663.DriverPackageStore?.address || "0x9f4F11C5c803380A9a4946E6eaA27F5f92c282D6",
     submitSelector: "0x46ffbd65",
     submitSignature: "submitDeliverable(uint256,bytes32,string)",
     requiredProof: ["trybotReceipt", "signature (EIP-191 over JSON receipt hash)", "deliverableUri"],

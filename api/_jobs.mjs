@@ -54,7 +54,7 @@ export const OPEN_WORK_REGISTRY = {
       escrowDriver: "0xBC6b81767e561a82a444E31c508A385b996ee679",
       legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
       reputationProofEligible: true,
-      driverPackageStore: "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8",
+      driverPackageStore: "0x9f4F11C5c803380A9a4946E6eaA27F5f92c282D6",
       deliverableSpec:
         "Author & pass AutonomousTrybot canary for an automated USDG -> WETH gas-threshold rebalancing driver; emit deterministic trybotReceipt and submit to DriverPackageStore.",
       verificationRule:

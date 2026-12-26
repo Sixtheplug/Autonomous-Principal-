@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 
-const STAGE0_VAULT = DEPLOYED_4663.Stage0StipendVault?.address || "0x5A59D9cA990532277719160F0451a1e080F8Bc50";
+const STAGE0_VAULT = DEPLOYED_4663.Stage0StipendVault?.address || "0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30";
 const ESCROW_V1 = DEPLOYED_4663.SubAgentEscrowDriver?.address || "0xe8BacFf5f7d4f6dEa502629363184023966B057f";
 const USDG = EXTERNAL_ANCHORS_4663.usdg || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
 
