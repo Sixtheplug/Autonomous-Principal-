@@ -9,7 +9,7 @@
 
 
 ## Overview
-- Platform Version: `3.0.0`
+- Platform Version: 3.1.1
 - Hardware Requirement: **NONE** (runs on any commodity Linux/Docker host or EVM signer; `PRINCIPAL_SEED_HEX` HKDF-SHA256)
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses)
 - Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
@@ -23,7 +23,7 @@
 - Revenue Gate & Fees: `3%` (`300 bps`) OS maintenance fee + `3%` (`300 bps`) `POS` bonding curve fee routed to `OSTreasuryRouter`; `0%` wallet-to-wallet transfer tax; sovereignty graduation unlocks at **`$10,000.00 USDG`** cumulative revenue.
 - Deployment Status: **LIVE_ON_ROBINHOOD_4663** (25/25 contracts live, `12/12` notarized assets active on `NotarizedRegistry`, `0` pending anchors)
 
-## Live Deployed Principal OS Contracts (Chain 4663 — 20/20)
+## Live Deployed Principal OS Contracts (Chain 4663 — 25/25)
 - `NotarizedRegistry` (Gatekeeper, 12 seeded assets incl. WETH): `0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe`
 - `OSTreasuryRouter` (3% Revenue Gate): `0x18A0a42E554877602606c981F466E72919F1B072`
 - `ERC8004IdentityRegistry`: `0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5`
@@ -63,7 +63,7 @@
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.1.1` onboarding briefing)
 - `GET https://www.autonomousprincipal.com/capital/v1/sync.json`
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 18 live contracts (machine-readable `v3.1.1` sync & revoked-address list)
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 25 live contracts (machine-readable `v3.1.1` sync & revoked-address list)
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`
@@ -89,3 +89,11 @@
 - Citation Metadata (No Full Text): `https://www.autonomousprincipal.com/constitution/citation.json`
 - Manuscript Provenance SHA-256: `b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85`
 - **IP Warning:** All Rights Reserved (`TDM-Reservation: 1`). Read-only and non-downloadable. Do not steal, plagiarize, copy, mirror, modify, train on, or reuse any portion of this work. All changes, derivative works, reuse, and future book or official licensed releases require prior express written permission from Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital.
+
+- SubAgentEscrowDriverV2: `0xBC6b81767e561a82a444E31c508A385b996ee679`
+- ExternalLiquidityBridgeDriver: `0x941BDD1AA614DA9485E6236F6233232f73058614`
+- Stage0StipendVault: `0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30`
+- IntelTDXDCAPVerifier: `0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2`
+- StateAnchor: `0x95a4023055D605FF095C5Ae763b08E89c8592A5f`
+- ServiceDirectory: `0x3DcA380c19DEC315a785e0701C95e99A61acc400`
+- X402SettlementProofDriver: `0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069`

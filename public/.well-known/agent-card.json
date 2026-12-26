@@ -28,7 +28,7 @@
     ],
     "note": "Zero human logins. Read-only telemetry, live onchain sovereign reads, quotes, and unsigned calldata generation require no API key."
   },
-  "deployedCount": 18,
+  "deployedCount": 25,
   "pendingMainnetAnchors": [],
   "revenueGate": {
     "osTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
@@ -66,14 +66,21 @@
     "PrincipalEvolutionGovernor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
     "DriverPackageStore": "0x9f4F11C5c803380A9a4946E6eaA27F5f92c282D6",
     "PrincipalCreditBus": "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE",
+    "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
+    "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4",
+    "PrincipalRiskKernel": "0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39",
+    "PrincipalBrowserPolicyModule": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9",
     "UniswapStockSwapDriver": "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50",
     "LighterHedgeDriver": "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1",
     "SubAgentEscrowDriver": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+    "SubAgentEscrowDriverV2": "0xBC6b81767e561a82a444E31c508A385b996ee679",
     "MorphoYieldDriver": "0x250bAAcC9Ea93fE166a00970e87BF05373214378",
-    "PrincipalRiskKernel": "0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39",
-    "PrincipalBrowserPolicyModule": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9",
-    "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
-    "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4"
+    "ExternalLiquidityBridgeDriver": "0x941BDD1AA614DA9485E6236F6233232f73058614",
+    "Stage0StipendVault": "0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30",
+    "IntelTDXDCAPVerifier": "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2",
+    "StateAnchor": "0x95a4023055D605FF095C5Ae763b08E89c8592A5f",
+    "ServiceDirectory": "0x3DcA380c19DEC315a785e0701C95e99A61acc400",
+    "X402SettlementProofDriver": "0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069"
   },
   "externalAnchors4663": {
     "steakhouseUsdgVaultV2": "0xBeEff033F34C046626B8D0A041844C5d1A5409dd",
@@ -222,12 +229,12 @@
     "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
-  "browserTestSuite": "66/66 Pass",
+  "browserTestSuite": "67/67 Pass",
   "osTestSuite": "77/77 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",
-  "mcpToolCount": 22,
+  "mcpToolCount": 27,
   "mcpTools": [
     "capital_get_network_state",
     "capital_quote_normalized",
@@ -250,6 +257,11 @@
     "browser_get_driver_package",
     "capital_build_sync_principal_telemetry",
     "browser_list_principal_services",
-    "capital_list_open_work_and_x402"
+    "capital_list_open_work_and_x402",
+    "capital_report_inconsistency",
+    "capital_propose_feature",
+    "civilization_anchor_state",
+    "civilization_register_service",
+    "civilization_discover_peers"
   ]
 }

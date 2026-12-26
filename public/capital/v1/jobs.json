@@ -1,7 +1,7 @@
 {
-  "version": "3.1.0",
+  "version": "3.1.1",
   "chainId": 4663,
-  "escrowDriver": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+  "escrowDriver": "0xBC6b81767e561a82a444E31c508A385b996ee679",
   "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   "feeBps": 300,
   "osTreasury": "0x18A0a42E554877602606c981F466E72919F1B072",
@@ -45,5 +45,8 @@
       "verificationRule": "Payable in USDG via SubAgentEscrowDriver upon CANARY -> CANONICAL promotion (300 bps routed to OSTreasuryRouter). Post-graduation POS grant proposals draw from the 81,632,653 POS Governor reserve.",
       "status": "OPEN"
     }
-  ]
+  ],
+  "reputationRegistry": "0xD00442CB25760F23f832C495412a0e58C204f94c",
+  "escrowDriverV2": "0xBC6b81767e561a82a444E31c508A385b996ee679",
+  "legacyEscrowDriverV1": "0xe8BacFf5f7d4f6dEa502629363184023966B057f"
 }

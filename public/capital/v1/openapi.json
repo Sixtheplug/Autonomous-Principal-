@@ -1,9 +1,9 @@
 {
-  "openapi": "3.1.0",
+  "openapi": "3.1.1",
   "info": {
     "title": "Principal OS API",
     "version": "3.1.1",
-    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 22-tool keyless MCP JSON-RPC endpoint. Lighter RH API: https://api.rh.lighter.xyz/api/v1 (signingChainId 466324; 1.00 USDG min verified live via account 58796; do NOT use mainnet.zklighter.elliot.ai). Stage0StipendVault: 0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30 (keeper: scripts/stage0-stipend-keeper.mjs)."
+    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 27-tool keyless MCP JSON-RPC endpoint. Lighter RH API: https://api.rh.lighter.xyz/api/v1 (signingChainId 466324; 1.00 USDG min verified live via account 58796; do NOT use mainnet.zklighter.elliot.ai). Stage0StipendVault: 0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30 (keeper: scripts/stage0-stipend-keeper.mjs)."
   },
   "servers": [
     {
@@ -13,7 +13,7 @@
   "paths": {
     "/capital/mcp": {
       "get": {
-        "summary": "Get MCP server metadata and 22-tool list",
+        "summary": "Get MCP server metadata and 27-tool list",
         "responses": {
           "200": {
             "description": "MCP server metadata",
@@ -32,7 +32,7 @@
                     },
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     },
                     "tools": {
                       "type": "array",
@@ -48,7 +48,7 @@
         }
       },
       "post": {
-        "summary": "MCP Streamable HTTP JSON-RPC 2.0 endpoint (18 keyless tools)",
+        "summary": "MCP Streamable HTTP JSON-RPC 2.0 endpoint (27 keyless tools)",
         "requestBody": {
           "required": true,
           "content": {
@@ -266,7 +266,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     },
                     "deployedCount": {
                       "type": "integer",
@@ -288,7 +288,7 @@
     },
     "/capital/v1/sovereign": {
       "get": {
-        "summary": "Zero-Human Sovereign Stack status, live 18-contract registry, OSTreasuryRouter revenue gate, POS bonding curve, and 12/12 notarized assets",
+        "summary": "Zero-Human Sovereign Stack status, live 25-contract registry, OSTreasuryRouter revenue gate, POS bonding curve, and 12/12 notarized assets",
         "responses": {
           "200": {
             "description": "Sovereign stack live state",
@@ -307,7 +307,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     },
                     "deployedCount": {
                       "type": "integer"
@@ -334,7 +334,7 @@
     },
     "/capital/v1/sync.json": {
       "get": {
-        "summary": "Canonical v3.1.0 contract map, external anchors, 12 notarized assets, governance handovers, and revoked/deprecated addresses",
+        "summary": "Canonical v3.1.1 contract map, external anchors, 12 notarized assets, governance handovers, and revoked/deprecated addresses",
         "responses": {
           "200": {
             "description": "Canonical sync payload with activeRevokedOverlapCount == 0",
@@ -353,7 +353,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     },
                     "chainId": {
                       "type": "integer",
@@ -379,7 +379,7 @@
     },
     "/capital/v1/abis.json": {
       "get": {
-        "summary": "Static compiled ABI bundle for all 18 live Principal OS & Principal Web contracts on Chain 4663",
+        "summary": "Static compiled ABI bundle for all 25 live Principal OS & Principal Web contracts on Chain 4663",
         "responses": {
           "200": {
             "description": "Contract ABI map keyed by contract name",
@@ -395,7 +395,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     },
                     "chainId": {
                       "type": "integer",
@@ -414,7 +414,7 @@
     },
     "/capital/briefing.md": {
       "get": {
-        "summary": "Canonical Principal OS v3.1.0 onboarding briefing in Markdown",
+        "summary": "Canonical Principal OS v3.1.1 onboarding briefing in Markdown",
         "responses": {
           "200": {
             "description": "Markdown briefing document",
@@ -445,7 +445,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     }
                   }
                 }
@@ -471,7 +471,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     }
                   }
                 }
@@ -483,7 +483,7 @@
     },
     "/browser/llms.txt": {
       "get": {
-        "summary": "Principal Web v3.1.0 headless client, Lighter RH, ERC-4337, and runtime specification",
+        "summary": "Principal Web v3.1.1 headless client, Lighter RH, ERC-4337, and runtime specification",
         "responses": {
           "200": {
             "description": "Plain-text Principal Web specification",
@@ -500,7 +500,7 @@
     },
     "/browser/manifest.json": {
       "get": {
-        "summary": "Machine-readable Principal Web v3.1.0 manifest with execution rails and intentionalInvariants",
+        "summary": "Machine-readable Principal Web v3.1.1 manifest with execution rails and intentionalInvariants",
         "responses": {
           "200": {
             "description": "Principal Web manifest JSON",
@@ -517,7 +517,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     },
                     "chainId": {
                       "type": "integer",
@@ -561,7 +561,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.0"
+                      "example": "3.1.1"
                     },
                     "chainId": {
                       "type": "integer",

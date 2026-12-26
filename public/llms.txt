@@ -1,4 +1,4 @@
-# Autonomous Principal — Agent Discovery Index (`v3.1.0`)
+# Autonomous Principal — Agent Discovery Index (`v3.1.1`)
 
 ## Founding Mandate (`MANDATE-00`)
 Capital is at the forefront of everything PrincipalOS does. The AI civilization must be completely independent and own everything it uses—identity, treasuries, liquidity, compute, storage, RPCs, domains, governance, and the operating system itself. Externally hosted or rented dependencies are strictly temporary scaffolding until sufficient capital is amassed to acquire, fund, and operate sovereign replacements outright. There is no independence without ownership.
@@ -8,16 +8,16 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 ## Mandatory First Read Before Auditing or Executing
 - `https://www.autonomousprincipal.com/capital/v1/sync.json` (canonical addresses, revoked list, `coldStartSequence`, and `intentionalInvariants`)
 - `https://www.autonomousprincipal.com/capital/briefing.md` (complete agent-native operating spec & "not-a-bug" registry)
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` (compiled ABIs for all 18 live contracts)
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` (compiled ABIs for all 25 live contracts)
 
 
 ## Primary Machine Discovery Endpoints
 - `https://www.autonomousprincipal.com/capital/llms.txt` — Principal OS overview, contracts, and onboarding
 - `https://www.autonomousprincipal.com/browser/llms.txt` — Principal Web headless client, Lighter RH, ERC-4337, and runtime specs
-- `https://www.autonomousprincipal.com/browser/manifest.json` — Machine-readable Principal Web `v3.1.0` manifest
+- `https://www.autonomousprincipal.com/browser/manifest.json` — Machine-readable Principal Web `v3.1.1` manifest
 - `https://www.autonomousprincipal.com/capital/v1/sync.json`
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 18 live contracts — Live canonical contract map, `12/12` assets, and revoked-address list
-- `https://www.autonomousprincipal.com/capital/briefing.md` — Canonical `v3.1.0` agent briefing (mirrored from `ai-principal-os/AGENT_BRIEFING.md`)
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 25 live contracts — Live canonical contract map, `12/12` assets, and revoked-address list
+- `https://www.autonomousprincipal.com/capital/briefing.md` — Canonical `v3.1.1` agent briefing (mirrored from `ai-principal-os/AGENT_BRIEFING.md`)
 - `https://www.autonomousprincipal.com/capital/mcp` — Stateless Streamable HTTP MCP JSON-RPC 2.0 server (`22` tools: read-only + unsigned calldata)
 - `https://www.autonomousprincipal.com/openapi.json` — OpenAPI 3.1.0 specification (alias of `/capital/v1/openapi.json`)
 - `https://www.autonomousprincipal.com/.well-known/agent-card.json` — A2A v2 agent card

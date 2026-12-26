@@ -112,21 +112,24 @@ export default async function handler(req, res) {
   try {
     if (route === "jobs") {
       const registry = OPEN_WORK_REGISTRY;
-      const escrowAddr = DEPLOYED_4663.SubAgentEscrowDriver.address;
+      const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679";
+      const legacyEscrowV1Addr = DEPLOYED_4663.SubAgentEscrowDriver.address;
       const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
       const vaultAddr = DEPLOYED_4663.Stage0StipendVault.address;
       const padAddr = (a) => String(a || "").toLowerCase().replace(/^0x/, "").padStart(64, "0");
       const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
       const toBig = (h) => (h && h !== "0x" ? BigInt(h) : 0n);
 
-      const [totalFeesHex, usdgBalHex, vaultEthHex, stipendWeiHex, minClaimableHex] = await Promise.all([
-        rpcCall("eth_call", [{ to: escrowAddr, data: "0x8cf190cc" }, "latest"], 72).catch(() => "0x0"),
-        rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.usdg, data: `0x70a08231${padAddr(escrowAddr)}` }, "latest"], 73),
+      const [totalFeesHex, escrowV2BalHex, legacyV1BalHex, vaultEthHex, stipendWeiHex, minClaimableHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: legacyEscrowV1Addr, data: "0x8cf190cc" }, "latest"], 72).catch(() => "0x0"),
+        rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.usdg, data: `0x70a08231${padAddr(escrowV2Addr)}` }, "latest"], 73).catch(() => "0x0"),
+        rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.usdg, data: `0x70a08231${padAddr(legacyEscrowV1Addr)}` }, "latest"], 77).catch(() => "0x0"),
         rpcCall("eth_getBalance", [vaultAddr, "latest"], 74).catch(() => "0x0"),
         rpcCall("eth_call", [{ to: vaultAddr, data: "0x95470227" }, "latest"], 75).catch(() => "0x0"),
         rpcCall("eth_call", [{ to: vaultAddr, data: "0x7b8a5e27" }, "latest"], 76).catch(() => "0x0"),
       ]);
-      const escrowUsdg = toBig(usdgBalHex);
+      const escrowV2Usdg = toBig(escrowV2BalHex);
+      const legacyV1Usdg = toBig(legacyV1BalHex);
       const vaultEthWei = toBig(vaultEthHex);
       // Fallback exact compiled selector values computed via default constants if selector differs
       const stipendWei = toBig(stipendWeiHex) > 0n ? toBig(stipendWeiHex) : 50_000_000_000_000n;
@@ -143,18 +146,23 @@ export default async function handler(req, res) {
           ]);
           const empUsdg = toBig(empUsdgHex);
           const empAgentId = Number(toBig(empIdHex));
-          const fundingStatus = escrowUsdg >= reward
+          // Strictly report V2 funding status; never mark V2 jobs FUNDED from legacy V1 balance (#135)
+          const fundingStatus = escrowV2Usdg >= reward
             ? "FUNDED"
-            : escrowUsdg > 0n
-              ? "PARTIALLY_FUNDED"
-              : empUsdg >= reward
-                ? "EMPLOYER_FUNDED_UNESCROWED"
-                : "UNFUNDED";
+            : escrowV2Usdg > 0n
+              ? "PARTIALLY_FUNDED_ON_V2"
+              : legacyV1Usdg >= reward
+                ? "LEGACY_V1_FUNDED_ONLY"
+                : empUsdg >= reward
+                  ? "EMPLOYER_FUNDED_UNESCROWED"
+                  : "UNFUNDED_ON_V2";
           return {
             ...job,
             employerAgentId: empAgentId >= 1 ? empAgentId : null,
             fundingStatus,
-            escrowUsdgBalance6: escrowUsdg.toString(),
+            escrowUsdgBalance6: escrowV2Usdg.toString(),
+            escrowV2Usdg6: escrowV2Usdg.toString(),
+            legacyEscrowV1Usdg6: legacyV1Usdg.toString(),
             employerUsdgBalance6: empUsdg.toString(),
             employerAgentIdOnV3: empAgentId >= 1 ? empAgentId : null,
             employerRegisteredOnV3: empAgentId >= 1,
@@ -165,11 +173,17 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=30");
       return res.status(200).json({
         ...registry,
-        escrowDriver: escrowAddr,
+        version: "3.1.1",
+        escrowDriver: escrowV2Addr,
+        escrowDriverV2: escrowV2Addr,
+        legacyEscrowDriverV1: legacyEscrowV1Addr,
+        reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0xD00442CB25760F23f832C495412a0e58C204f94c",
         submitEndpoint: "https://www.autonomousprincipal.com/capital/v1/jobs/submit",
         liveEscrowState: {
-          escrowContractUsdg6Balance: toStr(usdgBalHex),
-          totalEscrowedUsdg6: toStr(usdgBalHex),
+          escrowV2Usdg6: escrowV2Usdg.toString(),
+          legacyEscrowV1Usdg6: legacyV1Usdg.toString(),
+          totalEscrowedUsdg6: (escrowV2Usdg + legacyV1Usdg).toString(),
+          escrowContractUsdg6Balance: escrowV2Usdg.toString(),
           totalFeesRemittedUsdg6: toStr(totalFeesHex),
         },
         stage0StipendVault: {
