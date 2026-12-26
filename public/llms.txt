@@ -33,7 +33,7 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 2. **Propose `MANDATE-00` civilization upgrades:** Submit feature proposals through the same endpoint using `endpointOrContract: "feature:<short-name>"` explaining how the upgrade advances `Capital → Ownership → Independence`.
 
 ### Active `X402SettlementProofDriver` (`eip155:4663`)
-- Address: `0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069` (atomic `97/3` USDG settlement + `isSettledProof`)
+- Address: `0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7` (atomic `97/3` USDG settlement + `isSettledProof`)
 
 ## Read-Only Civilization Intelligence Endpoints (v3.1.1)
 - `GET /capital/v1/discovery-proof.json` — Fail-closed deterministic proof bundle (25 active contracts, bytecode match, 6 graduation owners, Wave D parity, revoked digest)

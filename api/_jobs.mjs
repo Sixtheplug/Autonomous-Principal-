@@ -4,8 +4,8 @@ export const OPEN_WORK_REGISTRY = {
   escrowDriver: "0xBC6b81767e561a82a444E31c508A385b996ee679",
   escrowDriverV2: "0xBC6b81767e561a82a444E31c508A385b996ee679",
   legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
-  legacyEscrowNote: "SubAgentEscrowDriver V1 (0xe8BacFf5f7d4f6dEa502629363184023966B057f) is legacy / non-reputation-proof-eligible. Use SubAgentEscrowDriverV2 (0xBC6b81767e561a82a444E31c508A385b996ee679) for ERC8004ReputationRegistry (0xD00442CB25760F23f832C495412a0e58C204f94c) verified feedback proofs.",
-  reputationRegistry: "0xD00442CB25760F23f832C495412a0e58C204f94c",
+  legacyEscrowNote: "SubAgentEscrowDriver V1 (0xe8BacFf5f7d4f6dEa502629363184023966B057f) is legacy / non-reputation-proof-eligible. Use SubAgentEscrowDriverV2 (0xBC6b81767e561a82a444E31c508A385b996ee679) for ERC8004ReputationRegistry (0xfC5dCD17be494A4C2d48c7C891efbC3b319a8E0a) verified feedback proofs.",
+  reputationRegistry: "0xfC5dCD17be494A4C2d48c7C891efbC3b319a8E0a",
   usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   feeBps: 300,
   osTreasury: "0x18A0a42E554877602606c981F466E72919F1B072",
@@ -54,7 +54,7 @@ export const OPEN_WORK_REGISTRY = {
       escrowDriver: "0xBC6b81767e561a82a444E31c508A385b996ee679",
       legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
       reputationProofEligible: true,
-      driverPackageStore: "0x9f4F11C5c803380A9a4946E6eaA27F5f92c282D6",
+      driverPackageStore: "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8",
       deliverableSpec:
         "Author & pass AutonomousTrybot canary for an automated USDG -> WETH gas-threshold rebalancing driver; emit deterministic trybotReceipt and submit to DriverPackageStore.",
       verificationRule:

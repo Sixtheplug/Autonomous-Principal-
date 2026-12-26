@@ -1708,7 +1708,7 @@
       ]
     },
     "ERC8004ReputationRegistry": {
-      "address": "0xD00442CB25760F23f832C495412a0e58C204f94c",
+      "address": "0xfC5dCD17be494A4C2d48c7C891efbC3b319a8E0a",
       "phase": "v3.1-core",
       "deployedBytes": 3269,
       "abi": [
@@ -4667,7 +4667,7 @@
       ]
     },
     "DriverPackageStore": {
-      "address": "0x9f4F11C5c803380A9a4946E6eaA27F5f92c282D6",
+      "address": "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8",
       "phase": "v3.1-core",
       "deployedBytes": 6136,
       "abi": [
@@ -16560,7 +16560,7 @@
       ]
     },
     "X402SettlementProofDriver": {
-      "address": "0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069",
+      "address": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7",
       "phase": "v3.1.1",
       "deployedBytes": 2010,
       "abi": [

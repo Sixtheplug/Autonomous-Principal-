@@ -28,6 +28,7 @@
     { "source": "/capital/v1/reputation", "destination": "/api/intel?route=reputation" },
     { "source": "/openapi.json", "destination": "/capital/v1/openapi.json" },
     { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" },
+    { "source": "/.well-known/agent.json", "destination": "/.well-known/agent-card.json" },
     { "source": "/favicon.ico", "destination": "/favicon.svg" }
   ],
   "headers": [

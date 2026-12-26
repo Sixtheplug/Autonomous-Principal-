@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.1.1",
-  "browserTestSuite": "77/77 Pass",
-  "osTestSuite": "98/98 Pass",
+  "browserTestSuite": "82/82 Pass",
+  "osTestSuite": "99/99 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -82,7 +82,7 @@
     "PrincipalCreditBus": "0xf470f70384CD509b987EECe71131B04117c4C1e4",
     "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4",
     "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
-    "X402SettlementProofDriver": "0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069"
+    "X402SettlementProofDriver": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7"
   },
   "externalAnchors": {
     "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
@@ -207,7 +207,7 @@
     },
     {
       "id": "INV-14",
-      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0xD00442CB25760F23f832C495412a0e58C204f94c)",
+      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0xfC5dCD17be494A4C2d48c7C891efbC3b319a8E0a)",
       "status": "INTENTIONAL_NOT_A_BUG",
       "rationale": "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
       "principalAction": "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor."
