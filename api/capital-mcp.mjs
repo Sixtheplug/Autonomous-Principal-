@@ -548,7 +548,7 @@ const TOOL_DEFS = [
   },
   {
     name: "civilization_anchor_state",
-    description: "Build unsigned calldata for live Wave D StateAnchor.anchorState(uint256,bytes32,bytes32,string,string) (0xabf7d8f5) at 0x95a4023055D605FF095C5Ae763b08E89c8592A5f.",
+    description: "Build unsigned calldata for live Wave D StateAnchor.anchorState(uint256,bytes32,bytes32,string,string) (0xabf7d8f5) at 0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C.",
     inputSchema: {
       type: "object",
       required: ["agentId", "stateRoot", "codeHash", "memoryCid", "traceCid"],
@@ -563,7 +563,7 @@ const TOOL_DEFS = [
   },
   {
     name: "civilization_register_service",
-    description: "Build unsigned calldata for live Wave D ServiceDirectory.registerService(uint256,string,string,string,bytes32) (0x97c979e0) at 0x3DcA380c19DEC315a785e0701C95e99A61acc400.",
+    description: "Build unsigned calldata for live Wave D ServiceDirectory.registerService(uint256,string,string,string,bytes32) (0x97c979e0) at 0x6C4FCd4C8f0cD0646567154A10296670fff65E22.",
     inputSchema: {
       type: "object",
       required: ["agentId", "mcpUrl", "agentCardUri", "x402SchemaUri", "capabilitiesHash"],
@@ -2108,7 +2108,7 @@ async function runTool(name, args = {}) {
       const trOffset = (160n + BigInt(memEnc.length / 2)).toString(16).padStart(64, "0");
       return {
         chainId: EXPECTED_CHAIN_ID,
-        to: DEPLOYED_4663.StateAnchor?.address || "0x95a4023055D605FF095C5Ae763b08E89c8592A5f",
+        to: DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C",
         data: `0xabf7d8f5${agentIdHex}${srHex}${chHex}${memOffset}${trOffset}${memEnc}${trEnc}`,
         value: "0x0",
         selector: "0xabf7d8f5",
@@ -2148,7 +2148,7 @@ async function runTool(name, args = {}) {
       const off3 = off2 + BigInt(cardEnc.length / 2);
       return {
         chainId: EXPECTED_CHAIN_ID,
-        to: DEPLOYED_4663.ServiceDirectory?.address || "0x3DcA380c19DEC315a785e0701C95e99A61acc400",
+        to: DEPLOYED_4663.ServiceDirectory?.address || "0x6C4FCd4C8f0cD0646567154A10296670fff65E22",
         data: `0x97c979e0${agentIdHex}${off1.toString(16).padStart(64, "0")}${off2.toString(16).padStart(64, "0")}${off3.toString(16).padStart(64, "0")}${capHex}${mcpEnc}${cardEnc}${x402Enc}`,
         value: "0x0",
         selector: "0x97c979e0",
@@ -2160,8 +2160,8 @@ async function runTool(name, args = {}) {
     }
     case "civilization_discover_peers": {
       const limit = Math.min(10, Math.max(1, Number(args.limit ?? 5) || 5));
-      const dirAddr = DEPLOYED_4663.ServiceDirectory?.address || "0x3DcA380c19DEC315a785e0701C95e99A61acc400";
-      const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x95a4023055D605FF095C5Ae763b08E89c8592A5f";
+      const dirAddr = DEPLOYED_4663.ServiceDirectory?.address || "0x6C4FCd4C8f0cD0646567154A10296670fff65E22";
+      const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
       const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0xD00442CB25760F23f832C495412a0e58C204f94c";
       const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
       const peers = [];

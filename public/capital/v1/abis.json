@@ -5491,7 +5491,7 @@
       ]
     },
     "PrincipalCreditBus": {
-      "address": "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE",
+      "address": "0xf470f70384CD509b987EECe71131B04117c4C1e4",
       "phase": "v3.1-core",
       "deployedBytes": 11084,
       "abi": [
@@ -15843,7 +15843,7 @@
       ]
     },
     "StateAnchor": {
-      "address": "0x95a4023055D605FF095C5Ae763b08E89c8592A5f",
+      "address": "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C",
       "phase": "wave-d-civilization",
       "deployedBytes": 3748,
       "abi": [
@@ -16302,7 +16302,7 @@
       ]
     },
     "ServiceDirectory": {
-      "address": "0x3DcA380c19DEC315a785e0701C95e99A61acc400",
+      "address": "0x6C4FCd4C8f0cD0646567154A10296670fff65E22",
       "phase": "wave-d-civilization",
       "deployedBytes": 3583,
       "abi": [

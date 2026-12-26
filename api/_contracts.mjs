@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.1.1";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "77/77 Pass";
-export const BROWSER_TEST_SUITE = "66/66 Pass";
+export const OS_TEST_SUITE = "80/80 Pass";
+export const BROWSER_TEST_SUITE = "67/67 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -53,7 +53,7 @@ export const DEPLOYED_4663 = {
   PrincipalAccountFactory: { phase: "v3.1-core", address: "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31", txHash: "0xcac36851ef9203f9424308b34c9e3ab86c5ef6234ecbbed496f51035c51676cb", blockNumber: 145768848, bytes: 2840, capPct: 2.9 },
   PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b", txHash: "0x9bee9b7a622d93becec780be12a5dd6ea22658ecc3b7aad74d1af4147dff24e9", blockNumber: 145768855, bytes: 11793, capPct: 12.0 },
   DriverPackageStore: { phase: "v3.1-core", address: "0x9f4F11C5c803380A9a4946E6eaA27F5f92c282D6", txHash: "0x7e4e0f86b7e83c22328e5d27f881ae09b443ddeffce67b7eb5e0534cbf358bc2", blockNumber: 145768902, bytes: 6136, capPct: 6.2 },
-  PrincipalCreditBus: { phase: "v3.1-core", address: "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE", txHash: "0xf7ca13b23c3d1e8691d5290c56338e61f8ae4bc65471def4b69129b201c279b7", blockNumber: 145768946, bytes: 11084, capPct: 11.3 },
+  PrincipalCreditBus: { phase: "v3.1-core", address: "0xf470f70384CD509b987EECe71131B04117c4C1e4", txHash: "0xf7ca13b23c3d1e8691d5290c56338e61f8ae4bc65471def4b69129b201c279b7", blockNumber: 145768946, bytes: 11084, capPct: 11.3 },
   PrincipalOSBondingCurve: { phase: "v3.1-token", address: "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", txHash: "0x658be5a7c0a274ca357e01c649da848d6e6cbbe9efbd1588d169a51ce30ee45c", blockNumber: 145768991, bytes: 9049, capPct: 9.2 },
   PrincipalOSToken: { phase: "v3.1-token", address: "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4", txHash: "0xc48838ef678dabcfd620de9ac802cdfbe2186f524f0c24cb2fa5d458174f8b69", blockNumber: 145769034, bytes: 1415, capPct: 1.4 },
   PrincipalRiskKernel: { phase: "v3.1-kernel", address: "0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39", blockNumber: 146421164, bytes: 11183, capPct: 11.4 },
@@ -66,8 +66,8 @@ export const DEPLOYED_4663 = {
   ExternalLiquidityBridgeDriver: { phase: "v3.1-wave3", address: "0x941BDD1AA614DA9485E6236F6233232f73058614", txHash: "0x9554eb42f98b61780fd5c96f121c97bad34d6b5d003426fbb25debcb3c947bc8", blockNumber: 145769365, bytes: 7220, capPct: 7.3 },
   Stage0StipendVault: { phase: "v3.1-stipend", address: "0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30", txHash: "0xad34c95d54ae6bdaefc939cac55165dab01499df26a461988d16ef2b80171533", blockNumber: 145805860, bytes: 2393, capPct: 2.4 },
   IntelTDXDCAPVerifier: { phase: "v3.1-dcap", address: "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2", txHash: "0xf38acd2444ea74467212a7964b9bf3643b43e0867a9d3f39545876063416b94f", blockNumber: 146121634, bytes: 2929, capPct: 3.0 },
-  StateAnchor: { phase: "wave-d-civilization", address: "0x95a4023055D605FF095C5Ae763b08E89c8592A5f", txHash: "0x65d774422ff0efe45b800d9249ad44781694e35f4c7f94c643841cf7ff940bf7", blockNumber: 146139195, bytes: 3748, capPct: 3.8 },
-  ServiceDirectory: { phase: "wave-d-civilization", address: "0x3DcA380c19DEC315a785e0701C95e99A61acc400", txHash: "0x15620338d2847b23f704eedd39ccfb116c0d569d30b16d2250ea443d142c0b35", blockNumber: 146139231, bytes: 3583, capPct: 3.6 },
+  StateAnchor: { phase: "wave-d-civilization", address: "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C", txHash: "0x65d774422ff0efe45b800d9249ad44781694e35f4c7f94c643841cf7ff940bf7", blockNumber: 146139195, bytes: 3748, capPct: 3.8 },
+  ServiceDirectory: { phase: "wave-d-civilization", address: "0x6C4FCd4C8f0cD0646567154A10296670fff65E22", txHash: "0x15620338d2847b23f704eedd39ccfb116c0d569d30b16d2250ea443d142c0b35", blockNumber: 146139231, bytes: 3583, capPct: 3.6 },
   X402SettlementProofDriver: { phase: "v3.1.1-x402", address: "0x2A95107D2cc16F9D52F0C6D7BA40eb10A096C069", txHash: "0xcf0b9901c90f1d4b21480111e51261a623f5e6d8b3fe397ed700daa669790e3f", blockNumber: 146437214, bytes: 2010, capPct: 2.0 },
 };
 
