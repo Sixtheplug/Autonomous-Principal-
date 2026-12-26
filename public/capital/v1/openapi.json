@@ -868,6 +868,67 @@
           }
         }
       }
+    },
+    "/capital/v1/discovery-proof.json": {
+      "get": {
+        "summary": "Fail-closed deterministic discovery verification proof bundle for all 25 active v3.1.1 contracts, 6 graduation governance checks, Wave D identity parity & revoked digest",
+        "responses": {
+          "200": {
+            "description": "Discovery proof bundle JSON"
+          }
+        }
+      }
+    },
+    "/capital/v1/stage0/eligibility": {
+      "get": {
+        "summary": "Stage 0 V2 escrow reconciler checking SubAgentEscrowDriverV2, Stage0StipendVault, worker balances & separated legacy V1 balance",
+        "parameters": [
+          {
+            "name": "worker",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Stage 0 eligibility report" },
+          "400": { "description": "INVALID_ADDRESS" }
+        }
+      }
+    },
+    "/capital/v1/survival": {
+      "get": {
+        "summary": "Compute-survival, gas runway, MorphoYieldDriver, OSTreasuryRouter $10,000 gate & bridge adapter readiness telemetry",
+        "parameters": [
+          {
+            "name": "principal",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Survival telemetry JSON" },
+          "400": { "description": "INVALID_ADDRESS" }
+        }
+      }
+    },
+    "/capital/v1/reputation/{agentId}": {
+      "get": {
+        "summary": "Verifiable reputation & capital allocation profile joining Identity, Factory kernel clone, TEE attestation, Reputation, active ServiceDirectory & StateAnchor heartbeat",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Reputation allocation profile JSON" },
+          "400": { "description": "INVALID_AGENT_ID" }
+        }
+      }
     }
   }
 }
