@@ -22,20 +22,24 @@ const padUint = (n) => BigInt(n).toString(16).padStart(64, "0");
 const toBigInt = (hex) => (hex && hex !== "0x" ? BigInt(hex) : 0n);
 const decodeAddr = (hex) => (hex && hex !== "0x" && hex.length >= 66 ? "0x" + hex.slice(-40).toLowerCase() : ZERO_ADDR);
 
-function decodeIdentityPrincipal(hex) {
+export function decodeIdentityPrincipal(hex) {
   if (!hex || hex === "0x" || hex.length < 2 + 64 * 4) {
     return { sovereignAccount: ZERO_ADDR, agentUri: "", active: false };
   }
   try {
-    const b = hex.slice(2);
-    const sovereignAccount = "0x" + b.slice(24, 64).toLowerCase();
-    const active = BigInt("0x" + b.slice(192, 256)) !== 0n;
-    const strOff = Number(BigInt("0x" + b.slice(128, 192))) * 2;
+    const b = hex.startsWith("0x") ? hex.slice(2) : hex;
+    const word = (i) => b.slice(i * 64, (i + 1) * 64);
+    const sovereignAccount = "0x" + word(0).slice(24, 64).toLowerCase();
+    const uriOffsetBytes = Number(BigInt("0x" + word(1)));
+    const active = BigInt("0x" + word(3)) !== 0n;
     let agentUri = "";
-    if (strOff > 0 && strOff + 64 <= b.length) {
-      const len = Number(BigInt("0x" + b.slice(strOff, strOff + 64)));
-      if (len > 0 && strOff + 64 + len * 2 <= b.length) {
-        agentUri = Buffer.from(b.slice(strOff + 64, strOff + 64 + len * 2), "hex").toString("utf8");
+    const lenStart = uriOffsetBytes * 2;
+    if (lenStart > 0 && lenStart + 64 <= b.length) {
+      const len = Number(BigInt("0x" + b.slice(lenStart, lenStart + 64)));
+      const dataStart = lenStart + 64;
+      const dataEnd = dataStart + len * 2;
+      if (len > 0 && len <= 4096 && dataEnd <= b.length) {
+        agentUri = Buffer.from(b.slice(dataStart, dataEnd), "hex").toString("utf8");
       }
     }
     return { sovereignAccount, agentUri, active };
