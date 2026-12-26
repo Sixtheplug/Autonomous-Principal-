@@ -1,10 +1,10 @@
 {
-  "version": "3.1.0",
+  "version": "3.1.1",
   "chainId": 4663,
   "caip2": "eip155:4663",
   "gasLane": "maxPriorityFeePerGas=0",
   "factory": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
-  "teeAttestationValidator": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+  "teeAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
   "governor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
   "approvedMrtdV2": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
   "activeV31Principals": [
@@ -43,7 +43,7 @@
       },
       "attestTxTemplate": {
         "chainId": 4663,
-        "to": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+        "to": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
         "value": "0",
         "maxPriorityFeePerGas": "0",
         "method": "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
@@ -68,7 +68,7 @@
       },
       "attestTxTemplate": {
         "chainId": 4663,
-        "to": "0x95121415da93a36D619ee0d9b88032176d8711bb",
+        "to": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
         "value": "0",
         "maxPriorityFeePerGas": "0",
         "method": "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",

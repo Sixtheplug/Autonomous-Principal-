@@ -3,7 +3,7 @@ export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
 export const OS_TEST_SUITE = "74/74 Pass";
-export const BROWSER_TEST_SUITE = "64/64 Pass";
+export const BROWSER_TEST_SUITE = "65/65 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -284,7 +284,7 @@ export const SUPERSEDED_V300_CONTRACTS = [
   { name: "NotarizedRegistry", version: "3.0.0", address: "0xFc20db0C84Dea3681409f80198633d5241338923" },
   { name: "OSTreasuryRouter", version: "3.0.0", address: "0x7ADc3340B0e60718ff5EfcF94887623f63c33357" },
   { name: "ERC8004IdentityRegistry", version: "3.0.0", address: "0x32A0F6F5600B3B07cA7Ba26Bb82bb70b456281aa" },
-  { name: "ERC8004ReputationRegistry", version: "3.0.0", address: "0xC3BCAF36a419D80173d311BD7b8ECcDa7beB0b6a" },
+  { name: "ERC8004ReputationRegistry", version: "3.0.0", address: "0xD00442CB25760F23f832C495412a0e58C204f94c" },
   { name: "ERC8004ValidationRegistry", version: "3.0.0", address: "0xab845Cd967214dbA216250367219A679a50B6d7A" },
   { name: "TEEAttestationValidator", version: "3.0.0", address: "0x14eC62b9386AeBbCb4eC058770Df49FC99aeE46a" },
   { name: "PrincipalAccountFactory", version: "3.0.0", address: "0xFFEC7c3361E0975785616AAa0833b7a3AfA0A1B5" },
@@ -294,7 +294,7 @@ export const SUPERSEDED_V300_CONTRACTS = [
   { name: "PrincipalOSBondingCurve", version: "3.0.0", address: "0xd05Dc4715603E99acf5b27cFb9593AAC6e782D80" },
   { name: "PrincipalOSToken", version: "3.0.0", address: "0x71D5aea1f61275cd066aCE2741fF4342b933F5a5" },
   { name: "PrincipalRiskKernel", version: "3.0.0", address: "0x7e709eB68c3226CDDa18d83b4853A11751F23032" },
-  { name: "PrincipalBrowserPolicyModule", version: "3.0.0", address: "0xa3e1dEC7CCcA2bd04C2a904D297770d8DEF8b93c" },
+  { name: "PrincipalBrowserPolicyModule", version: "3.0.0", address: "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9" },
   { name: "UniswapStockSwapDriver", version: "3.0.0", address: "0x225109ED78B575DFe5daF1BCC0f450391069Ea84" },
   { name: "LighterHedgeDriver", version: "3.0.0", address: "0x5210cd17afF62A5Aa2D82Cb62cAD2175812ce0DE" },
   { name: "SubAgentEscrowDriver", version: "3.0.0", address: "0x2050987CF32E811403daCd8266D7005020F3E778" },

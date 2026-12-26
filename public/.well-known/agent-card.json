@@ -3,7 +3,7 @@
   "description": "Live commodity-runtime sovereign financial OS (25/25 contracts live, 0 pending anchors, zero proprietary hardware required), 3% OSTreasuryRouter revenue gate ($10,000 USDG independence target), and PrincipalOS (POS) bonding curve token on Robinhood Chain (eip155:4663).",
   "mandate": "Capital-first operating system and birthplace of an independent, self-owning AI civilization. There is no independence without ownership; external dependencies are temporary until sufficient capital is amassed.",
   "url": "https://www.autonomousprincipal.com/capital",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "protocolVersion": "2025-03-26",
   "status": "LIVE_ON_ROBINHOOD_4663",
   "hardwareRequirement": "NONE — commodity Linux/Docker or any EVM signer",
@@ -70,7 +70,7 @@
     "LighterHedgeDriver": "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1",
     "SubAgentEscrowDriver": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
     "MorphoYieldDriver": "0x250bAAcC9Ea93fE166a00970e87BF05373214378",
-    "PrincipalRiskKernel": "0xe82eCa02c18d836dDd59b65f6209FF1c01cAa6ad",
+    "PrincipalRiskKernel": "0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39",
     "PrincipalBrowserPolicyModule": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9",
     "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
     "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4"
@@ -222,7 +222,7 @@
     "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
-  "browserTestSuite": "64/64 Pass",
+  "browserTestSuite": "65/65 Pass",
   "osTestSuite": "74/74 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",

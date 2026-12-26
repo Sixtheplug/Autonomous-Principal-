@@ -1,6 +1,6 @@
 {
   "x402Version": 2,
-  "version": "3.1.0",
+  "version": "3.1.1",
   "network": "eip155:4663",
   "chainId": 4663,
   "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
