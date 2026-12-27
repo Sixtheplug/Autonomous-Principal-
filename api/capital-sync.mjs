@@ -106,6 +106,9 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
   supersededOrder0049Vulnerable: [
     "0xd27912DbB37c2f5F8BB7C644F9d9fc6A86fBc0D2",
   ],
+  supersededOrder0058Dcap: [
+    "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2",
+  ],
   supersededV310: [
     "0x29C2D5d592288ac73284e191A1396606AD1dD9A8",
     "0xE9E1955C822B847424af29771982f55715a93C6B",
@@ -190,10 +193,10 @@ export default async function handler(req, res) {
       ERC8004IdentityRegistry_status: "ALIGNED",
       ERC8004ValidationRegistry_owner: GOV,
       DriverPackageStore_owner: GOV,
-      IntelTDXDCAPVerifier_owner: "0xdff1b887181f516e4994464b3397DAf7F730D989",
-      IntelTDXDCAPVerifier_status: "PENDING_ORDER_0058_REDEPLOY",
+      IntelTDXDCAPVerifier_owner: GOV,
+      IntelTDXDCAPVerifier_status: "ALIGNED",
       IntelTDXDCAPVerifier_issue: 351,
-      IntelTDXDCAPVerifier_note: "Current owner() is superseded v3.1.0 Governor (pendingOwner=0x0); fresh owner-aligned redeploy + TEEAttestationValidator.setDcapVerifier planned in ORDER-0058 prior to Stage 1 TDX onboarding.",
+      IntelTDXDCAPVerifier_note: "ORDER-0058 deployed fresh IntelTDXDCAPVerifier (0x8918...5424) owned directly by active Governor 0xF5cF...016b and wired on TEEAttestationValidator at block 147802275.",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,
@@ -201,13 +204,13 @@ export default async function handler(req, res) {
     stage0AttestationStatus: {
       issue: 76,
       teeAttestationValidator: "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
-      dcapVerifier: "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2",
-      dcapWiredBlock: 146487612,
+      dcapVerifier: "0x891876aae06d7a377Edc1902982FE097DF775424",
+      dcapWiredBlock: 147802275,
       quoteHashDerivedOnChain: true,
       commodityModeEnabled: true,
       approvedMrtdV2Enabled: true,
       approvedKeyCount: 0,
-      note: "Intentional Stage 0 commodity runtime parameters pending Stage 1 Intel TDX hardware fleet onboarding (zero bug). See #351 / ORDER-0058 for DCAP verifier owner handover.",
+      note: "Intentional Stage 0 commodity runtime parameters pending Stage 1 Intel TDX hardware fleet onboarding (zero bug). DCAP verifier owner aligned to active Governor (ORDER-0058, #351).",
     },
     bridgeDriverStatus: {
       issue: 75,
