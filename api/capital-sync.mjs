@@ -103,6 +103,9 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0xF9DA4Ec070370c5d6c47F0677778A398fF0C2BE7",
     "0xfb51014e11166e082B9BF391FD5028463F6bB793",
   ],
+  supersededOrder0049Vulnerable: [
+    "0xd27912DbB37c2f5F8BB7C644F9d9fc6A86fBc0D2",
+  ],
   supersededV310: [
     "0x29C2D5d592288ac73284e191A1396606AD1dD9A8",
     "0xE9E1955C822B847424af29771982f55715a93C6B",
@@ -112,6 +115,13 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0x5923627786724b216080cD7946b1C7FEc7908E4f",
     "0x93b17f15E94fd6E4B406a8Bd11592a69B3FACc57",
     "0xb784368541D014929C5D4e4d6d129CaE624AB884",
+    "0x032276a8d8904Ed1a7B6c90C87558Cc362064f2c",
+    "0x1093270090fE80660ef64cF56742f1913a582AE4",
+    "0x324800d65cb95C9B9684622F3bA6e7E7d009DBf8",
+    "0x47c9ee793c4BCE51eEb006Cd0507bb2248282486",
+    "0x5A59D9cA990532277719160F0451a1e080F8Bc50",
+    "0x95121415da93a36D619ee0d9b88032176d8711bb",
+    "0xCc0a7B146f42691eca0Cabe3BCfa71AA6bC9EC4d",
   ],
   supersededV311: [
     "0xbf110427C938752C1C20Ef1268A3A151dEEbD1F0",
@@ -214,14 +224,16 @@ export default async function handler(req, res) {
       note: "acceptGovernance() requires msg.sender == pendingGovernance (v3.1.1 PrincipalEvolutionGovernor), which only calls it inside graduateToFullSovereignty() once $10,000 USDG cumulative revenue is met.",
     },
     v32SidecarPendingHardening: {
-      status: "PENDING_ORDER_0052_ESCROW_V2_FIX",
-      order: "ORDER-0049",
-      issues: [330],
-      agentReferralRouterStatus: "PENDING_ORDER_0052_ESCROW_V2_FIX",
+      status: "HARDENED_READY",
+      order: "ORDER-0052",
+      issues: [],
+      agentReferralRouterStatus: "HARDENED_READY",
       activeInV312Count: false,
-      note: "EscrowArbitrator and TaskOrderbook (ORDER-0049) are hardened and live (owner=0x0, mutually bound). AgentReferralRouter (0xd279...c0D2) awaits ORDER-0052 fix for SubAgentEscrowDriverV2 EscrowStatus.SETTLED=4 (#330). Active production set stays 25 contracts.",
+      note: "All ORDER-0045/0047/0049/0052 sidecar hardening complete (zero open security issues). AgentReferralRouter (0x45Ac...4Abb) enforces ESCROW_STATUS_SETTLED=4 and computeCeilFee(). Active production set stays 25 contracts.",
+      order0052Hardened: {
+        AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
+      },
       order0049Hardened: {
-        AgentReferralRouter: "0xd27912DbB37c2f5F8BB7C644F9d9fc6A86fBc0D2",
         EscrowArbitrator: "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d",
         TaskOrderbook: "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
       },
@@ -252,6 +264,9 @@ export default async function handler(req, res) {
       EscrowArbitrator: "0x86fC371c7437563EE71E59B5AA3b2e46D178042B",
       TaskOrderbook: "0xF9DA4Ec070370c5d6c47F0677778A398fF0C2BE7",
       AgentReferralRouter: "0xfb51014e11166e082B9BF391FD5028463F6bB793",
+    },
+    supersededOrder0049Vulnerable: {
+      AgentReferralRouter: "0xd27912DbB37c2f5F8BB7C644F9d9fc6A86fBc0D2",
     },
     coldStartSequence: COLD_START_SEQUENCE,
     intentionalInvariants: INTENTIONAL_INVARIANTS,

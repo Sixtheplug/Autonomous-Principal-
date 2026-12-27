@@ -2,7 +2,7 @@
   "version": "3.1.1",
   "chainId": 4663,
   "caip2": "eip155:4663",
-  "generatedAtUtc": "2026-12-27T11:05:41.708Z",
+  "generatedAtUtc": "2026-12-27T11:26:32.707Z",
   "contractCount": 25,
   "contracts": {
     "NotarizedRegistry": {
@@ -16856,11 +16856,10 @@
   },
   "sidecarAbis": {
     "AgentReferralRouter": {
-      "address": "0xd27912DbB37c2f5F8BB7C644F9d9fc6A86fBc0D2",
-      "phase": "v3.2-order-0049-sidecar",
-      "deployedBytes": 3462,
-      "status": "PENDING_ORDER_0052_ESCROW_V2_FIX",
-      "issue": 330,
+      "address": "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
+      "phase": "v3.2-order-0052-sidecar",
+      "deployedBytes": 3533,
+      "status": "HARDENED_READY",
       "abi": [
         {
           "inputs": [
