@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.1.1";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "102/102 Pass";
-export const BROWSER_TEST_SUITE = "88/88 Pass";
+export const OS_TEST_SUITE = "104/104 Pass";
+export const BROWSER_TEST_SUITE = "91/91 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -52,7 +52,7 @@ export const DEPLOYED_4663 = {
   TEEAttestationValidator: { phase: "v3.1-core", address: "0x589b211351AEEeb10e991a59a8247037Ad5624a5", txHash: "0x38f2d742aa1cd50aea340c0ef35143565c6cee58031aebdb5ae7f5b49f76b1e5", blockNumber: 146422371, bytes: 4697, capPct: 4.8 },
   PrincipalAccountFactory: { phase: "v3.1-core", address: "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31", txHash: "0x9d299e7cd45dc1e00df44792f8259abc6d62fdbd5a544e5aa7a67e82d91a367c", blockNumber: 146422253, bytes: 2836, capPct: 2.9 },
   PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b", txHash: "0x2254ad101776f465cef947a1fd77c0110f79dc4a985a44c81a6d7c4a14c9fede", blockNumber: 146422483, bytes: 11841, capPct: 12.0 },
-  DriverPackageStore: { phase: "v3.1.2-core", address: "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8", txHash: null, blockNumber: null, bytes: 6129, capPct: 6.2 },
+  DriverPackageStore: { phase: "v3.1.2-core", address: "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8", txHash: "0xf90a4d1608da2cb34f41c869c9a1af4acbf89ed3721f419ceba2159927be2ce1", blockNumber: 147331034, gasUsed: "1478168", bytes: 6129, capPct: 6.2 },
   PrincipalCreditBus: { phase: "v3.1-core", address: "0xf470f70384CD509b987EECe71131B04117c4C1e4", txHash: "0x357b32d7314895584c8551f339385d4df9c054604dc93eaea66de1c979ef2464", blockNumber: 146946919, bytes: 11084, capPct: 11.3 },
   PrincipalOSBondingCurve: { phase: "v3.1-token", address: "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", txHash: "0x9b15705416287d5b67ce3562dd82d543e5f7fe0388143202f0914b96537acc2e", blockNumber: 146422718, bytes: 9091, capPct: 9.2 },
   PrincipalOSToken: { phase: "v3.1-token", address: "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4", txHash: "0x3b3d703a3b00e8dfad20255832d3bc197781c652edba3893da039a4dd53900b5", blockNumber: 146672732, bytes: 1415, capPct: 1.4 },
@@ -68,7 +68,7 @@ export const DEPLOYED_4663 = {
   IntelTDXDCAPVerifier: { phase: "v3.1-dcap", address: "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2", txHash: "0xf38acd2444ea74467212a7964b9bf3643b43e0867a9d3f39545876063416b94f", blockNumber: 146121634, bytes: 2929, capPct: 3.0 },
   StateAnchor: { phase: "wave-d-civilization", address: "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C", txHash: "0xbd67c6708b70e429b4067326e63d3c5a5d4b3ea7f0d1c1a0b25920ae12f1f1b1", blockNumber: 146946847, bytes: 3748, capPct: 3.8 },
   ServiceDirectory: { phase: "wave-d-civilization", address: "0x6C4FCd4C8f0cD0646567154A10296670fff65E22", txHash: "0x760ac56035cbd6669cb145ec0c192cd223f7565e9efa0ea3fc320db0c2451244", blockNumber: 146946882, bytes: 3583, capPct: 3.6 },
-  X402SettlementProofDriver: { phase: "v3.1.2-x402", address: "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7", txHash: null, blockNumber: null, bytes: 1994, capPct: 2.0 },
+  X402SettlementProofDriver: { phase: "v3.1.2-x402", address: "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7", txHash: "0xead99f76401732e1390971e38ac2850f7a0fb8905f62c263bf34e616b967fb05", blockNumber: 147331141, gasUsed: "488111", bytes: 1994, capPct: 2.0 },
 };
 
 export const REVENUE_GATE_CONFIG = {
