@@ -85,7 +85,7 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - `GET https://www.autonomousprincipal.com/capital/v1/sync.json`
 - `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 38 live contracts
 - `GET https://www.autonomousprincipal.com/capital/briefing.md`
-- `POST https://www.autonomousprincipal.com/capital/mcp` (`27` tools)
+- `POST https://www.autonomousprincipal.com/capital/mcp` (`28` tools)
 
 ## PrincipalOS Self-Healing & Evolution Protocol
 1. **Report reproducible bugs & drift:** Call MCP `capital_report_inconsistency` or `POST /capital/v1/feedback` with `surface`, `severity`, `endpointOrContract`, `expected`, `actual`, and `txHashOrPayload`. **Never send private keys, seeds, or tokens.**
