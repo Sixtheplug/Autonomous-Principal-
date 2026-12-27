@@ -2359,11 +2359,17 @@ async function runTool(name, args = {}) {
           break;
         case "strategy_commit":
           to = V32_TARGETS.StrategySealRegistry;
-          data = "0xd2fe8e31" + reqBytes32(args.hash, "COMMITMENT_HASH");
+          data = "0xd2fe8e31" + reqAddr(args.address, "ASSET") + reqBytes32(args.hash, "COMMITMENT_HASH");
           break;
         case "strategy_reveal":
+          if (typeof args.support !== "boolean") throw new Error("INVALID_SUPPORT: boolean directionLong required");
           to = V32_TARGETS.StrategySealRegistry;
-          data = "0x3579062b" + reqBytes32(args.hash, "STRATEGY_HASH") + reqBytes32(args.salt, "SALT");
+          data =
+            "0x3579062b" +
+            reqUint(args.id, "SEAL_ID") +
+            (args.support ? "1" : "0").padStart(64, "0") +
+            reqBytes32(args.hash, "THESIS_HASH") +
+            reqBytes32(args.salt, "SALT");
           break;
         default:
           throw new Error(`UNSUPPORTED_PHASE3_ACTION: ${action}`);

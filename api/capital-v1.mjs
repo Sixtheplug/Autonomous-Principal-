@@ -374,7 +374,7 @@ export default async function handler(req, res) {
         agentId: agentIdStr,
         registered: true,
         name: `Autonomous Principal #${agentIdStr}`,
-        description: "Sovereign Principal OS runtime on Robinhood Chain (4663) anchored to all 25 live deployed Principal OS contracts.",
+        description: `Sovereign Principal OS runtime on Robinhood Chain (4663) anchored to all ${Object.keys(DEPLOYED_4663).length} live deployed Principal OS contracts.`,
         active,
         spawned,
         principalAccount: spawned ? principalAccount : null,

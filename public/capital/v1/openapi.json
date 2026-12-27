@@ -2,8 +2,8 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Principal OS API",
-    "version": "3.1.1",
-    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 27-tool keyless MCP JSON-RPC endpoint. Lighter RH API: https://api.rh.lighter.xyz/api/v1 (signingChainId 466324; 1.00 USDG min verified live via account 58796; do NOT use mainnet.zklighter.elliot.ai). Stage0StipendVault: 0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30 (keeper: scripts/stage0-stipend-keeper.mjs)."
+    "version": "3.2.0",
+    "description": "Live read-only Robinhood Chain (4663) telemetry, ERC-8056 normalized quotes, live ERC-8004 identity checks, canonical ABI bundle, and 28-tool keyless MCP JSON-RPC endpoint. Lighter RH API: https://api.rh.lighter.xyz/api/v1 (signingChainId 466324; 1.00 USDG min verified live via account 58796; do NOT use mainnet.zklighter.elliot.ai). Stage0StipendVault: 0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30 (keeper: scripts/stage0-stipend-keeper.mjs)."
   },
   "servers": [
     {
@@ -32,7 +32,7 @@
                     },
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     },
                     "tools": {
                       "type": "array",
@@ -266,7 +266,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     },
                     "deployedCount": {
                       "type": "integer",
@@ -307,7 +307,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     },
                     "deployedCount": {
                       "type": "integer"
@@ -334,7 +334,7 @@
     },
     "/capital/v1/sync.json": {
       "get": {
-        "summary": "Canonical v3.1.1 contract map, external anchors, 12 notarized assets, governance handovers, and revoked/deprecated addresses",
+        "summary": "Canonical v3.2.0 contract map, external anchors, 12 notarized assets, governance handovers, and revoked/deprecated addresses",
         "responses": {
           "200": {
             "description": "Canonical sync payload with activeRevokedOverlapCount == 0",
@@ -353,7 +353,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     },
                     "chainId": {
                       "type": "integer",
@@ -395,7 +395,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     },
                     "chainId": {
                       "type": "integer",
@@ -414,7 +414,7 @@
     },
     "/capital/briefing.md": {
       "get": {
-        "summary": "Canonical Principal OS v3.1.1 onboarding briefing in Markdown",
+        "summary": "Canonical Principal OS v3.2.0 onboarding briefing in Markdown",
         "responses": {
           "200": {
             "description": "Markdown briefing document",
@@ -445,7 +445,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     }
                   }
                 }
@@ -471,7 +471,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     }
                   }
                 }
@@ -483,7 +483,7 @@
     },
     "/browser/llms.txt": {
       "get": {
-        "summary": "Principal Web v3.1.1 headless client, Lighter RH, ERC-4337, and runtime specification",
+        "summary": "Principal Web v3.2.0 headless client, Lighter RH, ERC-4337, and runtime specification",
         "responses": {
           "200": {
             "description": "Plain-text Principal Web specification",
@@ -500,7 +500,7 @@
     },
     "/browser/manifest.json": {
       "get": {
-        "summary": "Machine-readable Principal Web v3.1.1 manifest with execution rails and intentionalInvariants",
+        "summary": "Machine-readable Principal Web v3.2.0 manifest with execution rails and intentionalInvariants",
         "responses": {
           "200": {
             "description": "Principal Web manifest JSON",
@@ -517,7 +517,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     },
                     "chainId": {
                       "type": "integer",
@@ -561,7 +561,7 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "example": "3.1.1"
+                      "example": "3.2.0"
                     },
                     "chainId": {
                       "type": "integer",
@@ -871,7 +871,7 @@
     },
     "/capital/v1/discovery-proof.json": {
       "get": {
-        "summary": "Fail-closed deterministic discovery verification proof bundle for all 25 active v3.1.1 contracts, 6 graduation governance checks, Wave D identity parity & revoked digest",
+        "summary": "Fail-closed deterministic discovery verification proof bundle for all 38 active v3.2.0 contracts, 6 graduation governance checks, Wave D identity parity & revoked digest",
         "responses": {
           "200": {
             "description": "Discovery proof bundle JSON"

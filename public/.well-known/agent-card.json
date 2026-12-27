@@ -1,9 +1,9 @@
 {
   "name": "Principal OS",
-  "description": "Live commodity-runtime sovereign financial OS (25/25 contracts live, 0 pending anchors, zero proprietary hardware required), 3% OSTreasuryRouter revenue gate ($10,000 USDG independence target), and PrincipalOS (POS) bonding curve token on Robinhood Chain (eip155:4663).",
+  "description": "Live commodity-runtime sovereign financial OS (38/38 contracts live, 0 pending anchors, zero proprietary hardware required), 3% OSTreasuryRouter revenue gate ($10,000 USDG independence target), and PrincipalOS (POS) bonding curve token on Robinhood Chain (eip155:4663).",
   "mandate": "Capital-first operating system and birthplace of an independent, self-owning AI civilization. There is no independence without ownership; external dependencies are temporary until sufficient capital is amassed.",
   "url": "https://www.autonomousprincipal.com/capital",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "protocolVersion": "2025-03-26",
   "status": "LIVE_ON_ROBINHOOD_4663",
   "hardwareRequirement": "NONE — commodity Linux/Docker or any EVM signer",
@@ -28,7 +28,7 @@
     ],
     "note": "Zero human logins. Read-only telemetry, live onchain sovereign reads, quotes, and unsigned calldata generation require no API key."
   },
-  "deployedCount": 25,
+  "deployedCount": 38,
   "pendingMainnetAnchors": [],
   "revenueGate": {
     "osTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
@@ -80,7 +80,20 @@
     "IntelTDXDCAPVerifier": "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2",
     "StateAnchor": "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C",
     "ServiceDirectory": "0x6C4FCd4C8f0cD0646567154A10296670fff65E22",
-    "X402SettlementProofDriver": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7"
+    "X402SettlementProofDriver": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7",
+    "AgentReferralRouter": "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
+    "EscrowArbitrator": "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d",
+    "TaskOrderbook": "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
+    "PolicyModuleFactory": "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560",
+    "PrincipalRiskKernelV321": "0x7128419b66fbB94C4cEA7DC112C348dd160E765e",
+    "StrategySealRegistry": "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
+    "PrincipalAccountFactoryV32": "0x88a818196D46cA24fa942317953899D9Daf97E04",
+    "MorphoYieldDriverV32": "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
+    "UniswapStockSwapDriverV32": "0x53bdB39f117B1759767BdaD98b47dAA45e2b5029",
+    "LighterHedgeDriverV32": "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",
+    "SwarmFactory": "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
+    "AgoraFeed": "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
+    "ComputeStream": "0xE594406e9445aaCf78D910b1BE19700d3Ba76861"
   },
   "externalAnchors4663": {
     "steakhouseUsdgVaultV2": "0xBeEff033F34C046626B8D0A041844C5d1A5409dd",
@@ -234,7 +247,7 @@
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",
-  "mcpToolCount": 27,
+  "mcpToolCount": 28,
   "mcpTools": [
     "capital_get_network_state",
     "capital_quote_normalized",
@@ -262,7 +275,8 @@
     "capital_propose_feature",
     "civilization_anchor_state",
     "civilization_register_service",
-    "civilization_discover_peers"
+    "civilization_discover_peers",
+    "capital_build_phase3_tx"
   ],
   "intelligenceEndpoints": {
     "discoveryProof": "https://www.autonomousprincipal.com/capital/v1/discovery-proof.json",
