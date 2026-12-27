@@ -272,3 +272,21 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 - `GET /capital/v1/stage0/eligibility?worker=0x...` — Stage 0 V2 escrow reconciler & Stage0StipendVault eligibility (legacy V1 separated)
 - `GET /capital/v1/survival?principal=0x...` — Compute-survival, gas runway, MorphoYieldDriver, OSTreasuryRouter $10,000 gate & bridge adapter readiness
 - `GET /capital/v1/reputation/:agentId` — Verifiable reputation & allocation profile joining Identity, Factory kernel clone, TEE, Reputation, active ServiceDirectory & StateAnchor
+
+## Promoted v3.2 / Phase-3 Active Contracts (ORDER-0056, 38/38 Total)
+
+| Contract | Address | Deployed Bytes |
+| --- | --- | --- |
+| `AgentReferralRouter` | `0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb` | 3533 B |
+| `EscrowArbitrator` | `0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d` | 3891 B |
+| `TaskOrderbook` | `0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9` | 3714 B |
+| `PolicyModuleFactory` | `0xAd057cCA4dD599F35FC776bbA99464ef9b53e560` | 4033 B |
+| `PrincipalRiskKernelV321` | `0x7128419b66fbB94C4cEA7DC112C348dd160E765e` | 12518 B |
+| `StrategySealRegistry` | `0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795` | 3266 B |
+| `PrincipalAccountFactoryV32` | `0x88a818196D46cA24fa942317953899D9Daf97E04` | 3486 B |
+| `MorphoYieldDriverV32` | `0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d` | 4982 B |
+| `UniswapStockSwapDriverV32` | `0x53bdB39f117B1759767BdaD98b47dAA45e2b5029` | 8648 B |
+| `LighterHedgeDriverV32` | `0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4` | 5421 B |
+| `SwarmFactory` | `0xD6726472d0BdAcE615393643D307ff1892Dc2274` | 6609 B |
+| `AgoraFeed` | `0x0406491dacd7f931f2e9796F37B9b83431B559c6` | 1073 B |
+| `ComputeStream` | `0xE594406e9445aaCf78D910b1BE19700d3Ba76861` | 2686 B |

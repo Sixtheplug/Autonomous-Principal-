@@ -132,7 +132,7 @@ export async function buildDiscoveryProof({ rpc = rpcCall } = {}) {
     version: PLATFORM_VERSION,
     chainId: EXPECTED_CHAIN_ID,
     activeContractCount: entries.length,
-    mcpToolCount: 27,
+    mcpToolCount: 28,
     governorAddress: DEPLOYED_4663.PrincipalEvolutionGovernor.address,
     identityRegistryAddress: DEPLOYED_4663.ERC8004IdentityRegistry.address,
     allBytecodeMatch,
