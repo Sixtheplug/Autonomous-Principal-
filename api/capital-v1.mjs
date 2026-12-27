@@ -174,7 +174,7 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=30");
       return res.status(200).json({
         ...registry,
-        version: "3.1.1",
+        version: "3.2.0",
         escrowDriver: escrowV2Addr,
         escrowDriverV2: escrowV2Addr,
         legacyEscrowDriverV1: legacyEscrowV1Addr,

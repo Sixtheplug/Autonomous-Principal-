@@ -1,5 +1,5 @@
 export const OPEN_WORK_REGISTRY = {
-  version: "3.1.1",
+  version: "3.2.0",
   chainId: 4663,
   escrowDriver: "0xBC6b81767e561a82a444E31c508A385b996ee679",
   escrowDriverV2: "0xBC6b81767e561a82a444E31c508A385b996ee679",
