@@ -197,7 +197,7 @@ export default async function handler(req, res) {
       IntelTDXDCAPVerifier_owner: GOV,
       IntelTDXDCAPVerifier_status: "ALIGNED",
       IntelTDXDCAPVerifier_issue: 351,
-      IntelTDXDCAPVerifier_note: "ORDER-0058 deployed fresh IntelTDXDCAPVerifier (0x8918...5424) owned directly by active Governor 0xF5cF...016b and wired on TEEAttestationValidator at block 147802275.",
+      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (101/101 denylist parity).",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,
