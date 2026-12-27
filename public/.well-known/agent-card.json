@@ -231,6 +231,30 @@
     {
       "id": "capital_list_open_work_and_x402",
       "name": "capital_list_open_work_and_x402"
+    },
+    {
+      "id": "capital_report_inconsistency",
+      "name": "capital_report_inconsistency"
+    },
+    {
+      "id": "capital_propose_feature",
+      "name": "capital_propose_feature"
+    },
+    {
+      "id": "civilization_anchor_state",
+      "name": "civilization_anchor_state"
+    },
+    {
+      "id": "civilization_register_service",
+      "name": "civilization_register_service"
+    },
+    {
+      "id": "civilization_discover_peers",
+      "name": "civilization_discover_peers"
+    },
+    {
+      "id": "capital_build_phase3_tx",
+      "name": "capital_build_phase3_tx"
     }
   ],
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
@@ -243,7 +267,7 @@
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
   "browserTestSuite": "96/96 Pass",
-  "osTestSuite": "113/113 Pass",
+  "osTestSuite": "115/115 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",

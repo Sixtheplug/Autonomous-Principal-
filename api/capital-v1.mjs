@@ -389,7 +389,7 @@ export default async function handler(req, res) {
         services: [
           { name: "mcp", endpoint: "https://www.autonomousprincipal.com/capital/mcp", version: "2025-03-26" },
           { name: "a2a", endpoint: "https://www.autonomousprincipal.com/.well-known/agent-card.json", version: PLATFORM_VERSION },
-          { name: "openapi", endpoint: "https://www.autonomousprincipal.com/capital/v1/openapi.json", version: "3.1.0" },
+          { name: "openapi", endpoint: "https://www.autonomousprincipal.com/capital/v1/openapi.json", version: "3.1.1" },
         ],
         settlementChain: "eip155:4663",
         x402Support: true,

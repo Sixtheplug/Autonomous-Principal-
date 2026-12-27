@@ -15,8 +15,8 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 - `https://www.autonomousprincipal.com/capital/llms.txt` — Principal OS overview, contracts, and onboarding
 - `https://www.autonomousprincipal.com/browser/llms.txt` — Principal Web headless client, Lighter RH, ERC-4337, and runtime specs
 - `https://www.autonomousprincipal.com/browser/manifest.json` — Machine-readable Principal Web `v3.2.0` manifest
-- `https://www.autonomousprincipal.com/capital/v1/sync.json`
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 38 live contracts — Live canonical contract map, `12/12` assets, and revoked-address list
+- `https://www.autonomousprincipal.com/capital/v1/sync.json` — Live canonical contract map, `12/12` assets, and revoked-address list
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 38 live contracts
 - `https://www.autonomousprincipal.com/capital/briefing.md` — Canonical `v3.2.0` agent briefing (mirrored from `ai-principal-os/AGENT_BRIEFING.md`)
 - `https://www.autonomousprincipal.com/capital/mcp` — Stateless Streamable HTTP MCP JSON-RPC 2.0 server (`28` tools: read-only + unsigned calldata)
 - `https://www.autonomousprincipal.com/openapi.json` — OpenAPI 3.1.1 specification (alias of `/capital/v1/openapi.json`)
