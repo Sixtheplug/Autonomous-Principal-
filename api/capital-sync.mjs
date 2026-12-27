@@ -108,6 +108,7 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
   ],
   supersededOrder0058Dcap: [
     "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2",
+    "0x891876aae06d7a377Edc1902982FE097DF775424",
   ],
   supersededV310: [
     "0x29C2D5d592288ac73284e191A1396606AD1dD9A8",
@@ -204,8 +205,8 @@ export default async function handler(req, res) {
     stage0AttestationStatus: {
       issue: 76,
       teeAttestationValidator: "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
-      dcapVerifier: "0x891876aae06d7a377Edc1902982FE097DF775424",
-      dcapWiredBlock: 147802275,
+      dcapVerifier: "0xaAAafe5479e136098cf4B9971Ff9386ED050D930",
+      dcapWiredBlock: 147810963,
       quoteHashDerivedOnChain: true,
       commodityModeEnabled: true,
       approvedMrtdV2Enabled: true,
@@ -236,7 +237,7 @@ export default async function handler(req, res) {
       issues: [],
       agentReferralRouterStatus: "HARDENED_READY",
       activeInV312Count: true,
-      note: "All ORDER-0045/0047/0049/0052 sidecar hardening complete and promoted into the active v3.2.0 production set (38/38 contracts, 28 MCP tools, 100/100 denylist parity).",
+      note: "All ORDER-0045/0047/0049/0052 sidecar hardening complete and promoted into the active v3.2.0 production set (38/38 contracts, 28 MCP tools, 101/101 denylist parity).",
       order0052Hardened: {
         AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
       },

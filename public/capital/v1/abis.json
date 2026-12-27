@@ -15376,7 +15376,7 @@
       ]
     },
     "IntelTDXDCAPVerifier": {
-      "address": "0x891876aae06d7a377Edc1902982FE097DF775424",
+      "address": "0xaAAafe5479e136098cf4B9971Ff9386ED050D930",
       "phase": "v3.2-order-0058-dcap",
       "deployedBytes": 2929,
       "abi": [
