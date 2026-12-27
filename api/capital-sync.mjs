@@ -90,6 +90,19 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0x3DcA380c19DEC315a785e0701C95e99A61acc400",
     "0x647cd5eEaa3201f801b61e6368Ce776Fcc73BBCE",
   ],
+  supersededOrder0045Vulnerable: [
+    "0xA1259Cf8e2160A84712C3568bC88F12a22893D48",
+    "0x30b65AFB8C97f5C9D769FBE439AdB9B555AD7878",
+    "0x2982Be95Fdd3d76B278065367138DaAF98144D1F",
+    "0x2c8d71676eeC7D1316f7E8b16894bc37FD131Bc8",
+    "0xf45923A05AE82ff2f13D2f22fE4df4F2fa81b427",
+    "0x69Bf5B779D129FAc2D76c981124864Cd9BFa8A41",
+  ],
+  supersededOrder0047Vulnerable: [
+    "0x86fC371c7437563EE71E59B5AA3b2e46D178042B",
+    "0xF9DA4Ec070370c5d6c47F0677778A398fF0C2BE7",
+    "0xfb51014e11166e082B9BF391FD5028463F6bB793",
+  ],
   supersededV310: [
     "0x29C2D5d592288ac73284e191A1396606AD1dD9A8",
     "0xE9E1955C822B847424af29771982f55715a93C6B",
@@ -201,20 +214,20 @@ export default async function handler(req, res) {
       note: "acceptGovernance() requires msg.sender == pendingGovernance (v3.1.1 PrincipalEvolutionGovernor), which only calls it inside graduateToFullSovereignty() once $10,000 USDG cumulative revenue is met.",
     },
     v32SidecarPendingHardening: {
-      status: "PENDING_ORDER_0049_HARDENING",
-      order: "ORDER-0047",
-      issues: [320, 321],
+      status: "HARDENED_READY",
+      order: "ORDER-0049",
+      issues: [],
       activeInV312Count: false,
-      note: "4 clean ORDER-0047 contracts + unchanged clean ORDER-0045 contracts. AgentReferralRouter (#320) and EscrowArbitrator (#321) remain pending ORDER-0049 hardening. Active production set stays 25 contracts.",
+      note: "All ORDER-0045/0047/0049 sidecar hardening complete (zero open security issues). Active production set stays 25 contracts pending optional promotion.",
+      order0049Hardened: {
+        AgentReferralRouter: "0xd27912DbB37c2f5F8BB7C644F9d9fc6A86fBc0D2",
+        EscrowArbitrator: "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d",
+        TaskOrderbook: "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
+      },
       order0047Clean: {
         PolicyModuleFactory: "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560",
         PrincipalRiskKernelV321: "0x7128419b66fbB94C4cEA7DC112C348dd160E765e",
-        TaskOrderbook: "0xF9DA4Ec070370c5d6c47F0677778A398fF0C2BE7",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-      },
-      order0047PendingHardening: {
-        AgentReferralRouter: { address: "0xfb51014e11166e082B9BF391FD5028463F6bB793", status: "PENDING_ORDER_0049_HARDENING", issue: 320 },
-        EscrowArbitrator: { address: "0x86fC371c7437563EE71E59B5AA3b2e46D178042B", status: "PENDING_ORDER_0049_HARDENING", issue: 321 },
       },
       order0045CleanUnchanged: {
         PrincipalAccountFactoryV32: "0x88a818196D46cA24fa942317953899D9Daf97E04",
@@ -233,6 +246,11 @@ export default async function handler(req, res) {
       TaskOrderbook: "0x2c8d71676eeC7D1316f7E8b16894bc37FD131Bc8",
       StrategySealRegistry: "0xf45923A05AE82ff2f13D2f22fE4df4F2fa81b427",
       AgentReferralRouter: "0x69Bf5B779D129FAc2D76c981124864Cd9BFa8A41",
+    },
+    supersededOrder0047Vulnerable: {
+      EscrowArbitrator: "0x86fC371c7437563EE71E59B5AA3b2e46D178042B",
+      TaskOrderbook: "0xF9DA4Ec070370c5d6c47F0677778A398fF0C2BE7",
+      AgentReferralRouter: "0xfb51014e11166e082B9BF391FD5028463F6bB793",
     },
     coldStartSequence: COLD_START_SEQUENCE,
     intentionalInvariants: INTENTIONAL_INVARIANTS,
