@@ -599,6 +599,42 @@ const TOOL_DEFS = [
       },
     },
   },
+  {
+    name: "capital_build_phase3_tx",
+    description: "Build fail-closed unsigned calldata for live hardened v3.2 / Phase-3 sidecars (AgentReferralRouter ORDER-0052, EscrowArbitrator & TaskOrderbook ORDER-0049, SwarmFactory, AgoraFeed, ComputeStream, StrategySealRegistry). Never broadcasts or accepts superseded addresses.",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: {
+          type: "string",
+          enum: [
+            "referral_register",
+            "referral_claim",
+            "task_create",
+            "task_submit",
+            "task_dispute",
+            "task_finalize",
+            "arb_stake",
+            "arb_unstake",
+            "arb_vote",
+            "arb_resolve",
+            "stream_withdraw",
+            "stream_cancel",
+            "strategy_commit",
+            "strategy_reveal",
+          ],
+        },
+        address: { type: "string" },
+        id: { type: ["integer", "string"] },
+        amount: { type: ["integer", "string"] },
+        deadline: { type: ["integer", "string"] },
+        hash: { type: "string" },
+        support: { type: "boolean" },
+        salt: { type: "string" },
+      },
+    },
+  },
 ];
 
 async function getNetworkState() {
@@ -2237,6 +2273,111 @@ async function runTool(name, args = {}) {
     case "capital_propose_feature": {
       const res = await submitFeedbackReport({ ...(args || {}), type: "feature" });
       return res.body;
+    }
+    case "capital_build_phase3_tx": {
+      const V32_TARGETS = {
+        AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
+        EscrowArbitrator: "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d",
+        TaskOrderbook: "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
+        ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
+        StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
+      };
+      const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+      const reqAddr = (v, label) => {
+        const s = String(v || "").trim();
+        if (!/^0x[0-9a-fA-F]{40}$/.test(s) || s.toLowerCase() === ZERO_ADDR) {
+          throw new Error(`INVALID_${label}: must be a non-zero 20-byte address`);
+        }
+        return s.slice(2).toLowerCase().padStart(64, "0");
+      };
+      const reqUint = (v, label, allowZero = false) => {
+        const s = String(v ?? "").trim();
+        if (!/^\d+$/.test(s)) throw new Error(`INVALID_${label}: must be an unsigned integer`);
+        const n = BigInt(s);
+        if (!allowZero && n === 0n) throw new Error(`INVALID_${label}: must be > 0`);
+        return n.toString(16).padStart(64, "0");
+      };
+      const reqBytes32 = (v, label) => {
+        const s = String(v || "").trim();
+        if (!/^0x[0-9a-fA-F]{64}$/.test(s) || /^0x0{64}$/.test(s)) {
+          throw new Error(`INVALID_${label}: must be a non-zero 32-byte hex string`);
+        }
+        return s.slice(2).toLowerCase();
+      };
+      const action = String(args?.action || "").trim();
+      let to;
+      let data;
+      switch (action) {
+        case "referral_register":
+          to = V32_TARGETS.AgentReferralRouter;
+          data = "0x209ab711" + reqAddr(args.address, "REFERRER");
+          break;
+        case "referral_claim":
+          to = V32_TARGETS.AgentReferralRouter;
+          data = "0x05eaab4b";
+          break;
+        case "task_create":
+          to = V32_TARGETS.TaskOrderbook;
+          data = "0x750ba03b" + reqBytes32(args.hash, "SPEC_HASH") + reqUint(args.amount, "AMOUNT") + reqUint(args.deadline, "CHALLENGE_SEC");
+          break;
+        case "task_submit":
+          to = V32_TARGETS.TaskOrderbook;
+          data = "0x0a9eeded" + reqUint(args.id, "TASK_ID") + reqBytes32(args.hash, "OUTPUT_HASH");
+          break;
+        case "task_dispute":
+          to = V32_TARGETS.TaskOrderbook;
+          data = "0x86d6282c" + reqUint(args.id, "TASK_ID");
+          break;
+        case "task_finalize":
+          to = V32_TARGETS.TaskOrderbook;
+          data = "0x56989a83" + reqUint(args.id, "TASK_ID");
+          break;
+        case "arb_stake":
+          to = V32_TARGETS.EscrowArbitrator;
+          data = "0xa694fc3a" + reqUint(args.amount, "AMOUNT");
+          break;
+        case "arb_unstake":
+          to = V32_TARGETS.EscrowArbitrator;
+          data = "0x2e17de78" + reqUint(args.amount, "AMOUNT");
+          break;
+        case "arb_vote":
+          if (typeof args.support !== "boolean") throw new Error("INVALID_SUPPORT: boolean required");
+          to = V32_TARGETS.EscrowArbitrator;
+          data = "0x15373e3d" + reqUint(args.id, "TASK_ID") + (args.support ? "1" : "0").padStart(64, "0");
+          break;
+        case "arb_resolve":
+          to = V32_TARGETS.EscrowArbitrator;
+          data = "0xc2b7b868" + reqUint(args.id, "TASK_ID");
+          break;
+        case "stream_withdraw":
+          to = V32_TARGETS.ComputeStream;
+          data = "0x2e1a7d4d" + reqUint(args.id, "STREAM_ID");
+          break;
+        case "stream_cancel":
+          to = V32_TARGETS.ComputeStream;
+          data = "0x40e58ee5" + reqUint(args.id, "STREAM_ID");
+          break;
+        case "strategy_commit":
+          to = V32_TARGETS.StrategySealRegistry;
+          data = "0xd2fe8e31" + reqBytes32(args.hash, "COMMITMENT_HASH");
+          break;
+        case "strategy_reveal":
+          to = V32_TARGETS.StrategySealRegistry;
+          data = "0x3579062b" + reqBytes32(args.hash, "STRATEGY_HASH") + reqBytes32(args.salt, "SALT");
+          break;
+        default:
+          throw new Error(`UNSUPPORTED_PHASE3_ACTION: ${action}`);
+      }
+      return {
+        chainId: EXPECTED_CHAIN_ID,
+        action,
+        to,
+        value: "0",
+        data,
+        selector: data.slice(0, 10),
+        unsignedOnly: true,
+        order: "ORDER-0055",
+      };
     }
     case "civilization_anchor_state": {
       if (args.agentId === undefined || args.agentId === null || !/^\d+$/.test(String(args.agentId)) || BigInt(args.agentId) < 1n) {
