@@ -214,11 +214,12 @@ export default async function handler(req, res) {
       note: "acceptGovernance() requires msg.sender == pendingGovernance (v3.1.1 PrincipalEvolutionGovernor), which only calls it inside graduateToFullSovereignty() once $10,000 USDG cumulative revenue is met.",
     },
     v32SidecarPendingHardening: {
-      status: "HARDENED_READY",
+      status: "PENDING_ORDER_0052_ESCROW_V2_FIX",
       order: "ORDER-0049",
-      issues: [],
+      issues: [330],
+      agentReferralRouterStatus: "PENDING_ORDER_0052_ESCROW_V2_FIX",
       activeInV312Count: false,
-      note: "All ORDER-0045/0047/0049 sidecar hardening complete (zero open security issues). Active production set stays 25 contracts pending optional promotion.",
+      note: "EscrowArbitrator and TaskOrderbook (ORDER-0049) are hardened and live (owner=0x0, mutually bound). AgentReferralRouter (0xd279...c0D2) awaits ORDER-0052 fix for SubAgentEscrowDriverV2 EscrowStatus.SETTLED=4 (#330). Active production set stays 25 contracts.",
       order0049Hardened: {
         AgentReferralRouter: "0xd27912DbB37c2f5F8BB7C644F9d9fc6A86fBc0D2",
         EscrowArbitrator: "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d",
