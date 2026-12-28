@@ -70,7 +70,10 @@ function rotl64(x, n) {
 }
 
 function keccak256Hex(inputStr) {
-  const bytes = Buffer.from(inputStr, "utf8");
+  return keccak256Bytes(Buffer.from(inputStr, "utf8"));
+}
+
+function keccak256Bytes(bytes) {
   const rate = 136; // 1088 bits
   const paddedLen = Math.ceil((bytes.length + 1) / rate) * rate;
   const buf = Buffer.alloc(paddedLen);
@@ -641,6 +644,13 @@ const TOOL_DEFS = [
         hash: { type: "string" },
         support: { type: "boolean" },
         salt: { type: "string" },
+        author: { type: "string" },
+        asset: { type: "string" },
+        directionLong: { type: "boolean" },
+        thesisHash: { type: "string" },
+        commitment: { type: "string" },
+        manifestDigest: { type: "string" },
+        scorerHash: { type: "string" },
         agentId: { type: ["integer", "string"] },
         digest: { type: "string" },
         codeHash: { type: "string" },
@@ -2548,18 +2558,58 @@ async function runTool(name, args = {}) {
           to = V32_TARGETS.ResearchSandboxRegistry;
           if (action === "research_manifest_commit") {
             const agentId = reqUint(args.agentId ?? "1", "AGENT_ID");
-            const commitment = reqBytes32(args.hash, "COMMITMENT_HASH");
-            const manifestDigest = reqBytes32(args.manifestDigest || args.hash, "MANIFEST_DIGEST");
+            const assetAddr = args.asset || args.address;
+            const preimageSupplied = [args.author, args.directionLong, args.thesisHash, args.salt].some(
+              (v) => v !== undefined && v !== null && v !== ""
+            );
+            let commitment;
+            if (preimageSupplied) {
+              if (typeof args.directionLong !== "boolean") throw new Error("INVALID_DIRECTION: boolean directionLong required");
+              const authorHex = reqAddr(args.author, "AUTHOR");
+              const assetHex = reqAddr(assetAddr, "ASSET");
+              const thesisHex = reqBytes32(args.thesisHash, "THESIS_HASH");
+              const saltHex = reqBytes32(args.salt, "SALT");
+              const encoded = Buffer.from(authorHex + assetHex + (args.directionLong ? "1" : "0").padStart(64, "0") + thesisHex + saltHex, "hex");
+              commitment = keccak256Bytes(encoded).slice(2);
+              const supplied = args.commitment || args.hash;
+              if (supplied !== undefined && supplied !== null && supplied !== "") {
+                const suppliedHex = reqBytes32(supplied, "COMMITMENT_HASH");
+                if (suppliedHex !== commitment) throw new Error("COMMITMENT_MISMATCH");
+              }
+            } else {
+              commitment = reqBytes32(args.hash || args.commitment, "COMMITMENT_HASH");
+            }
+            const manifestDigest = reqBytes32(args.manifestDigest || args.thesisHash || args.hash || `0x${commitment}`, "MANIFEST_DIGEST");
             const scorerHash = reqBytes32(args.scorerHash || FROZEN_SCORER, "SCORER_HASH");
             if (`0x${scorerHash}` !== FROZEN_SCORER) throw new Error("SCORER_HASH_MISMATCH");
             data =
               "0x494a6ef2" +
               agentId +
-              reqAddr(args.address, "ASSET") +
+              reqAddr(assetAddr, "ASSET") +
               commitment +
               manifestDigest +
               scorerHash +
               callCost.toString(16).padStart(64, "0");
+            return {
+              chainId: EXPECTED_CHAIN_ID,
+              action,
+              to,
+              value: "0",
+              data,
+              selector: data.slice(0, 10),
+              unsignedOnly: true,
+              order: "ORDER-0067",
+              commitment: `0x${commitment}`,
+              preflight: {
+                maxCallUsdg6: Number(MAX_CALL),
+                maxDailyUsdg6: Number(MAX_DAILY),
+                maxExperimentsPerDay: Number(MAX_EXPERIMENTS),
+                solvencyFloorUsdg6: Number(SOLVENCY_FLOOR),
+                callCostUsdg6: callCost.toString(),
+                remainingDailyUsdg6: (MAX_DAILY - (dailySpent + callCost)).toString(),
+                remainingBalanceUsdg6: (sandboxBalance - callCost).toString(),
+              },
+            };
           } else {
             data =
               "0x08c42efd" +
