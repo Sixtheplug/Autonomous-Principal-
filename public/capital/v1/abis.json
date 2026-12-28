@@ -2,7 +2,7 @@
   "version": "3.2.0",
   "chainId": 4663,
   "caip2": "eip155:4663",
-  "generatedAtUtc": "2026-12-27T12:42:20.604Z",
+  "generatedAtUtc": "2026-12-28T17:26:41.527Z",
   "contractCount": 38,
   "contracts": {
     "NotarizedRegistry": {
@@ -5491,9 +5491,9 @@
       ]
     },
     "PrincipalCreditBus": {
-      "address": "0xf470f70384CD509b987EECe71131B04117c4C1e4",
+      "address": "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E",
       "phase": "v3.1-core",
-      "deployedBytes": 11084,
+      "deployedBytes": 11086,
       "abi": [
         {
           "inputs": [
@@ -9405,9 +9405,9 @@
       ]
     },
     "PrincipalBrowserPolicyModule": {
-      "address": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9",
+      "address": "0x847fc435f289648fd2E708c89A73aFdf533D52e4",
       "phase": "v3.1-policy",
-      "deployedBytes": 5009,
+      "deployedBytes": 5017,
       "abi": [
         {
           "inputs": [
@@ -21927,7 +21927,7 @@
       ]
     },
     "UniswapStockSwapDriverV32": {
-      "address": "0x53bdB39f117B1759767BdaD98b47dAA45e2b5029",
+      "address": "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 8648,
       "abi": [
@@ -29303,7 +29303,7 @@
       ]
     },
     "UniswapStockSwapDriverV32": {
-      "address": "0x53bdB39f117B1759767BdaD98b47dAA45e2b5029",
+      "address": "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 8648,
       "status": "HARDENED_READY",

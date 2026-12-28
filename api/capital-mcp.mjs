@@ -39,7 +39,7 @@ const ANCHORS = [
   ["osTreasuryRouter", "OSTreasuryRouter (3% Gate)", LIVE_DEPLOYED_4663.OSTreasuryRouter],
   ["principalRiskKernel", "PrincipalRiskKernel", LIVE_DEPLOYED_4663.PrincipalRiskKernel],
   ["browserPolicyModule", "PrincipalBrowserPolicyModule", LIVE_DEPLOYED_4663.PrincipalBrowserPolicyModule],
-  ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", LIVE_DEPLOYED_4663.MorphoYieldDriver],
+  ["morphoYieldDriver", "MorphoYieldDriverV32 (steakUSDGv2)", LIVE_DEPLOYED_4663.MorphoYieldDriverV32],
   ["notarizedRegistry", "Principal OS Gatekeeper", LIVE_DEPLOYED_4663.NotarizedRegistry],
   ["evolutionGovernor", "PrincipalEvolutionGovernor", LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor],
   ["accountFactory", "PrincipalAccountFactory", LIVE_DEPLOYED_4663.PrincipalAccountFactory],
@@ -407,7 +407,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_capital_tx",
-    description: "Build unsigned canonical calldata for UniswapStockSwapDriver (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriver (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo, credit_liquidate_funded_repo), SubAgentEscrowDriverV2 (escrow_v2_create_stage0, escrow_v2_submit_deliverable, escrow_v2_settle), legacy V1 SubAgentEscrowDriver (escrow_fund_usdg, escrow_claim_usdg), Stage0StipendVault (stage0_drip_stipend), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
+    description: "Build unsigned canonical calldata for UniswapStockSwapDriverV32 (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriverV32 (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo, credit_liquidate_funded_repo), SubAgentEscrowDriverV2 (escrow_v2_create_stage0, escrow_v2_submit_deliverable, escrow_v2_settle), legacy V1 SubAgentEscrowDriver (escrow_fund_usdg, escrow_claim_usdg), Stage0StipendVault (stage0_drip_stipend), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
     inputSchema: {
       type: "object",
       required: ["action"],
@@ -1733,7 +1733,7 @@ async function buildCapitalTx(args = {}) {
         tokenIn: EXTERNAL_ANCHORS_4663.usdg,
         tokenOut: stockToken,
         fee,
-        recipient: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+        recipient: LIVE_DEPLOYED_4663.UniswapStockSwapDriverV32,
         amountIn: amountStr,
         amountOutMinimum: minOutStr,
       });
@@ -1741,7 +1741,7 @@ async function buildCapitalTx(args = {}) {
     const sel = selectorOf("buyStockToken(address,address,bytes,uint256,uint256)");
     const head = padAddrHex(stockToken) + padAddrHex(router) + pad32Hex(160) + pad32Hex(amountStr) + pad32Hex(minOutStr);
     const envelope = txEnvelope({
-      to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+      to: LIVE_DEPLOYED_4663.UniswapStockSwapDriverV32,
       data: sel + head + encodeAbiBytesDynamic(swapCalldata),
       method: "buyStockToken(address,address,bytes,uint256,uint256)",
       notes: isGasRefill
@@ -1779,7 +1779,7 @@ async function buildCapitalTx(args = {}) {
         requiredApprovals: [
           {
             token: EXTERNAL_ANCHORS_4663.usdg,
-            spender: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+            spender: LIVE_DEPLOYED_4663.UniswapStockSwapDriverV32,
             amount: String(args.amount || "0"),
             method: "approve(address,uint256)",
           },
@@ -1788,8 +1788,8 @@ async function buildCapitalTx(args = {}) {
           asset: stockToken,
           publishedHeartbeatSec: 86400,
           legacyDriverHeartbeatSec: 86400,
-          v32DriverHeartbeatSec: 3600,
-          note: "Check feed updatedAt before broadcast; V32 driver heartbeat pending ORDER-0064 alignment to 86400s (#397).",
+          v32DriverHeartbeatSec: 86400,
+          note: "Check feed updatedAt before broadcast; live UniswapStockSwapDriverV32 heartbeat is 86400s (ORDER-0064).",
         },
       },
       ...followUpUnwrap,
@@ -1812,7 +1812,7 @@ async function buildCapitalTx(args = {}) {
         tokenIn: stockToken,
         tokenOut: EXTERNAL_ANCHORS_4663.usdg,
         fee,
-        recipient: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+        recipient: LIVE_DEPLOYED_4663.UniswapStockSwapDriverV32,
         amountIn: amountStr,
         amountOutMinimum: minOutStr,
       });
@@ -1821,7 +1821,7 @@ async function buildCapitalTx(args = {}) {
     const head = padAddrHex(stockToken) + padAddrHex(router) + pad32Hex(160) + pad32Hex(amountStr) + pad32Hex(minOutStr);
     return {
       ...txEnvelope({
-        to: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+        to: LIVE_DEPLOYED_4663.UniswapStockSwapDriverV32,
         data: sel + head + encodeAbiBytesDynamic(swapCalldata),
         method: "sellStockToken(address,address,bytes,uint256,uint256)",
         notes: `Atomically routes 300 bps (3%) of realized USDG profit to OSTreasuryRouter via verified SwapRouter02 (${router}, fee=${fee}); 0% on break-even/loss.`,
@@ -1834,7 +1834,7 @@ async function buildCapitalTx(args = {}) {
         requiredApprovals: [
           {
             token: stockToken,
-            spender: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+            spender: LIVE_DEPLOYED_4663.UniswapStockSwapDriverV32,
             amount: amountStr,
             method: "approve(address,uint256)",
           },
@@ -1843,8 +1843,8 @@ async function buildCapitalTx(args = {}) {
           asset: stockToken,
           publishedHeartbeatSec: 86400,
           legacyDriverHeartbeatSec: 86400,
-          v32DriverHeartbeatSec: 3600,
-          note: "Check feed updatedAt before broadcast; V32 driver heartbeat pending ORDER-0064 alignment to 86400s (#397).",
+          v32DriverHeartbeatSec: 86400,
+          note: "Check feed updatedAt before broadcast; live UniswapStockSwapDriverV32 heartbeat is 86400s (ORDER-0064).",
         },
       },
     };
@@ -1859,16 +1859,16 @@ async function buildCapitalTx(args = {}) {
     }
     return {
       ...txEnvelope({
-        to: LIVE_DEPLOYED_4663.MorphoYieldDriver,
+        to: LIVE_DEPLOYED_4663.MorphoYieldDriverV32,
         data: selectorOf("depositUsdg(uint256)") + pad32Hex(rawAmt),
         method: "depositUsdg(uint256)",
-        notes: "Deposits USDG into steakUSDGv2; vault shares are held in MorphoYieldDriver custody and tracked per Principal (not directly in the Principal EOA). Direct-EOA legacy driver until ORDER-0064 V32 driver cutover (#392/#393).",
+        notes: "Deposits USDG into steakUSDGv2 via live MorphoYieldDriverV32; vault shares are held in driver custody and tracked per Principal (not directly in the Principal EOA).",
       }),
       preflight: {
         requiredApprovals: [
           {
             token: EXTERNAL_ANCHORS_4663.usdg,
-            spender: LIVE_DEPLOYED_4663.MorphoYieldDriver,
+            spender: LIVE_DEPLOYED_4663.MorphoYieldDriverV32,
             amount: rawAmt,
             method: "approve(address,uint256)",
           },
@@ -1922,10 +1922,10 @@ async function buildCapitalTx(args = {}) {
       throw new Error(`DUST_SHARES_ZERO_REDEMPTION: previewRedeem(${sharesWei.toString()}) == 0 USDG6; refusing to burn shares for 0 USDG`);
     }
     return txEnvelope({
-      to: LIVE_DEPLOYED_4663.MorphoYieldDriver,
+      to: LIVE_DEPLOYED_4663.MorphoYieldDriverV32,
       data: selectorOf("withdrawUsdg(uint256)") + pad32Hex(sharesWei.toString()),
       method: "withdrawUsdg(uint256)",
-      notes: `Redeems ${sharesWei.toString()} steakUSDGv2 vault shares (18 decimals) from MorphoYieldDriver custody; 300 bps fee applies only to realized yield.`,
+      notes: `Redeems ${sharesWei.toString()} steakUSDGv2 vault shares (18 decimals) from MorphoYieldDriverV32 custody; 300 bps fee applies only to realized yield.`,
     });
   }
   if (action === "credit_open_funded_repo") {

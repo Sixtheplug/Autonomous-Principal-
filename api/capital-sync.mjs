@@ -110,6 +110,11 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0x6ebe09b4deB346403D2E40245087C4FDbE2E77D2",
     "0x891876aae06d7a377Edc1902982FE097DF775424",
   ],
+  supersededOrder0064TrackB: [
+    "0xf470f70384CD509b987EECe71131B04117c4C1e4",
+    "0x53bdB39f117B1759767BdaD98b47dAA45e2b5029",
+    "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9",
+  ],
   supersededV310: [
     "0x29C2D5d592288ac73284e191A1396606AD1dD9A8",
     "0xE9E1955C822B847424af29771982f55715a93C6B",
@@ -197,7 +202,7 @@ export default async function handler(req, res) {
       IntelTDXDCAPVerifier_owner: GOV,
       IntelTDXDCAPVerifier_status: "ALIGNED",
       IntelTDXDCAPVerifier_issue: 351,
-      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (101/101 denylist parity).",
+      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (104/104 denylist parity).",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,
@@ -237,7 +242,7 @@ export default async function handler(req, res) {
       issues: [],
       agentReferralRouterStatus: "HARDENED_READY",
       activeInV312Count: true,
-      note: "All ORDER-0045/0047/0049/0052 sidecar hardening complete and promoted into the active v3.2.0 production set (38/38 contracts, 28 MCP tools, 101/101 denylist parity).",
+      note: "All ORDER-0045/0047/0049/0052 sidecar hardening complete and promoted into the active v3.2.0 production set (38/38 contracts, 28 MCP tools, 104/104 denylist parity).",
       order0052Hardened: {
         AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
       },
@@ -253,7 +258,7 @@ export default async function handler(req, res) {
       order0045CleanUnchanged: {
         PrincipalAccountFactoryV32: "0x88a818196D46cA24fa942317953899D9Daf97E04",
         MorphoYieldDriverV32: "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
-        UniswapStockSwapDriverV32: "0x53bdB39f117B1759767BdaD98b47dAA45e2b5029",
+        UniswapStockSwapDriverV32: "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557",
         LighterHedgeDriverV32: "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",
         SwarmFactory: "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
         AgoraFeed: "0x0406491dacd7f931f2e9796F37B9b83431B559c6",

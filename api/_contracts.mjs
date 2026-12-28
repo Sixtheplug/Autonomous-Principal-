@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "119/119 Pass";
-export const BROWSER_TEST_SUITE = "96/96 Pass";
+export const OS_TEST_SUITE = "127/127 Pass";
+export const BROWSER_TEST_SUITE = "97/97 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -53,11 +53,11 @@ export const DEPLOYED_4663 = {
   PrincipalAccountFactory: { phase: "v3.1-core", address: "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31", txHash: "0x9d299e7cd45dc1e00df44792f8259abc6d62fdbd5a544e5aa7a67e82d91a367c", blockNumber: 146422253, bytes: 2836, capPct: 2.9 },
   PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b", txHash: "0x2254ad101776f465cef947a1fd77c0110f79dc4a985a44c81a6d7c4a14c9fede", blockNumber: 146422483, bytes: 11841, capPct: 12.0 },
   DriverPackageStore: { phase: "v3.1.2-core", address: "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8", txHash: "0xf90a4d1608da2cb34f41c869c9a1af4acbf89ed3721f419ceba2159927be2ce1", blockNumber: 147331034, gasUsed: "1478168", bytes: 6129, capPct: 6.2 },
-  PrincipalCreditBus: { phase: "v3.1-core", address: "0xf470f70384CD509b987EECe71131B04117c4C1e4", txHash: "0x357b32d7314895584c8551f339385d4df9c054604dc93eaea66de1c979ef2464", blockNumber: 146946919, bytes: 11084, capPct: 11.3 },
+  PrincipalCreditBus: { phase: "v3.2-order-0064", address: "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E", txHash: "0xb1fccca320742d5cf321e07e26860294b11f99730c7bfb60f6da4942fcb192d4", blockNumber: 148485657, gasUsed: "2516675", bytes: 11086, capPct: 11.3 },
   PrincipalOSBondingCurve: { phase: "v3.1-token", address: "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", txHash: "0x9b15705416287d5b67ce3562dd82d543e5f7fe0388143202f0914b96537acc2e", blockNumber: 146422718, bytes: 9091, capPct: 9.2 },
   PrincipalOSToken: { phase: "v3.1-token", address: "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4", txHash: "0x3b3d703a3b00e8dfad20255832d3bc197781c652edba3893da039a4dd53900b5", blockNumber: 146672732, bytes: 1415, capPct: 1.4 },
   PrincipalRiskKernel: { phase: "v3.1-kernel", address: "0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39", txHash: "0x841ad0ee89c45e2439b1499701845335f4c390664c401278606298aab439ac8c", blockNumber: 146421164, bytes: 11183, capPct: 11.4 },
-  PrincipalBrowserPolicyModule: { phase: "v3.1-policy", address: "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9", txHash: "0xffbb9f726d699d5cb966715f59a149a6f341081be1051f1dcffcf262f8b6cd36", blockNumber: 145769123, bytes: 5009, capPct: 5.1 },
+  PrincipalBrowserPolicyModule: { phase: "v3.2-order-0064", address: "0x847fc435f289648fd2E708c89A73aFdf533D52e4", txHash: "0x06564d07bdbc85a200b2293b717ae7b552e7021de904e00aca8d3790af1b0c3e", blockNumber: 148485868, gasUsed: "1319470", bytes: 5017, capPct: 5.1 },
   UniswapStockSwapDriver: { phase: "v3.1-driver", address: "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50", txHash: "0x9b3f523f611eeedec2e2fde1c64ae0ca5559f256f2e7ec9404e718cc670c606d", blockNumber: 145769171, bytes: 7867, capPct: 8.0 },
   LighterHedgeDriver: { phase: "v3.1-driver", address: "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1", txHash: "0x75e74ae9ee87b279db582213b8e6d91b3715499fba4ec6245bd48cbf9dac4d53", blockNumber: 145769184, bytes: 4845, capPct: 4.9 },
   SubAgentEscrowDriver: { phase: "v3.1-driver", address: "0xe8BacFf5f7d4f6dEa502629363184023966B057f", txHash: "0x9e12507e6d1bdfad5ef9154bbc4f9383fd762b561ea234d559d28e153d94b124", blockNumber: 145769232, bytes: 4765, capPct: 4.8 },
@@ -78,7 +78,7 @@ export const DEPLOYED_4663 = {
   StrategySealRegistry: { phase: "v3.2-order-0047-sidecar", address: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795", txHash: "0xb16b5d68fa268ee3819fa94785b479162d6e278e82392f5cbe9e882407c2448f", blockNumber: 147585560, gasUsed: "767295", bytes: 3266, capPct: 3.3 },
   PrincipalAccountFactoryV32: { phase: "v3.2-order-0045-sidecar", address: "0x88a818196D46cA24fa942317953899D9Daf97E04", txHash: "0xef20aec1162953512c465e28284578ed8447909457422ad92c1b4a1406c388f7", blockNumber: 147363444, gasUsed: "838729", bytes: 3486, capPct: 3.5 },
   MorphoYieldDriverV32: { phase: "v3.2-order-0045-sidecar", address: "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d", txHash: "0x711b9e5a18f78ef9cca2afb1b8e0465f09932318330d349b682dc34d1f6de739", blockNumber: 147363470, gasUsed: "1186497", bytes: 4982, capPct: 5.1 },
-  UniswapStockSwapDriverV32: { phase: "v3.2-order-0045-sidecar", address: "0x53bdB39f117B1759767BdaD98b47dAA45e2b5029", txHash: "0xbebf2f9e5ab127fed102e6efba96d18167b4d92671f3360fec7fa43cb1cf0dad", blockNumber: 147363505, gasUsed: "1961702", bytes: 8648, capPct: 8.8 },
+  UniswapStockSwapDriverV32: { phase: "v3.2-order-0064", address: "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557", txHash: "0x34986a3d98bf10c8fbc3ed4f57262bc9e3b904a22a3aedc51c6c7a1aa7946730", blockNumber: 148485704, gasUsed: "1962706", bytes: 8648, capPct: 8.8 },
   LighterHedgeDriverV32: { phase: "v3.2-order-0045-sidecar", address: "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4", txHash: "0xffc38b38a49356d32072db206a9ee90809ebd274bdd80556ce9af5aff93254d4", blockNumber: 147363530, gasUsed: "1262232", bytes: 5421, capPct: 5.5 },
   SwarmFactory: { phase: "v3.2-order-0045-sidecar", address: "0xD6726472d0BdAcE615393643D307ff1892Dc2274", txHash: "0xcbc154553396c2b055e0b710f1dfa5a7755119b825363d23b7142858e4f44297", blockNumber: 147363665, gasUsed: "1490890", bytes: 6609, capPct: 6.7 },
   AgoraFeed: { phase: "v3.2-order-0045-sidecar", address: "0x0406491dacd7f931f2e9796F37B9b83431B559c6", txHash: "0x9e900e523abe9a3f88f95ca4853bc671479645e9a779c1dbb83dd19383ba39e7", blockNumber: 147363695, gasUsed: "290614", bytes: 1073, capPct: 1.1 },
@@ -280,9 +280,9 @@ export const INTENTIONAL_INVARIANTS = [
   },
   {
     id: "INV-15",
-    behavior: "PrincipalBrowserPolicyModule (0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9) reverts Unauthorized() on calls from other principals",
+    behavior: "PrincipalBrowserPolicyModule (0x847fc435f289648fd2E708c89A73aFdf533D52e4) reverts Unauthorized() on calls from other principals",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9 is the canonical Governor-bound (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) single-owner reference instance (immutable sovereignAccount).",
+    rationale: "0x847fc435f289648fd2E708c89A73aFdf533D52e4 is the canonical ORDER-0064 single-owner reference instance (immutable sovereignAccount).",
     principalAction: "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs.",
   },
   {

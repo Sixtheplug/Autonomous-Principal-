@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.2.0",
-  "browserTestSuite": "96/96 Pass",
-  "osTestSuite": "119/119 Pass",
+  "browserTestSuite": "97/97 Pass",
+  "osTestSuite": "127/127 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -70,7 +70,7 @@
     }
   },
   "coreContracts": {
-    "PrincipalBrowserPolicyModule": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9",
+    "PrincipalBrowserPolicyModule": "0x847fc435f289648fd2E708c89A73aFdf533D52e4",
     "PrincipalRiskKernel": "0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39",
     "NotarizedRegistry": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
@@ -78,8 +78,9 @@
     "UniswapStockSwapDriver": "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50",
     "LighterHedgeDriver": "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1",
     "MorphoYieldDriver": "0x250bAAcC9Ea93fE166a00970e87BF05373214378",
-    "SubAgentEscrowDriver": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
-    "PrincipalCreditBus": "0xf470f70384CD509b987EECe71131B04117c4C1e4",
+    "SubAgentEscrowDriverV2": "0xBC6b81767e561a82a444E31c508A385b996ee679",
+    "legacyEscrowDriverV1": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
+    "PrincipalCreditBus": "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E",
     "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4",
     "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
     "X402SettlementProofDriver": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7"
@@ -214,9 +215,9 @@
     },
     {
       "id": "INV-15",
-      "behavior": "PrincipalBrowserPolicyModule (0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9) reverts Unauthorized() on calls from other principals",
+      "behavior": "PrincipalBrowserPolicyModule (0x847fc435f289648fd2E708c89A73aFdf533D52e4) reverts Unauthorized() on calls from other principals",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "0xC4c2eD59D438332d5B08195C791bbf4775Cd9AF9 is the canonical Governor-bound (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) single-owner reference instance (immutable sovereignAccount).",
+      "rationale": "0x847fc435f289648fd2E708c89A73aFdf533D52e4 is the canonical Governor-bound (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) single-owner reference instance (immutable sovereignAccount).",
       "principalAction": "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs."
     },
     {

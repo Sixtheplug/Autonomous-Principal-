@@ -34,7 +34,7 @@ export function validatePrincipalAddress(raw) {
 
 export async function querySurvivalTelemetry(principal, { rpc = rpcCall } = {}) {
   const usdg = EXTERNAL_ANCHORS_4663.usdg;
-  const morpho = DEPLOYED_4663.MorphoYieldDriver.address;
+  const morpho = DEPLOYED_4663.MorphoYieldDriverV32.address;
   const treasury = DEPLOYED_4663.OSTreasuryRouter.address;
   const bridge = DEPLOYED_4663.ExternalLiquidityBridgeDriver.address;
   const pPad = padAddr(principal);
@@ -94,9 +94,9 @@ export async function querySurvivalTelemetry(principal, { rpc = rpcCall } = {}) 
     },
     morphoYield: {
       driverAddress: morpho,
-      driverTier: "legacy-direct-eoa-only",
+      driverTier: "v32-approved",
       v32ReplacementDriver: "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
-      v32WiringPending: "ORDER-0064 (#392/#393)",
+      v32WiringPending: null,
       principalDepositedUsdg6: toBigInt(morphoPosHex).toString(),
       driverTrackedValueUsd18: toBigInt(morphoTrackedHex).toString(),
     },
