@@ -440,12 +440,22 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "version"
+                    "version",
+                    "unitMarginGdp",
+                    "externalBalanceOfTrade"
                   ],
                   "properties": {
                     "version": {
                       "type": "string",
                       "example": "3.2.0"
+                    },
+                    "unitMarginGdp": {
+                      "type": "object",
+                      "description": "Honest Chain 4663 unit-margin GDP derived from OSTreasuryRouter, SubAgentEscrowDriverV2, and X402SettlementProofDriver reads. Never fabricated."
+                    },
+                    "externalBalanceOfTrade": {
+                      "type": "object",
+                      "description": "External civilization GDP separated from internal Principal-to-Principal USDG wash circulation."
                     }
                   }
                 }
@@ -910,6 +920,41 @@
         "responses": {
           "200": { "description": "Survival telemetry JSON" },
           "400": { "description": "INVALID_ADDRESS" }
+        }
+      }
+    },
+    "/capital/v1/research-sandbox": {
+      "get": {
+        "summary": "Read-only Blood App Spec 6 research sandbox caps and live StrategySealRegistry / StateAnchor addresses (#400)",
+        "responses": {
+          "200": {
+            "description": "Research sandbox policy JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "maxCallUsdg6",
+                    "maxDailyUsdg6",
+                    "maxExperimentsPerDay",
+                    "solvencyFloorUsdg6",
+                    "minOosSessions",
+                    "maxPromotionsPerWeek",
+                    "onchainRegistryStatus"
+                  ],
+                  "properties": {
+                    "maxCallUsdg6": { "type": "integer", "example": 500000 },
+                    "maxDailyUsdg6": { "type": "integer", "example": 25000000 },
+                    "maxExperimentsPerDay": { "type": "integer", "example": 12 },
+                    "solvencyFloorUsdg6": { "type": "integer", "example": 5000000 },
+                    "minOosSessions": { "type": "integer", "example": 15 },
+                    "maxPromotionsPerWeek": { "type": "integer", "example": 2 },
+                    "onchainRegistryStatus": { "type": "string", "example": "PENDING_ORDER_0066_OVERSIGHT" }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },

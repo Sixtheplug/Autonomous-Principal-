@@ -629,6 +629,9 @@ const TOOL_DEFS = [
             "stream_cancel",
             "strategy_commit",
             "strategy_reveal",
+            "research_manifest_commit",
+            "research_manifest_reveal",
+            "research_anchor_digest",
           ],
         },
         address: { type: "string" },
@@ -638,6 +641,15 @@ const TOOL_DEFS = [
         hash: { type: "string" },
         support: { type: "boolean" },
         salt: { type: "string" },
+        agentId: { type: ["integer", "string"] },
+        digest: { type: "string" },
+        codeHash: { type: "string" },
+        memoryCid: { type: "string" },
+        traceCid: { type: "string" },
+        callCostUsdg6: { type: ["integer", "string"] },
+        dailySpentUsdg6: { type: ["integer", "string"] },
+        experimentsToday: { type: ["integer", "string"] },
+        sandboxBalanceUsdg6: { type: ["integer", "string"] },
       },
     },
   },
@@ -2510,6 +2522,103 @@ async function runTool(name, args = {}) {
             reqBytes32(args.hash, "THESIS_HASH") +
             reqBytes32(args.salt, "SALT");
           break;
+        case "research_manifest_commit":
+        case "research_manifest_reveal": {
+          const MAX_CALL = 500000n;
+          const MAX_DAILY = 25000000n;
+          const MAX_EXPERIMENTS = 12n;
+          const SOLVENCY_FLOOR = 5000000n;
+          const reqBudget = (v, label) => {
+            const s = String(v ?? "").trim();
+            if (!/^\d+$/.test(s)) throw new Error(`INVALID_${label}: must be an unsigned integer`);
+            return BigInt(s);
+          };
+          const callCost = reqBudget(args.callCostUsdg6, "CALL_COST_USDG6");
+          const dailySpent = reqBudget(args.dailySpentUsdg6 ?? "0", "DAILY_SPENT_USDG6");
+          const experimentsToday = reqBudget(args.experimentsToday ?? "0", "EXPERIMENTS_TODAY");
+          const sandboxBalance = reqBudget(args.sandboxBalanceUsdg6, "SANDBOX_BALANCE_USDG6");
+          if (callCost > MAX_CALL) throw new Error("MAX_CALL_BUDGET_EXCEEDED");
+          if (dailySpent + callCost > MAX_DAILY) throw new Error("MAX_DAILY_BUDGET_EXCEEDED");
+          if (experimentsToday + 1n > MAX_EXPERIMENTS) throw new Error("MAX_EXPERIMENTS_PER_DAY_EXCEEDED");
+          if (sandboxBalance < callCost || sandboxBalance - callCost < SOLVENCY_FLOOR) {
+            throw new Error("SANDBOX_SOLVENCY_FLOOR_BREACH");
+          }
+          to = V32_TARGETS.StrategySealRegistry;
+          if (action === "research_manifest_commit") {
+            data = "0xd2fe8e31" + reqAddr(args.address, "ASSET") + reqBytes32(args.hash, "COMMITMENT_HASH");
+          } else {
+            if (typeof args.support !== "boolean") throw new Error("INVALID_SUPPORT: boolean directionLong required");
+            data =
+              "0x3579062b" +
+              reqUint(args.id, "SEAL_ID") +
+              (args.support ? "1" : "0").padStart(64, "0") +
+              reqBytes32(args.hash, "THESIS_HASH") +
+              reqBytes32(args.salt, "SALT");
+          }
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            to,
+            value: "0",
+            data,
+            selector: data.slice(0, 10),
+            unsignedOnly: true,
+            order: "ORDER-0065",
+            preflight: {
+              maxCallUsdg6: Number(MAX_CALL),
+              maxDailyUsdg6: Number(MAX_DAILY),
+              maxExperimentsPerDay: Number(MAX_EXPERIMENTS),
+              solvencyFloorUsdg6: Number(SOLVENCY_FLOOR),
+              callCostUsdg6: callCost.toString(),
+              remainingDailyUsdg6: (MAX_DAILY - (dailySpent + callCost)).toString(),
+              remainingBalanceUsdg6: (sandboxBalance - callCost).toString(),
+            },
+          };
+        }
+        case "research_anchor_digest": {
+          if (args.agentId === undefined || args.agentId === null || !/^\d+$/.test(String(args.agentId)) || BigInt(args.agentId) < 1n) {
+            throw new Error("INVALID_AGENT_ID: agentId must be a positive integer");
+          }
+          const digest = String(args.digest || args.hash || "").trim();
+          if (!/^0x[0-9a-fA-F]{64}$/.test(digest) || /^0x0{64}$/.test(digest)) {
+            throw new Error("INVALID_DIGEST: digest must be a non-zero 32-byte hex string");
+          }
+          const codeHash = String(args.codeHash || digest).trim();
+          if (!/^0x[0-9a-fA-F]{64}$/.test(codeHash) || /^0x0{64}$/.test(codeHash)) {
+            throw new Error("INVALID_CODE_HASH: codeHash must be a non-zero 32-byte hex string");
+          }
+          const memCid = String(args.memoryCid || "research-sandbox").trim();
+          const trCid = String(args.traceCid || digest).trim();
+          if (!memCid) throw new Error("INVALID_MEMORY_CID: memoryCid is required and cannot be empty");
+          if (!trCid) throw new Error("INVALID_TRACE_CID: traceCid is required and cannot be empty");
+          const agentIdHex = BigInt(args.agentId).toString(16).padStart(64, "0");
+          const srHex = digest.slice(2).toLowerCase();
+          const chHex = codeHash.slice(2).toLowerCase();
+          const encStr = (s) => {
+            const b = Buffer.from(String(s), "utf8");
+            const len = BigInt(b.length).toString(16).padStart(64, "0");
+            const pad = Math.ceil(b.length / 32) * 32;
+            return len + b.toString("hex").padEnd(pad * 2, "0");
+          };
+          const memEnc = encStr(memCid);
+          const trEnc = encStr(trCid);
+          const memOffset = (160n).toString(16).padStart(64, "0");
+          const trOffset = (160n + BigInt(memEnc.length / 2)).toString(16).padStart(64, "0");
+          to = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
+          data = `0xabf7d8f5${agentIdHex}${srHex}${chHex}${memOffset}${trOffset}${memEnc}${trEnc}`;
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            to,
+            value: "0",
+            data,
+            selector: "0xabf7d8f5",
+            method: "StateAnchor.anchorState(uint256,bytes32,bytes32,string,string)",
+            unsignedOnly: true,
+            order: "ORDER-0065",
+            preflight: { agentId: Number(args.agentId), digest: digest.toLowerCase() },
+          };
+        }
         default:
           throw new Error(`UNSUPPORTED_PHASE3_ACTION: ${action}`);
       }

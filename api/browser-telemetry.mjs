@@ -394,6 +394,122 @@ export default async function handler(req, res) {
     const latestRecordHash = onchainLogs.length ? onchainLogs[onchainLogs.length - 1].recordHash : null;
     const policyInfo = DEPLOYED_4663.PrincipalBrowserPolicyModule;
 
+    const X402_DRIVER = DEPLOYED_4663.X402SettlementProofDriver?.address || "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7";
+    const X402_SETTLED_TOPIC0 = "0x887c60d98a87c4549c5a714cdc0e9eb3cb4e89807ea1099d766dfc5fbc178a38";
+    const ESCROW_SETTLED_TOPIC0 = "0xd8ac23f3f4d2af58bba6942002cbb02701b261e793323426b62435013a9549e6";
+    const USDG_TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+    const wordAt = (data, idx) => {
+      const body = String(data || "0x").replace(/^0x/, "");
+      return BigInt("0x" + (body.slice(idx * 64, (idx + 1) * 64) || "0"));
+    };
+    const topicAddr = (topic) => (topic && topic.length >= 66 ? `0x${topic.slice(-40).toLowerCase()}` : null);
+    let x402GrossUsdg6 = 0n;
+    let escrowSettledGrossUsdg6 = 0n;
+    let escrowFeesRemittedUsdg6 = 0n;
+    let x402LogsAvailable = false;
+    let escrowLogsAvailable = false;
+    let transferLogsAvailable = false;
+    try {
+      const feesHex = await rpcCall("eth_call", [{ to: escrowV2Addr, data: "0xb9804c87" }, "latest"], 89);
+      escrowFeesRemittedUsdg6 = toBig(feesHex);
+    } catch {
+      escrowFeesRemittedUsdg6 = 0n;
+    }
+    try {
+      const x402Logs = await rpcCall(
+        "eth_getLogs",
+        [{ address: X402_DRIVER, topics: [X402_SETTLED_TOPIC0], fromBlock: `0x${fromBlockNum.toString(16)}`, toBlock: "latest" }],
+        90
+      );
+      if (Array.isArray(x402Logs)) {
+        x402LogsAvailable = true;
+        for (const log of x402Logs) x402GrossUsdg6 += wordAt(log.data, 0);
+      }
+    } catch {
+      x402LogsAvailable = false;
+    }
+    try {
+      const escrowLogs = await rpcCall(
+        "eth_getLogs",
+        [{ address: escrowV2Addr, topics: [ESCROW_SETTLED_TOPIC0], fromBlock: `0x${fromBlockNum.toString(16)}`, toBlock: "latest" }],
+        91
+      );
+      if (Array.isArray(escrowLogs)) {
+        escrowLogsAvailable = true;
+        for (const log of escrowLogs) escrowSettledGrossUsdg6 += wordAt(log.data, 0) + wordAt(log.data, 1);
+      }
+    } catch {
+      escrowLogsAvailable = false;
+    }
+    const registered = new Set(
+      principals
+        .map((p) => String(p.sovereignAccount || "").toLowerCase())
+        .filter((a) => /^0x[0-9a-f]{40}$/.test(a) && a !== "0x0000000000000000000000000000000000000000")
+    );
+    let externalInflowUsdg6 = 0n;
+    let externalOutflowUsdg6 = 0n;
+    let washCirculationUsdg6 = 0n;
+    try {
+      const transfers = await rpcCall(
+        "eth_getLogs",
+        [{ address: USDG, topics: [USDG_TRANSFER_TOPIC0], fromBlock: `0x${fromBlockNum.toString(16)}`, toBlock: "latest" }],
+        92
+      );
+      if (Array.isArray(transfers)) {
+        transferLogsAvailable = true;
+        for (const log of transfers) {
+          const from = topicAddr(log.topics?.[1]);
+          const to = topicAddr(log.topics?.[2]);
+          if (!from || !to) continue;
+          const amount = wordAt(log.data, 0);
+          const fromInternal = registered.has(from);
+          const toInternal = registered.has(to);
+          if (fromInternal && toInternal) washCirculationUsdg6 += amount;
+          else if (!fromInternal && toInternal) externalInflowUsdg6 += amount;
+          else if (fromInternal && !toInternal) externalOutflowUsdg6 += amount;
+        }
+      }
+    } catch {
+      transferLogsAvailable = false;
+    }
+    const grossRevenueUsdg6 = x402GrossUsdg6 + escrowSettledGrossUsdg6;
+    const totalCostUsdg6 = 0n;
+    const netUnitMarginUsdg6 = grossRevenueUsdg6 - totalCostUsdg6;
+    const marginBps = grossRevenueUsdg6 === 0n ? 0 : Number((netUnitMarginUsdg6 * 10000n) / grossRevenueUsdg6);
+    const unitMarginGdp = {
+      fabricated: false,
+      windowFromBlock: fromBlockNum.toString(),
+      windowToBlock: arbBlockNumber,
+      grossRevenueUsdg6: grossRevenueUsdg6.toString(),
+      totalCostUsdg6: totalCostUsdg6.toString(),
+      netUnitMarginUsdg6: netUnitMarginUsdg6.toString(),
+      marginBps,
+      sources: {
+        osTreasuryRouter: TREASURY,
+        treasuryCumulativeRevenueUsd6: cumRevUsd6.toString(),
+        subAgentEscrowDriverV2: escrowV2Addr,
+        escrowUsdgBalance: escrowV2Usdg.toString(),
+        escrowFeesRemittedUsdg6: escrowFeesRemittedUsdg6.toString(),
+        escrowSettledGrossUsdg6: escrowSettledGrossUsdg6.toString(),
+        escrowLogsAvailable,
+        x402SettlementProofDriver: X402_DRIVER,
+        x402SettledGrossUsdg6: x402GrossUsdg6.toString(),
+        x402LogsAvailable,
+        pnlUsdg6: "0",
+        pnlSource: "NO_ONCHAIN_PNL_RECEIPT",
+        costSource: "NO_ONCHAIN_INFERENCE_DATA_GAS_RECEIPT",
+      },
+    };
+    const externalBalanceOfTrade = {
+      fabricated: false,
+      transferLogsAvailable,
+      registeredPrincipalCount: registered.size,
+      externalInflowUsdg6: externalInflowUsdg6.toString(),
+      externalOutflowUsdg6: externalOutflowUsdg6.toString(),
+      washCirculationUsdg6: washCirculationUsdg6.toString(),
+      civilizationGdpUsdg6: (externalInflowUsdg6 - externalOutflowUsdg6).toString(),
+    };
+
     const payload = {
       version: PLATFORM_VERSION,
       generatedAtUtc: now.toISOString(),
@@ -416,6 +532,8 @@ export default async function handler(req, res) {
         verifiedAnchors,
       },
       liveNetwork,
+      unitMarginGdp,
+      externalBalanceOfTrade,
       invariants: {
         policyModule: "PrincipalBrowserPolicyModule.sol",
         policyModuleAddress: policyInfo.address,

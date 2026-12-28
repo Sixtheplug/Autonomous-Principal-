@@ -26,6 +26,7 @@
     { "source": "/capital/v1/survival", "destination": "/api/intel?route=survival" },
     { "source": "/capital/v1/reputation/:agentId", "destination": "/api/intel?route=reputation&agentId=:agentId" },
     { "source": "/capital/v1/reputation", "destination": "/api/intel?route=reputation" },
+    { "source": "/capital/v1/research-sandbox", "destination": "/api/intel?route=research_sandbox" },
     { "source": "/openapi.json", "destination": "/capital/v1/openapi.json" },
     { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" },
     { "source": "/.well-known/agent.json", "destination": "/.well-known/agent-card.json" },
