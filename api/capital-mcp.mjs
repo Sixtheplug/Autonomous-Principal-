@@ -651,6 +651,7 @@ const TOOL_DEFS = [
         commitment: { type: "string" },
         manifestDigest: { type: "string" },
         scorerHash: { type: "string" },
+        frozenScorerHash: { type: "string" },
         agentId: { type: ["integer", "string"] },
         digest: { type: "string" },
         codeHash: { type: "string" },
@@ -2559,29 +2560,38 @@ async function runTool(name, args = {}) {
           if (action === "research_manifest_commit") {
             const agentId = reqUint(args.agentId ?? "1", "AGENT_ID");
             const assetAddr = args.asset || args.address;
-            const preimageSupplied = [args.author, args.directionLong, args.thesisHash, args.salt].some(
-              (v) => v !== undefined && v !== null && v !== ""
-            );
+            const present = (v) => v !== undefined && v !== null && v !== "";
+            const scorerHash = reqBytes32(args.scorerHash || args.frozenScorerHash || FROZEN_SCORER, "SCORER_HASH");
+            if (`0x${scorerHash}` !== FROZEN_SCORER) throw new Error("SCORER_HASH_MISMATCH");
+            if (present(args.frozenScorerHash) && `0x${reqBytes32(args.frozenScorerHash, "SCORER_HASH")}` !== FROZEN_SCORER) {
+              throw new Error("SCORER_HASH_MISMATCH");
+            }
+            const preimageSupplied = [args.author, args.thesisHash, args.salt, args.directionLong].some(present);
             let commitment;
+            let manifestDigest;
             if (preimageSupplied) {
-              if (typeof args.directionLong !== "boolean") throw new Error("INVALID_DIRECTION: boolean directionLong required");
               const authorHex = reqAddr(args.author, "AUTHOR");
               const assetHex = reqAddr(assetAddr, "ASSET");
-              const thesisHex = reqBytes32(args.thesisHash, "THESIS_HASH");
+              manifestDigest = reqBytes32(present(args.manifestDigest) ? args.manifestDigest : args.thesisHash, "MANIFEST_DIGEST");
+              if (present(args.thesisHash) && reqBytes32(args.thesisHash, "THESIS_HASH") !== manifestDigest) {
+                throw new Error("INVALID_MANIFEST_DIGEST: manifestDigest and thesisHash differ");
+              }
               const saltHex = reqBytes32(args.salt, "SALT");
-              const encoded = Buffer.from(authorHex + assetHex + (args.directionLong ? "1" : "0").padStart(64, "0") + thesisHex + saltHex, "hex");
+              // ResearchSandboxRegistry.computeCommitment: keccak256(abi.encode(author, asset, manifestDigest, salt, frozenScorerHash))
+              const encoded = Buffer.from(authorHex + assetHex + manifestDigest + saltHex + scorerHash, "hex");
               commitment = keccak256Bytes(encoded).slice(2);
-              const supplied = args.commitment || args.hash;
-              if (supplied !== undefined && supplied !== null && supplied !== "") {
+              for (const supplied of [args.commitment, args.hash]) {
+                if (!present(supplied)) continue;
                 const suppliedHex = reqBytes32(supplied, "COMMITMENT_HASH");
                 if (suppliedHex !== commitment) throw new Error("COMMITMENT_MISMATCH");
               }
             } else {
               commitment = reqBytes32(args.hash || args.commitment, "COMMITMENT_HASH");
+              if (present(args.hash) && present(args.commitment) && reqBytes32(args.commitment, "COMMITMENT_HASH") !== commitment) {
+                throw new Error("COMMITMENT_MISMATCH");
+              }
+              manifestDigest = reqBytes32(args.manifestDigest || args.hash || `0x${commitment}`, "MANIFEST_DIGEST");
             }
-            const manifestDigest = reqBytes32(args.manifestDigest || args.thesisHash || args.hash || `0x${commitment}`, "MANIFEST_DIGEST");
-            const scorerHash = reqBytes32(args.scorerHash || FROZEN_SCORER, "SCORER_HASH");
-            if (`0x${scorerHash}` !== FROZEN_SCORER) throw new Error("SCORER_HASH_MISMATCH");
             data =
               "0x494a6ef2" +
               agentId +
@@ -2598,8 +2608,10 @@ async function runTool(name, args = {}) {
               data,
               selector: data.slice(0, 10),
               unsignedOnly: true,
-              order: "ORDER-0067",
+              order: "ORDER-0068",
               commitment: `0x${commitment}`,
+              manifestDigest: `0x${manifestDigest}`,
+              frozenScorerHash: FROZEN_SCORER,
               preflight: {
                 maxCallUsdg6: Number(MAX_CALL),
                 maxDailyUsdg6: Number(MAX_DAILY),
