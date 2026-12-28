@@ -949,7 +949,8 @@
                     "solvencyFloorUsdg6": { "type": "integer", "example": 5000000 },
                     "minOosSessions": { "type": "integer", "example": 15 },
                     "maxPromotionsPerWeek": { "type": "integer", "example": 2 },
-                    "onchainRegistryStatus": { "type": "string", "example": "LIVE_ORDER_0066" }
+                    "minMarginBps": { "type": "integer", "example": 25 },
+                    "onchainRegistryStatus": { "type": "string", "example": "LIVE_ORDER_0069" }
                   }
                 }
               }

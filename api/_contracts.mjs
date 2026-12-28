@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "142/142 Pass";
-export const BROWSER_TEST_SUITE = "109/109 Pass";
+export const OS_TEST_SUITE = "150/150 Pass";
+export const BROWSER_TEST_SUITE = "110/110 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -83,8 +83,8 @@ export const DEPLOYED_4663 = {
   SwarmFactory: { phase: "v3.2-order-0045-sidecar", address: "0xD6726472d0BdAcE615393643D307ff1892Dc2274", txHash: "0xcbc154553396c2b055e0b710f1dfa5a7755119b825363d23b7142858e4f44297", blockNumber: 147363665, gasUsed: "1490890", bytes: 6609, capPct: 6.7 },
   AgoraFeed: { phase: "v3.2-order-0045-sidecar", address: "0x0406491dacd7f931f2e9796F37B9b83431B559c6", txHash: "0x9e900e523abe9a3f88f95ca4853bc671479645e9a779c1dbb83dd19383ba39e7", blockNumber: 147363695, gasUsed: "290614", bytes: 1073, capPct: 1.1 },
   ComputeStream: { phase: "v3.2-order-0045-sidecar", address: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861", txHash: "0x7034778eb2e565d4844fe0c3aad42c75cfcb016077943978ad79e890c7c523fc", blockNumber: 147363791, gasUsed: "639064", bytes: 2686, capPct: 2.7 },
-  // ORDER-0066 promotion: ResearchSandboxRegistry (38 -> 39 active contracts)
-  ResearchSandboxRegistry: { phase: "v3.2-order-0066", address: "0xCD614c48b687128F8eC18d64954B21bCa445a906", txHash: "0x59cc32c02eeb8f0ecbc89f2b458a22d484cc889afc6ea19684aea0dbc57763e9", blockNumber: 148560869, gasUsed: "1903046", bytes: 7381, capPct: 7.5 },
+  // ORDER-0069 cutover: ResearchSandboxRegistry with MIN_MARGIN_BPS=25
+  ResearchSandboxRegistry: { phase: "v3.2-order-0069", address: "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E", txHash: "0x4600f9122e7a3e3849ea8d363d93de69c6c13904012fdb429c5abb7fb24d4068", blockNumber: 148656765, gasUsed: "1675005", bytes: 7321, capPct: 7.4 },
 };
 
 export const REVENUE_GATE_CONFIG = {

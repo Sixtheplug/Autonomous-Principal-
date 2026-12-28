@@ -94,7 +94,7 @@
     "SwarmFactory": "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
     "AgoraFeed": "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
     "ComputeStream": "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
-    "ResearchSandboxRegistry": "0xCD614c48b687128F8eC18d64954B21bCa445a906"
+    "ResearchSandboxRegistry": "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E"
   },
   "externalAnchors4663": {
     "steakhouseUsdgVaultV2": "0xBeEff033F34C046626B8D0A041844C5d1A5409dd",
@@ -267,8 +267,8 @@
     "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
-  "browserTestSuite": "109/109 Pass",
-  "osTestSuite": "142/142 Pass",
+  "browserTestSuite": "110/110 Pass",
+  "osTestSuite": "150/150 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",

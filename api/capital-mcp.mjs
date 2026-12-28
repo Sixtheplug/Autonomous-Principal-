@@ -2443,7 +2443,7 @@ async function runTool(name, args = {}) {
         TaskOrderbook: "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-        ResearchSandboxRegistry: "0xCD614c48b687128F8eC18d64954B21bCa445a906",
+        ResearchSandboxRegistry: "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E",
       };
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
       const reqAddr = (v, label) => {

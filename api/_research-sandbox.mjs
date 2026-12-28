@@ -11,6 +11,7 @@ export const RESEARCH_SANDBOX_CAPS = {
   solvencyFloorUsdg6: 5000000,
   minOosSessions: 15,
   maxPromotionsPerWeek: 2,
+  minMarginBps: 25,
 };
 
 export default async function handler(req, res) {
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
     issue: 400,
     readOnly: true,
     unsignedOnly: true,
-    onchainRegistryStatus: "LIVE_ORDER_0066",
+    onchainRegistryStatus: "LIVE_ORDER_0069",
     caps: RESEARCH_SANDBOX_CAPS,
     maxCallUsdg6: RESEARCH_SANDBOX_CAPS.maxCallUsdg6,
     maxDailyUsdg6: RESEARCH_SANDBOX_CAPS.maxDailyUsdg6,
@@ -41,6 +42,7 @@ export default async function handler(req, res) {
     solvencyFloorUsdg6: RESEARCH_SANDBOX_CAPS.solvencyFloorUsdg6,
     minOosSessions: RESEARCH_SANDBOX_CAPS.minOosSessions,
     maxPromotionsPerWeek: RESEARCH_SANDBOX_CAPS.maxPromotionsPerWeek,
+    minMarginBps: RESEARCH_SANDBOX_CAPS.minMarginBps,
     researchSandboxRegistry: DEPLOYED_4663.ResearchSandboxRegistry.address,
     strategySealRegistry: DEPLOYED_4663.StrategySealRegistry.address,
     stateAnchor: DEPLOYED_4663.StateAnchor.address,

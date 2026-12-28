@@ -2,7 +2,7 @@
   "version": "3.2.0",
   "chainId": 4663,
   "caip2": "eip155:4663",
-  "generatedAtUtc": "2026-12-28T19:20:56.339Z",
+  "generatedAtUtc": "2026-12-28T22:26:07.803Z",
   "contractCount": 39,
   "contracts": {
     "NotarizedRegistry": {
@@ -24220,9 +24220,9 @@
       ]
     },
     "ResearchSandboxRegistry": {
-      "address": "0xCD614c48b687128F8eC18d64954B21bCa445a906",
-      "phase": "v3.2-order-0066",
-      "deployedBytes": 7381,
+      "address": "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E",
+      "phase": "v3.2-order-0069",
+      "deployedBytes": 7321,
       "abi": [
         {
           "inputs": [
@@ -24683,6 +24683,19 @@
         },
         {
           "inputs": [],
+          "name": "MIN_MARGIN_BPS",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "MIN_OOS_SESSIONS",
           "outputs": [
             {
@@ -24710,19 +24723,6 @@
         {
           "inputs": [],
           "name": "SANDBOX_SOLVENCY_FLOOR_USDG6",
-          "outputs": [
-            {
-              "internalType": "uint256",
-              "name": "",
-              "type": "uint256"
-            }
-          ],
-          "stateMutability": "view",
-          "type": "function"
-        },
-        {
-          "inputs": [],
-          "name": "SCORE_EPSILON",
           "outputs": [
             {
               "internalType": "uint256",
@@ -32759,9 +32759,9 @@
       ]
     },
     "ResearchSandboxRegistry": {
-      "address": "0xCD614c48b687128F8eC18d64954B21bCa445a906",
-      "phase": "v3.2-order-0066",
-      "deployedBytes": 7381,
+      "address": "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E",
+      "phase": "v3.2-order-0069",
+      "deployedBytes": 7321,
       "status": "HARDENED_READY",
       "abi": [
         {
@@ -33223,6 +33223,19 @@
         },
         {
           "inputs": [],
+          "name": "MIN_MARGIN_BPS",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "MIN_OOS_SESSIONS",
           "outputs": [
             {
@@ -33250,19 +33263,6 @@
         {
           "inputs": [],
           "name": "SANDBOX_SOLVENCY_FLOOR_USDG6",
-          "outputs": [
-            {
-              "internalType": "uint256",
-              "name": "",
-              "type": "uint256"
-            }
-          ],
-          "stateMutability": "view",
-          "type": "function"
-        },
-        {
-          "inputs": [],
-          "name": "SCORE_EPSILON",
           "outputs": [
             {
               "internalType": "uint256",

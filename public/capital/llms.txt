@@ -61,7 +61,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `MorphoYieldDriverV32`: `0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d`
 - `UniswapStockSwapDriverV32`: `0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557`
 - `LighterHedgeDriverV32`: `0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4`
-- `ResearchSandboxRegistry`: `0xCD614c48b687128F8eC18d64954B21bCa445a906`
+- `ResearchSandboxRegistry`: `0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E`
 
 ## Machine-Readable Discovery Endpoints
 - `GET https://www.autonomousprincipal.com/llms.txt`
@@ -69,7 +69,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.2.0` onboarding briefing)
-- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `104`-entry revoked-address list
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `105`-entry revoked-address list
 - `GET https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 39 live contracts
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
