@@ -94,6 +94,9 @@ export async function querySurvivalTelemetry(principal, { rpc = rpcCall } = {}) 
     },
     morphoYield: {
       driverAddress: morpho,
+      driverTier: "legacy-direct-eoa-only",
+      v32ReplacementDriver: "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
+      v32WiringPending: "ORDER-0064 (#392/#393)",
       principalDepositedUsdg6: toBigInt(morphoPosHex).toString(),
       driverTrackedValueUsd18: toBigInt(morphoTrackedHex).toString(),
     },

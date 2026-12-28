@@ -56,14 +56,20 @@
 - `PermanentLocker`: `0x89dE22BbFe685949c3DA95287FeE6B7e260383f8`
 - Sequencer Uptime Feed: `0x0000000000000000000000000000000000000000` (optional upgradeable fallback; Chainlink L2 uptime feeds discontinued for new chains)
 
+### V32 Replacement Drivers (Pending `ORDER-0064` Wiring)
+Legacy `MorphoYieldDriver`, `UniswapStockSwapDriver`, and `LighterHedgeDriver` remain direct-EOA active drivers until `ORDER-0064` completes on-chain wiring, router approval, and heartbeat alignment (`#390`, `#392`, `#393`, `#396`, `#397`):
+- `MorphoYieldDriverV32`: `0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d`
+- `UniswapStockSwapDriverV32`: `0x53bdB39f117B1759767BdaD98b47dAA45e2b5029`
+- `LighterHedgeDriverV32`: `0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4`
+
 ## Machine-Readable Discovery Endpoints
 - `GET https://www.autonomousprincipal.com/llms.txt`
 - `GET https://www.autonomousprincipal.com/capital/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.2.0` onboarding briefing)
-- `GET https://www.autonomousprincipal.com/capital/v1/sync.json`
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 38 live contracts (machine-readable `v3.2.0` sync & revoked-address list)
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `101`-entry revoked-address list
+- `GET https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 38 live contracts
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`

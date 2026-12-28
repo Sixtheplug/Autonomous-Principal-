@@ -432,9 +432,15 @@ const TOOL_DEFS = [
             "escrow_fund_usdg",
             "escrow_claim_usdg",
             "stage0_drip_stipend",
+            "policy_module_deploy",
           ],
         },
         workerAddress: { type: "string", description: "Stage 0 worker 0x address for stage0_drip_stipend / escrow_v2_create_stage0" },
+        sovereignOwner: { type: "string", description: "Sovereign EOA address for policy_module_deploy" },
+        tokens: { type: "array", items: { type: "string" }, description: "Optional RWA token addresses for policy_module_deploy" },
+        feeds: { type: "array", items: { type: "string" }, description: "Optional Chainlink feed addresses for policy_module_deploy" },
+        oracleHeartbeatSec: { type: "integer", description: "Optional oracle heartbeat seconds (default 86400) for policy_module_deploy" },
+        offSessionMaxNotionalBps: { type: "integer", description: "Optional off-session max notional bps (default 2000) for policy_module_deploy" },
         escrowId: { type: "integer", description: "Escrow ID (>= 1) for escrow_v2_submit_deliverable and escrow_v2_settle" },
         subAgentId: { type: "integer", description: "Optional ERC-8004 agentId for escrow_v2_create_stage0 (0 for Stage 0 unspawned worker)" },
         specHash: { type: "string", description: "Optional bytes32 job spec hash for escrow_v2_create_stage0" },
@@ -442,7 +448,7 @@ const TOOL_DEFS = [
         artifactUri: { type: "string", description: "Deliverable artifact URI for escrow_v2_submit_deliverable" },
         challengeWindowSec: { type: "integer", description: "Optional challenge window seconds (default 86400) for escrow_v2_create_stage0" },
         verifierAgentId: { type: "integer", description: "Optional verifier ERC-8004 agentId (default 0) for escrow_v2_create_stage0" },
-        deliveryDeadline: { type: "integer", description: "Optional unix timestamp delivery deadline for escrow_v2_create_stage0" },
+        deliveryDeadline: { type: "integer", description: "Optional future unix timestamp delivery deadline (defaults to now + 604800) for escrow_v2_create_stage0" },
         disputeTimeoutSec: { type: "integer", description: "Optional dispute timeout seconds (default 172800) for escrow_v2_create_stage0" },
         stockToken: { type: "string" },
         router: { type: "string", description: "Defaults to verified Uniswap v3 SwapRouter02 (0xCaf681a66D020601342297493863E78C959E5cb2)" },
@@ -1769,6 +1775,23 @@ async function buildCapitalTx(args = {}) {
       fee,
       stockToken,
       swapCalldata,
+      preflight: {
+        requiredApprovals: [
+          {
+            token: EXTERNAL_ANCHORS_4663.usdg,
+            spender: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+            amount: String(args.amount || "0"),
+            method: "approve(address,uint256)",
+          },
+        ],
+        oracleFreshness: {
+          asset: stockToken,
+          publishedHeartbeatSec: 86400,
+          legacyDriverHeartbeatSec: 86400,
+          v32DriverHeartbeatSec: 3600,
+          note: "Check feed updatedAt before broadcast; V32 driver heartbeat pending ORDER-0064 alignment to 86400s (#397).",
+        },
+      },
       ...followUpUnwrap,
     };
   }
@@ -1807,6 +1830,23 @@ async function buildCapitalTx(args = {}) {
       fee,
       stockToken,
       swapCalldata,
+      preflight: {
+        requiredApprovals: [
+          {
+            token: stockToken,
+            spender: LIVE_DEPLOYED_4663.UniswapStockSwapDriver,
+            amount: amountStr,
+            method: "approve(address,uint256)",
+          },
+        ],
+        oracleFreshness: {
+          asset: stockToken,
+          publishedHeartbeatSec: 86400,
+          legacyDriverHeartbeatSec: 86400,
+          v32DriverHeartbeatSec: 3600,
+          note: "Check feed updatedAt before broadcast; V32 driver heartbeat pending ORDER-0064 alignment to 86400s (#397).",
+        },
+      },
     };
   }
   if (action === "weth_withdraw") {
@@ -1817,12 +1857,29 @@ async function buildCapitalTx(args = {}) {
     if (!/^[0-9]+$/.test(rawAmt) || BigInt(rawAmt) <= 0n) {
       throw new Error(`INVALID_AMOUNT: morpho_deposit requires a positive integer USDG6 amount (received ${JSON.stringify(args.amount)})`);
     }
-    return txEnvelope({
-      to: LIVE_DEPLOYED_4663.MorphoYieldDriver,
-      data: selectorOf("depositUsdg(uint256)") + pad32Hex(rawAmt),
-      method: "depositUsdg(uint256)",
-      notes: "Deposits USDG into steakUSDGv2; vault shares are held in MorphoYieldDriver custody and tracked per Principal (not directly in the Principal EOA).",
-    });
+    return {
+      ...txEnvelope({
+        to: LIVE_DEPLOYED_4663.MorphoYieldDriver,
+        data: selectorOf("depositUsdg(uint256)") + pad32Hex(rawAmt),
+        method: "depositUsdg(uint256)",
+        notes: "Deposits USDG into steakUSDGv2; vault shares are held in MorphoYieldDriver custody and tracked per Principal (not directly in the Principal EOA). Direct-EOA legacy driver until ORDER-0064 V32 driver cutover (#392/#393).",
+      }),
+      preflight: {
+        requiredApprovals: [
+          {
+            token: EXTERNAL_ANCHORS_4663.usdg,
+            spender: LIVE_DEPLOYED_4663.MorphoYieldDriver,
+            amount: rawAmt,
+            method: "approve(address,uint256)",
+          },
+        ],
+        oracleFreshness: {
+          asset: EXTERNAL_ANCHORS_4663.usdg,
+          publishedHeartbeatSec: 86400,
+          required: false,
+        },
+      },
+    };
   }
   if (action === "morpho_withdraw") {
     const vaultAddr = EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2;
@@ -1839,15 +1896,19 @@ async function buildCapitalTx(args = {}) {
       if (!/^[0-9]+$/.test(rawUsdg) || BigInt(rawUsdg) <= 0n) {
         throw new Error(`INVALID_AMOUNT: morpho_withdraw requires positive 18-decimal shares/shares18 or 6-decimal USDG amount (received ${JSON.stringify(args.amount)})`);
       }
-      const prevHex = await rpcCall(
-        "eth_call",
-        [{ to: vaultAddr, data: selectorOf("previewWithdraw(uint256)") + pad32Hex(rawUsdg) }, "latest"],
-        812
-      ).catch(() => null);
-      if (!prevHex || prevHex === "0x") {
-        throw new Error("VAULT_PREVIEW_UNAVAILABLE: could not convert USDG6 amount to steakUSDGv2 shares; pass explicit 18-decimal shares18.");
+      // ERC-4626 rounding-down conversion: use min(convertToShares, previewDeposit) instead of previewWithdraw (which rounds UP and overshoots minted shares, #394).
+      const [convHex, depHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: vaultAddr, data: selectorOf("convertToShares(uint256)") + pad32Hex(rawUsdg) }, "latest"], 812).catch(() => null),
+        rpcCall("eth_call", [{ to: vaultAddr, data: selectorOf("previewDeposit(uint256)") + pad32Hex(rawUsdg) }, "latest"], 814).catch(() => null),
+      ]);
+      const candidates = [convHex, depHex]
+        .filter((h) => h && h !== "0x")
+        .map((h) => BigInt(h))
+        .filter((v) => v > 0n);
+      if (candidates.length === 0) {
+        throw new Error("VAULT_PREVIEW_UNAVAILABLE: could not convert USDG6 amount to steakUSDGv2 shares via convertToShares/previewDeposit; pass explicit 18-decimal shares18.");
       }
-      sharesWei = BigInt(prevHex);
+      sharesWei = candidates.reduce((a, b) => (a < b ? a : b));
     }
     if (sharesWei <= 0n) {
       throw new Error("DUST_SHARES_ZERO_REDEMPTION: computed vault shares <= 0");
@@ -1928,24 +1989,102 @@ async function buildCapitalTx(args = {}) {
     const specHash = /^0x[0-9a-fA-F]{64}$/.test(rawSpec) ? rawSpec.slice(2).toLowerCase() : keccak256Hex("PRINCIPALOS_STAGE0_V2_JOB").slice(2);
     const challengeWindowSec = Math.max(0, Math.floor(Number(args.challengeWindowSec ?? 86400) || 86400));
     const verifierAgentId = Math.max(0, Math.floor(Number(args.verifierAgentId ?? 0) || 0));
-    const deliveryDeadline = Math.max(0, Math.floor(Number(args.deliveryDeadline ?? 0) || 0));
+    const DEFAULT_DELIVERY_DEADLINE_SEC = 604800;
+    const nowSec = Math.floor(Date.now() / 1000);
+    let deliveryDeadline;
+    if (args.deliveryDeadline === undefined || args.deliveryDeadline === null || String(args.deliveryDeadline).trim() === "") {
+      deliveryDeadline = nowSec + DEFAULT_DELIVERY_DEADLINE_SEC;
+    } else {
+      const parsed = Number(args.deliveryDeadline);
+      if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed <= nowSec) {
+        throw new Error(
+          `INVALID_DELIVERY_DEADLINE: deliveryDeadline must be a future unix timestamp (> ${nowSec}); received ${JSON.stringify(args.deliveryDeadline)}`
+        );
+      }
+      deliveryDeadline = parsed;
+    }
     const disputeTimeoutSec = Math.max(0, Math.floor(Number(args.disputeTimeoutSec ?? 172800) || 172800));
     const v2Addr = LIVE_DEPLOYED_4663.SubAgentEscrowDriverV2;
-    return txEnvelope({
-      to: v2Addr,
-      data:
-        selectorOf("createEscrowStage0(address,uint256,uint256,bytes32,uint64,uint256,uint64,uint64)") +
-        padAddrHex(subAgent) +
-        pad32Hex(String(subAgentId)) +
-        pad32Hex(amountUsdg6) +
-        specHash +
-        pad32Hex(String(challengeWindowSec)) +
-        pad32Hex(String(verifierAgentId)) +
-        pad32Hex(String(deliveryDeadline)) +
-        pad32Hex(String(disputeTimeoutSec)),
-      method: "createEscrowStage0(address,uint256,uint256,bytes32,uint64,uint256,uint64,uint64)",
-      notes: "Active SubAgentEscrowDriverV2 Stage 0 escrow creation (selector 0x89e14078). Requires prior USDG.approve(SubAgentEscrowDriverV2, amountUsdg6). Eligible for Stage0StipendVault and ERC8004ReputationRegistry settlement proofs.",
-    });
+    return {
+      ...txEnvelope({
+        to: v2Addr,
+        data:
+          selectorOf("createEscrowStage0(address,uint256,uint256,bytes32,uint64,uint256,uint64,uint64)") +
+          padAddrHex(subAgent) +
+          pad32Hex(String(subAgentId)) +
+          pad32Hex(amountUsdg6) +
+          specHash +
+          pad32Hex(String(challengeWindowSec)) +
+          pad32Hex(String(verifierAgentId)) +
+          pad32Hex(String(deliveryDeadline)) +
+          pad32Hex(String(disputeTimeoutSec)),
+        method: "createEscrowStage0(address,uint256,uint256,bytes32,uint64,uint256,uint64,uint64)",
+        notes: `Active SubAgentEscrowDriverV2 Stage 0 escrow creation (selector 0x89e14078, deliveryDeadline=${deliveryDeadline}). Requires prior USDG.approve(SubAgentEscrowDriverV2, amountUsdg6). Eligible for Stage0StipendVault and ERC8004ReputationRegistry settlement proofs.`,
+      }),
+      deliveryDeadline,
+      preflight: {
+        requiredApprovals: [
+          {
+            token: EXTERNAL_ANCHORS_4663.usdg,
+            spender: v2Addr,
+            amount: amountUsdg6,
+            method: "approve(address,uint256)",
+          },
+        ],
+        oracleFreshness: {
+          asset: EXTERNAL_ANCHORS_4663.usdg,
+          publishedHeartbeatSec: 86400,
+          required: false,
+        },
+      },
+    };
+  }
+  if (action === "policy_module_deploy") {
+    const sovereignOwner = assertEvmAddress(args.sovereignOwner || args.workerAddress || args.principal, "sovereignOwner");
+    const tokens = Array.isArray(args.tokens) ? args.tokens.map((t, i) => assertEvmAddress(t, `tokens[${i}]`)) : [];
+    const feeds = Array.isArray(args.feeds) ? args.feeds.map((f, i) => assertEvmAddress(f, `feeds[${i}]`)) : [];
+    if (tokens.length !== feeds.length) {
+      throw new Error(`INVALID_POLICY_ARRAYS: tokens (${tokens.length}) and feeds (${feeds.length}) lengths must match`);
+    }
+    const oracleHeartbeatSec = Math.max(1, Math.floor(Number(args.oracleHeartbeatSec ?? 86400) || 86400));
+    const offSessionMaxNotionalBps = Math.max(0, Math.min(10000, Math.floor(Number(args.offSessionMaxNotionalBps ?? 2000) || 2000)));
+    const factoryAddr = LIVE_DEPLOYED_4663.PolicyModuleFactory || "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560";
+    // deployPolicyModule(address,address[],address[],uint32,uint16)
+    const sel = selectorOf("deployPolicyModule(address,address[],address[],uint32,uint16)");
+    const tokensOffset = 160; // 5 static head words * 32
+    const tokensEncoded = pad32Hex(String(tokens.length)) + tokens.map(padAddrHex).join("");
+    const feedsOffset = tokensOffset + (1 + tokens.length) * 32;
+    const feedsEncoded = pad32Hex(String(feeds.length)) + feeds.map(padAddrHex).join("");
+    const data =
+      sel +
+      padAddrHex(sovereignOwner) +
+      pad32Hex(String(tokensOffset)) +
+      pad32Hex(String(feedsOffset)) +
+      pad32Hex(String(oracleHeartbeatSec)) +
+      pad32Hex(String(offSessionMaxNotionalBps)) +
+      tokensEncoded +
+      feedsEncoded;
+    return {
+      ...txEnvelope({
+        to: factoryAddr,
+        data,
+        method: "deployPolicyModule(address,address[],address[],uint32,uint16)",
+        notes: `Deploys a per-principal PrincipalBrowserPolicyModule owned by ${sovereignOwner} via PolicyModuleFactory (${factoryAddr}). Defaults: oracleHeartbeatSec=${oracleHeartbeatSec}, offSessionMaxNotionalBps=${offSessionMaxNotionalBps}.`,
+      }),
+      sovereignOwner,
+      tokens,
+      feeds,
+      oracleHeartbeatSec,
+      offSessionMaxNotionalBps,
+      preflight: {
+        requiredApprovals: [],
+        oracleFreshness: {
+          publishedHeartbeatSec: 86400,
+          configuredHeartbeatSec: oracleHeartbeatSec,
+          required: tokens.length > 0,
+        },
+      },
+    };
   }
   if (action === "escrow_v2_submit_deliverable") {
     const escrowId = Math.floor(Number(args.escrowId));
