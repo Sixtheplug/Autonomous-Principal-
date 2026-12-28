@@ -442,7 +442,8 @@
                   "required": [
                     "version",
                     "unitMarginGdp",
-                    "externalBalanceOfTrade"
+                    "externalBalanceOfTrade",
+                    "capitalMarketsAndUnderwriting"
                   ],
                   "properties": {
                     "version": {
@@ -456,6 +457,24 @@
                     "externalBalanceOfTrade": {
                       "type": "object",
                       "description": "External civilization GDP separated from internal Principal-to-Principal USDG wash circulation."
+                    },
+                    "capitalMarketsAndUnderwriting": {
+                      "type": "object",
+                      "description": "Honest read-only capital markets telemetry from live Chain 4663 reads of PrincipalCreditBus, EscrowArbitrator, SwarmFactory, ComputeStream and SubAgentEscrowDriverV2. Unavailable reads and undeployed underwriting metrics are null.",
+                      "required": ["fabricated", "readOnly", "liveReadsAvailable", "onchainCapitalMarketsSuiteStatus", "contracts", "credit", "arbitration", "swarms", "compute", "escrow", "underwriting"],
+                      "properties": {
+                        "fabricated": { "type": "boolean", "example": false },
+                        "readOnly": { "type": "boolean", "example": true },
+                        "liveReadsAvailable": { "type": "boolean" },
+                        "onchainCapitalMarketsSuiteStatus": { "type": "string", "example": "PENDING_ORDER_0071_OVERSIGHT" },
+                        "contracts": { "type": "object" },
+                        "credit": { "type": "object", "description": "principalCreditBus, usdgBalance, fundedReposOpened, totalFeesRemittedUsdg6, maxLtvBps" },
+                        "arbitration": { "type": "object", "description": "escrowArbitrator, jurorStakeUsdg6Balance, minJurorStakeUsdg6, slashBps, minQuorum, votingDurationSec" },
+                        "swarms": { "type": "object", "description": "swarmFactory, totalSwarms" },
+                        "compute": { "type": "object", "description": "computeStream, streamCount, usdgBalance" },
+                        "escrow": { "type": "object", "description": "subAgentEscrowDriverV2, escrowsCreated" },
+                        "underwriting": { "type": "object", "description": "vaultDeployed, underwritingSlashingVault, insuredExposureUsdg6, premiumRevenueUsdg6, source" }
+                      }
                     }
                   }
                 }
@@ -956,6 +975,53 @@
               }
             }
           }
+        }
+      }
+    },
+    "/capital/v1/capital-markets": {
+      "get": {
+        "summary": "Read-only live Chain 4663 capital markets contract addresses and ORDER-0071 suite status",
+        "responses": {
+          "200": {
+            "description": "Capital markets registry JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "version",
+                    "chainId",
+                    "onchainCapitalMarketsSuiteStatus",
+                    "principalCreditBus",
+                    "escrowArbitrator",
+                    "revenueSplitter",
+                    "swarmFactory",
+                    "subAgentEscrowDriverV2",
+                    "x402SettlementProofDriver"
+                  ],
+                  "properties": {
+                    "ok": { "type": "boolean", "example": true },
+                    "version": { "type": "string", "example": "3.2.0" },
+                    "chainId": { "type": "integer", "example": 4663 },
+                    "readOnly": { "type": "boolean", "example": true },
+                    "onchainCapitalMarketsSuiteStatus": { "type": "string", "example": "PENDING_ORDER_0071_OVERSIGHT" },
+                    "principalCreditBus": { "type": "string", "example": "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E" },
+                    "escrowArbitrator": { "type": "string", "example": "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d" },
+                    "revenueSplitter": { "type": ["string", "null"], "description": "Null: RevenueSplitter instances are deployed per swarm by SwarmFactory." },
+                    "revenueSplitterStatus": { "type": "string", "example": "PER_SWARM_VIA_SWARM_FACTORY" },
+                    "swarmFactory": { "type": "string", "example": "0xD6726472d0BdAcE615393643D307ff1892Dc2274" },
+                    "subAgentEscrowDriverV2": { "type": "string", "example": "0xBC6b81767e561a82a444E31c508A385b996ee679" },
+                    "x402SettlementProofDriver": { "type": "string", "example": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7" },
+                    "contracts": { "type": "object" },
+                    "pendingSuite": { "type": "array", "items": { "type": "object" } },
+                    "mcp": { "type": "object" }
+                  }
+                }
+              }
+            }
+          },
+          "405": { "description": "METHOD_NOT_ALLOWED" }
         }
       }
     },

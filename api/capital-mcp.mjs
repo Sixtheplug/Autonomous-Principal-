@@ -20,6 +20,7 @@ import {
 } from "./_contracts.mjs";
 import { readPrincipalDirectory } from "./_directory.mjs";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
+import { loadRevokedSet, CAPITAL_MARKETS_SUITE_STATUS } from "./_capital-markets.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
 const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
@@ -610,7 +611,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_phase3_tx",
-    description: "Build fail-closed unsigned calldata for live hardened v3.2 / Phase-3 sidecars (AgentReferralRouter ORDER-0052, EscrowArbitrator & TaskOrderbook ORDER-0049, SwarmFactory, AgoraFeed, ComputeStream, StrategySealRegistry, ResearchSandboxRegistry). Never broadcasts or accepts superseded addresses.",
+    description: "Build fail-closed unsigned calldata for live hardened v3.2 / Phase-3 sidecars (AgentReferralRouter ORDER-0052, EscrowArbitrator & TaskOrderbook ORDER-0049, SwarmFactory, AgoraFeed, ComputeStream, StrategySealRegistry, ResearchSandboxRegistry) and ORDER-0070 capital-markets actions (arbitrator_vote, subcontract_plan, artifact_dvp_settle). Never broadcasts or accepts superseded addresses.",
     inputSchema: {
       type: "object",
       required: ["action"],
@@ -635,6 +636,9 @@ const TOOL_DEFS = [
             "research_manifest_commit",
             "research_manifest_reveal",
             "research_anchor_digest",
+            "arbitrator_vote",
+            "subcontract_plan",
+            "artifact_dvp_settle",
           ],
         },
         address: { type: "string" },
@@ -661,6 +665,31 @@ const TOOL_DEFS = [
         dailySpentUsdg6: { type: ["integer", "string"] },
         experimentsToday: { type: ["integer", "string"] },
         sandboxBalanceUsdg6: { type: ["integer", "string"] },
+        disputeId: { type: ["integer", "string"], description: "arbitrator_vote: TaskOrderbook dispute/task id (>= 1)" },
+        awardWorker: { type: "boolean", description: "arbitrator_vote: true awards the worker, false the employer" },
+        vote: { type: ["boolean", "string"], description: "arbitrator_vote: alternative to awardWorker (boolean, \"worker\" or \"employer\")" },
+        juror: { type: "string", description: "arbitrator_vote: optional juror address" },
+        parentId: { type: "string", description: "subcontract_plan: parent bounty or job id" },
+        parentRewardUsdg6: { type: ["integer", "string"], description: "subcontract_plan: parent reward in USDG6" },
+        leadPrincipal: { type: "string", description: "subcontract_plan: lead Principal address" },
+        subTasks: {
+          type: "array",
+          description: "subcontract_plan: [{ address, agentId, payoutUsdg6, rail: \"x402\" | \"escrow_v2\", specHash? }]",
+          items: {
+            type: "object",
+            properties: {
+              address: { type: "string" },
+              agentId: { type: ["integer", "string"] },
+              payoutUsdg6: { type: ["integer", "string"] },
+              rail: { type: "string", enum: ["x402", "escrow_v2"] },
+              specHash: { type: "string" },
+            },
+          },
+        },
+        orderId: { type: ["integer", "string"], description: "artifact_dvp_settle: SubAgentEscrowDriverV2 escrow id" },
+        artifactHash: { type: "string", description: "artifact_dvp_settle: 32-byte artifact hash" },
+        teeQuote: { type: ["string", "object"], description: "artifact_dvp_settle: non-empty 32-byte TEE quote digest or { quoteDigest }" },
+        escrowTarget: { type: "string", description: "artifact_dvp_settle: must be the live SubAgentEscrowDriverV2 when supplied" },
       },
     },
   },
@@ -2691,6 +2720,132 @@ async function runTool(name, args = {}) {
             unsignedOnly: true,
             order: "ORDER-0065",
             preflight: { agentId: Number(args.agentId), digest: digest.toLowerCase() },
+          };
+        }
+        case "arbitrator_vote":
+        case "subcontract_plan":
+        case "artifact_dvp_settle": {
+          const revoked = await loadRevokedSet();
+          const safeAddr = (v, label) => {
+            const word = reqAddr(v, label);
+            const a = `0x${word.slice(24)}`;
+            if (revoked.has(a)) throw new Error(`REVOKED_TARGET: ${a} is revoked or deprecated`);
+            if (a === "0x" + "dead".padStart(40, "0")) throw new Error(`INVALID_${label}: burn address`);
+            return a;
+          };
+          const uint = (v, label) => {
+            if (typeof v === "number" && !Number.isSafeInteger(v)) throw new Error(`INVALID_${label}: must be a safe integer`);
+            const n = BigInt(`0x${reqUint(v, label)}`);
+            if (n >= 1n << 256n) throw new Error(`INVALID_${label}: exceeds uint256`);
+            return n;
+          };
+          const sha = (v) => `0x${crypto.createHash("sha256").update(v).digest("hex")}`;
+          const fee = (n) => (n * 300n + 9999n) / 10000n;
+          const escrow = LIVE_DEPLOYED_4663.SubAgentEscrowDriverV2;
+          const x402 = LIVE_DEPLOYED_4663.X402SettlementProofDriver;
+          const base = { chainId: EXPECTED_CHAIN_ID, action, value: "0", unsignedOnly: true, order: "ORDER-0070" };
+
+          if (action === "arbitrator_vote") {
+            const disputeId = uint(args.disputeId ?? args.id, "DISPUTE_ID");
+            const parseVote = (v) => {
+              if (typeof v === "boolean") return v;
+              if (v === "worker") return true;
+              if (v === "employer") return false;
+              throw new Error('INVALID_VOTE: expected boolean awardWorker or vote "worker" | "employer"');
+            };
+            if (args.awardWorker !== undefined && typeof args.awardWorker !== "boolean") throw new Error("INVALID_VOTE: awardWorker must be boolean");
+            const votes = [args.awardWorker, args.vote].filter((v) => v !== undefined).map(parseVote);
+            if (votes.length === 0 || votes.some((v) => v !== votes[0])) throw new Error("INVALID_VOTE: missing or conflicting vote");
+            const juror = args.juror === undefined ? null : safeAddr(args.juror, "JUROR");
+            to = LIVE_DEPLOYED_4663.EscrowArbitrator;
+            data = selectorOf("castVote(uint256,bool)") + pad32Hex(disputeId) + pad32Hex(votes[0] ? 1 : 0);
+            return {
+              ...base, issue: 285, to, data, selector: data.slice(0, 10),
+              method: "EscrowArbitrator.castVote(uint256,bool)",
+              preflight: { disputeId: disputeId.toString(), awardWorker: votes[0], juror, requiresJurorStake: true, requiredApprovals: [] },
+            };
+          }
+
+          if (action === "artifact_dvp_settle") {
+            const orderId = uint(args.orderId ?? args.id, "ORDER_ID");
+            const artifactHash = `0x${reqBytes32(args.artifactHash, "ARTIFACT_HASH")}`;
+            const q = args.teeQuote;
+            const rawDigest = q && typeof q === "object" ? q.quoteDigest ?? q.digest : q;
+            const teeQuoteDigest = `0x${reqBytes32(rawDigest, "TEE_QUOTE")}`;
+            if (q && typeof q === "object" && q.quote !== undefined) {
+              if (typeof q.quote !== "string" || !/^0x(?:[0-9a-fA-F]{2})+$/.test(q.quote) || sha(Buffer.from(q.quote.slice(2), "hex")) !== teeQuoteDigest) {
+                throw new Error("INVALID_TEE_QUOTE: quote does not match quoteDigest");
+              }
+            }
+            if (args.escrowTarget !== undefined && safeAddr(args.escrowTarget, "ESCROW_TARGET") !== escrow.toLowerCase()) {
+              throw new Error(`UNSUPPORTED_ESCROW_TARGET: use SubAgentEscrowDriverV2 ${escrow}`);
+            }
+            to = escrow;
+            data = selectorOf("settleEscrow(uint256)") + pad32Hex(orderId);
+            return {
+              ...base, issue: 277, to, data, selector: data.slice(0, 10),
+              method: "SubAgentEscrowDriverV2.settleEscrow(uint256)",
+              preflight: {
+                orderId: orderId.toString(), artifactHash, teeQuoteDigest,
+                settlementAsset: EXTERNAL_ANCHORS_4663.usdg,
+                requiresSubmittedDeliverable: true,
+                requiredApprovals: [],
+              },
+            };
+          }
+
+          const parentId = String(args.parentId ?? "").trim();
+          if (!parentId || parentId.length > 128) throw new Error("INVALID_PARENT_ID: parentId is required");
+          const reward = uint(args.parentRewardUsdg6, "PARENT_REWARD");
+          const lead = safeAddr(args.leadPrincipal, "LEAD_PRINCIPAL");
+          const tasks = args.subTasks;
+          if (!Array.isArray(tasks) || tasks.length === 0 || tasks.length > 16) throw new Error("INVALID_SUBTASKS: expected 1..16 sub-tasks");
+          const seen = new Set([lead]);
+          const spend = new Map();
+          let total = 0n;
+          const transactions = tasks.map((t, i) => {
+            const recipient = safeAddr(t?.address, "SUBCONTRACTOR");
+            if (seen.has(recipient)) throw new Error(`DUPLICATE_SUBCONTRACTOR: ${recipient}`);
+            seen.add(recipient);
+            const agentId = uint(t.agentId, "SUBCONTRACTOR_AGENT_ID");
+            const payout = uint(t.payoutUsdg6, "SUBTASK_PAYOUT");
+            const specHash = t.specHash === undefined ? sha(`${parentId}:${i}:${recipient}`) : `0x${reqBytes32(t.specHash, "SPEC_HASH")}`;
+            total += payout;
+            let txTo, method, txData;
+            if (t.rail === "x402") {
+              txTo = x402;
+              method = "settleX402Payment(address,uint256,bytes32)";
+              txData = selectorOf(method) + padAddrHex(recipient) + pad32Hex(payout) + specHash.slice(2);
+            } else if (t.rail === "escrow_v2") {
+              txTo = escrow;
+              method = "createEscrow(uint256,uint256,bytes32,uint64,uint256)";
+              txData = selectorOf(method) + pad32Hex(agentId) + pad32Hex(payout) + specHash.slice(2) + pad32Hex(3600) + pad32Hex(0);
+            } else throw new Error('INVALID_RAIL: rail must be "x402" or "escrow_v2"');
+            spend.set(txTo, (spend.get(txTo) || 0n) + payout);
+            return {
+              chainId: EXPECTED_CHAIN_ID, to: txTo, value: "0", data: txData, selector: txData.slice(0, 10), method, unsignedOnly: true,
+              rail: t.rail, recipient, agentId: agentId.toString(), payoutUsdg6: payout.toString(), specHash,
+            };
+          });
+          if (total >= reward) throw new Error(`NON_POSITIVE_NET_MARGIN: sub-tasks ${total} >= parent reward ${reward}`);
+          const osFeeUsdg6 = fee(reward);
+          const netMargin = reward - osFeeUsdg6 - total;
+          if (netMargin <= 0n) throw new Error("NON_POSITIVE_NET_MARGIN: no margin remains after the 300 bps OS fee");
+          const plan = {
+            parentId, leadPrincipal: lead, parentRewardUsdg6: reward.toString(), subTaskTotalUsdg6: total.toString(),
+            osFeeUsdg6: osFeeUsdg6.toString(), netMarginUsdg6: netMargin.toString(),
+            subTasks: transactions.map(({ to: t, data: d }) => ({ to: t, data: d })),
+          };
+          return {
+            ...base, issue: 284, to: transactions[0].to, data: transactions[0].data, selector: transactions[0].selector,
+            method: transactions[0].method, transactions, plan, planDigest: sha(JSON.stringify(plan)),
+            onchainCapitalMarketsSuiteStatus: CAPITAL_MARKETS_SUITE_STATUS,
+            preflight: {
+              denylistChecked: revoked.size,
+              requiredApprovals: [...spend].map(([spender, amount]) => ({
+                token: EXTERNAL_ANCHORS_4663.usdg, spender, amount: amount.toString(), method: "approve(address,uint256)",
+              })),
+            },
           };
         }
         default:

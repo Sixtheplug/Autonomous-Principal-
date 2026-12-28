@@ -10,6 +10,7 @@ import {
 } from "./_contracts.mjs";
 import { readPrincipalDirectory } from "./_directory.mjs";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
+import { readCapitalMarketsTelemetry } from "./_capital-markets.mjs";
 
 const ARB_SYS = EXTERNAL_ANCHORS_4663.arbSys;
 const ARB_GAS_INFO = EXTERNAL_ANCHORS_4663.arbGasInfo;
@@ -510,6 +511,8 @@ export default async function handler(req, res) {
       civilizationGdpUsdg6: (externalInflowUsdg6 - externalOutflowUsdg6).toString(),
     };
 
+    const capitalMarketsAndUnderwriting = await readCapitalMarketsTelemetry(rpcCall);
+
     const payload = {
       version: PLATFORM_VERSION,
       generatedAtUtc: now.toISOString(),
@@ -534,6 +537,7 @@ export default async function handler(req, res) {
       liveNetwork,
       unitMarginGdp,
       externalBalanceOfTrade,
+      capitalMarketsAndUnderwriting,
       invariants: {
         policyModule: "PrincipalBrowserPolicyModule.sol",
         policyModuleAddress: policyInfo.address,

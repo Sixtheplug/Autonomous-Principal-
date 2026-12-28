@@ -3,6 +3,7 @@ import stage0EligibilityHandler from "./_stage0-eligibility.mjs";
 import survivalHandler from "./_survival.mjs";
 import reputationHandler from "./_reputation.mjs";
 import researchSandboxHandler from "./_research-sandbox.mjs";
+import capitalMarketsHandler from "./_capital-markets.mjs";
 
 export default async function handler(req, res) {
   const route = String(req.query?.route || "").trim();
@@ -11,6 +12,7 @@ export default async function handler(req, res) {
   if (route === "survival") return survivalHandler(req, res);
   if (route === "reputation") return reputationHandler(req, res);
   if (route === "research_sandbox") return researchSandboxHandler(req, res);
+  if (route === "capital_markets") return capitalMarketsHandler(req, res);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   return res.status(404).json({ ok: false, error: "UNKNOWN_INTEL_ROUTE", route });
 }
