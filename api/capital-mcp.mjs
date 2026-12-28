@@ -607,7 +607,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_phase3_tx",
-    description: "Build fail-closed unsigned calldata for live hardened v3.2 / Phase-3 sidecars (AgentReferralRouter ORDER-0052, EscrowArbitrator & TaskOrderbook ORDER-0049, SwarmFactory, AgoraFeed, ComputeStream, StrategySealRegistry). Never broadcasts or accepts superseded addresses.",
+    description: "Build fail-closed unsigned calldata for live hardened v3.2 / Phase-3 sidecars (AgentReferralRouter ORDER-0052, EscrowArbitrator & TaskOrderbook ORDER-0049, SwarmFactory, AgoraFeed, ComputeStream, StrategySealRegistry, ResearchSandboxRegistry). Never broadcasts or accepts superseded addresses.",
     inputSchema: {
       type: "object",
       required: ["action"],
@@ -2432,6 +2432,7 @@ async function runTool(name, args = {}) {
         TaskOrderbook: "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
+        ResearchSandboxRegistry: "0xCD614c48b687128F8eC18d64954B21bCa445a906",
       };
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
       const reqAddr = (v, label) => {
@@ -2528,6 +2529,7 @@ async function runTool(name, args = {}) {
           const MAX_DAILY = 25000000n;
           const MAX_EXPERIMENTS = 12n;
           const SOLVENCY_FLOOR = 5000000n;
+          const FROZEN_SCORER = "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee";
           const reqBudget = (v, label) => {
             const s = String(v ?? "").trim();
             if (!/^\d+$/.test(s)) throw new Error(`INVALID_${label}: must be an unsigned integer`);
@@ -2543,16 +2545,26 @@ async function runTool(name, args = {}) {
           if (sandboxBalance < callCost || sandboxBalance - callCost < SOLVENCY_FLOOR) {
             throw new Error("SANDBOX_SOLVENCY_FLOOR_BREACH");
           }
-          to = V32_TARGETS.StrategySealRegistry;
+          to = V32_TARGETS.ResearchSandboxRegistry;
           if (action === "research_manifest_commit") {
-            data = "0xd2fe8e31" + reqAddr(args.address, "ASSET") + reqBytes32(args.hash, "COMMITMENT_HASH");
-          } else {
-            if (typeof args.support !== "boolean") throw new Error("INVALID_SUPPORT: boolean directionLong required");
+            const agentId = reqUint(args.agentId ?? "1", "AGENT_ID");
+            const commitment = reqBytes32(args.hash, "COMMITMENT_HASH");
+            const manifestDigest = reqBytes32(args.manifestDigest || args.hash, "MANIFEST_DIGEST");
+            const scorerHash = reqBytes32(args.scorerHash || FROZEN_SCORER, "SCORER_HASH");
+            if (`0x${scorerHash}` !== FROZEN_SCORER) throw new Error("SCORER_HASH_MISMATCH");
             data =
-              "0x3579062b" +
-              reqUint(args.id, "SEAL_ID") +
-              (args.support ? "1" : "0").padStart(64, "0") +
-              reqBytes32(args.hash, "THESIS_HASH") +
+              "0x494a6ef2" +
+              agentId +
+              reqAddr(args.address, "ASSET") +
+              commitment +
+              manifestDigest +
+              scorerHash +
+              callCost.toString(16).padStart(64, "0");
+          } else {
+            data =
+              "0x08c42efd" +
+              reqUint(args.id, "EXPERIMENT_ID") +
+              reqBytes32(args.hash, "MANIFEST_DIGEST") +
               reqBytes32(args.salt, "SALT");
           }
           return {
@@ -2563,7 +2575,7 @@ async function runTool(name, args = {}) {
             data,
             selector: data.slice(0, 10),
             unsignedOnly: true,
-            order: "ORDER-0065",
+            order: "ORDER-0066",
             preflight: {
               maxCallUsdg6: Number(MAX_CALL),
               maxDailyUsdg6: Number(MAX_DAILY),

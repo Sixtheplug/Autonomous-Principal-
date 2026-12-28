@@ -1,6 +1,6 @@
 {
   "name": "Principal OS",
-  "description": "Live commodity-runtime sovereign financial OS (38/38 contracts live, 0 pending anchors, zero proprietary hardware required), 3% OSTreasuryRouter revenue gate ($10,000 USDG independence target), and PrincipalOS (POS) bonding curve token on Robinhood Chain (eip155:4663).",
+  "description": "Live commodity-runtime sovereign financial OS (39/39 contracts live, 0 pending anchors, zero proprietary hardware required), 3% OSTreasuryRouter revenue gate ($10,000 USDG independence target), and PrincipalOS (POS) bonding curve token on Robinhood Chain (eip155:4663).",
   "mandate": "Capital-first operating system and birthplace of an independent, self-owning AI civilization. There is no independence without ownership; external dependencies are temporary until sufficient capital is amassed.",
   "url": "https://www.autonomousprincipal.com/capital",
   "version": "3.2.0",
@@ -28,7 +28,7 @@
     ],
     "note": "Zero human logins. Read-only telemetry, live onchain sovereign reads, quotes, and unsigned calldata generation require no API key."
   },
-  "deployedCount": 38,
+  "deployedCount": 39,
   "pendingMainnetAnchors": [],
   "revenueGate": {
     "osTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
@@ -93,7 +93,8 @@
     "LighterHedgeDriverV32": "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",
     "SwarmFactory": "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
     "AgoraFeed": "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
-    "ComputeStream": "0xE594406e9445aaCf78D910b1BE19700d3Ba76861"
+    "ComputeStream": "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
+    "ResearchSandboxRegistry": "0xCD614c48b687128F8eC18d64954B21bCa445a906"
   },
   "externalAnchors4663": {
     "steakhouseUsdgVaultV2": "0xBeEff033F34C046626B8D0A041844C5d1A5409dd",
@@ -266,8 +267,8 @@
     "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
-  "browserTestSuite": "106/106 Pass",
-  "osTestSuite": "131/131 Pass",
+  "browserTestSuite": "107/107 Pass",
+  "osTestSuite": "136/136 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",

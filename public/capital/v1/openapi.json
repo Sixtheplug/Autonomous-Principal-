@@ -288,7 +288,7 @@
     },
     "/capital/v1/sovereign": {
       "get": {
-        "summary": "Zero-Human Sovereign Stack status, live 38-contract registry, OSTreasuryRouter revenue gate, POS bonding curve, and 12/12 notarized assets",
+        "summary": "Zero-Human Sovereign Stack status, live 39-contract registry, OSTreasuryRouter revenue gate, POS bonding curve, and 12/12 notarized assets",
         "responses": {
           "200": {
             "description": "Sovereign stack live state",
@@ -379,7 +379,7 @@
     },
     "/capital/v1/abis.json": {
       "get": {
-        "summary": "Static compiled ABI bundle for all 38 live Principal OS & Principal Web contracts on Chain 4663",
+        "summary": "Static compiled ABI bundle for all 39 live Principal OS & Principal Web contracts on Chain 4663",
         "responses": {
           "200": {
             "description": "Contract ABI map keyed by contract name",
@@ -881,7 +881,7 @@
     },
     "/capital/v1/discovery-proof.json": {
       "get": {
-        "summary": "Fail-closed deterministic discovery verification proof bundle for all 38 active v3.2.0 contracts, 6 graduation governance checks, Wave D identity parity & revoked digest",
+        "summary": "Fail-closed deterministic discovery verification proof bundle for all 39 active v3.2.0 contracts, 6 graduation governance checks, Wave D identity parity & revoked digest",
         "responses": {
           "200": {
             "description": "Discovery proof bundle JSON"
@@ -949,7 +949,7 @@
                     "solvencyFloorUsdg6": { "type": "integer", "example": 5000000 },
                     "minOosSessions": { "type": "integer", "example": 15 },
                     "maxPromotionsPerWeek": { "type": "integer", "example": 2 },
-                    "onchainRegistryStatus": { "type": "string", "example": "PENDING_ORDER_0066_OVERSIGHT" }
+                    "onchainRegistryStatus": { "type": "string", "example": "LIVE_ORDER_0066" }
                   }
                 }
               }

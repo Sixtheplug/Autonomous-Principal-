@@ -12,5 +12,5 @@
   "openApiUrl": "https://www.autonomousprincipal.com/capital/v1/openapi.json",
   "syncUrl": "https://www.autonomousprincipal.com/capital/v1/sync.json",
   "briefingUrl": "https://www.autonomousprincipal.com/capital/briefing.md",
-  "activeContractCount": 38
+  "activeContractCount": 39
 }

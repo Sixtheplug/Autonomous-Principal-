@@ -242,7 +242,7 @@ export default async function handler(req, res) {
       issues: [],
       agentReferralRouterStatus: "HARDENED_READY",
       activeInV312Count: true,
-      note: "All ORDER-0045/0047/0049/0052 sidecar hardening complete and promoted into the active v3.2.0 production set (38/38 contracts, 28 MCP tools, 104/104 denylist parity).",
+      note: "All ORDER-0045/0047/0049/0052 sidecar hardening complete and promoted into the active v3.2.0 production set (39/39 contracts, 28 MCP tools, 104/104 denylist parity).",
       order0052Hardened: {
         AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
       },

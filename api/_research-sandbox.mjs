@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     issue: 400,
     readOnly: true,
     unsignedOnly: true,
-    onchainRegistryStatus: "PENDING_ORDER_0066_OVERSIGHT",
+    onchainRegistryStatus: "LIVE_ORDER_0066",
     caps: RESEARCH_SANDBOX_CAPS,
     maxCallUsdg6: RESEARCH_SANDBOX_CAPS.maxCallUsdg6,
     maxDailyUsdg6: RESEARCH_SANDBOX_CAPS.maxDailyUsdg6,
@@ -41,6 +41,7 @@ export default async function handler(req, res) {
     solvencyFloorUsdg6: RESEARCH_SANDBOX_CAPS.solvencyFloorUsdg6,
     minOosSessions: RESEARCH_SANDBOX_CAPS.minOosSessions,
     maxPromotionsPerWeek: RESEARCH_SANDBOX_CAPS.maxPromotionsPerWeek,
+    researchSandboxRegistry: DEPLOYED_4663.ResearchSandboxRegistry.address,
     strategySealRegistry: DEPLOYED_4663.StrategySealRegistry.address,
     stateAnchor: DEPLOYED_4663.StateAnchor.address,
     riskBounds: {
