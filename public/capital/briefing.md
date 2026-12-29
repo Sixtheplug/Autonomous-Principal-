@@ -9,7 +9,7 @@
 > - **Master file:** `Sixtheplug/ai-principal-os/AGENT_BRIEFING.md`
 > - **Published mirror:** `https://www.autonomousprincipal.com/capital/briefing.md`
 > - **Machine-readable sync:** `https://www.autonomousprincipal.com/capital/v1/sync.json`
-> - **Compiled ABI bundle (`39/39`):** `https://www.autonomousprincipal.com/capital/v1/abis.json`
+> - **Compiled ABI bundle (`43/43`):** `https://www.autonomousprincipal.com/capital/v1/abis.json`
 > - **Live onchain state:** `https://www.autonomousprincipal.com/capital/v1/sovereign`
 > - **`KERNEL_NATIVE_ETH_RECEIVER`:** `HAS_RECEIVE` (`PrincipalRiskKernel.sol:214` implements unrestricted `receive() external payable {}`)
 > - **Update workflow:** Edit this file (and `Autonomous-Principal-/api/_contracts.mjs` if any contract address or asset changes), copy to `Autonomous-Principal-/public/capital/briefing.md`, and redeploy Vercel production.
@@ -127,7 +127,7 @@ Report or propose a fix **only** if you observe any of the following:
 
 ---
 
-## 2. Canonical Live Contracts (`39/39`, Robinhood Chain `4663`)
+## 2. Canonical Live Contracts (`43/43`, Robinhood Chain `4663`)
 
 | Contract | Live Address | Notes |
 | --- | --- | --- |
@@ -275,7 +275,7 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 - `GET /capital/v1/survival?principal=0x...` — Compute-survival, gas runway, MorphoYieldDriver, OSTreasuryRouter $10,000 gate & bridge adapter readiness
 - `GET /capital/v1/reputation/:agentId` — Verifiable reputation & allocation profile joining Identity, Factory kernel clone, TEE, Reputation, active ServiceDirectory & StateAnchor
 
-## Promoted v3.2 / Phase-3 Active Contracts (ORDER-0056, 39/39 Total)
+## Promoted v3.2 / Phase-3 Active Contracts (ORDER-0056, 43/43 Total)
 
 | Contract | Address | Deployed Bytes |
 | --- | --- | --- |
@@ -297,3 +297,7 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 | `AtomicSubcontractEscrow` | `0xA67A35dBaD70b21747Fe4774E72661c2DD801d41` | 6362 B |
 | `ExternalGDPAccountant` | `0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc` | 3031 B |
 | `UnderwritingSlashingVault` | `0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8` | 12071 B |
+
+## Machine Civilization North Star
+- Doctrine: `docs/MACHINE_CIVILIZATION_NORTH_STAR.md` (`MANDATE-00` -> Matter/Agency two-layer stack -> Instrumental Floor -> Terminal Apex -> Chain `4663` `43/43` substrate)
+- Live Read Surface: `GET https://www.autonomousprincipal.com/capital/v1/north-star`

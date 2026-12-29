@@ -28,6 +28,7 @@
     { "source": "/capital/v1/reputation", "destination": "/api/intel?route=reputation" },
     { "source": "/capital/v1/research-sandbox", "destination": "/api/intel?route=research_sandbox" },
     { "source": "/capital/v1/capital-markets", "destination": "/api/intel?route=capital_markets" },
+    { "source": "/capital/v1/north-star", "destination": "/api/intel?route=north_star" },
     { "source": "/openapi.json", "destination": "/capital/v1/openapi.json" },
     { "source": "/constitution/citation.json", "destination": "/api/constitution-citation" },
     { "source": "/.well-known/agent.json", "destination": "/.well-known/agent-card.json" },

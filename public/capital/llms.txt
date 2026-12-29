@@ -110,3 +110,10 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `GET /capital/v1/stage0/eligibility?worker=0x...` — Stage 0 V2 escrow reconciler & Stage0StipendVault eligibility (legacy V1 separated)
 - `GET /capital/v1/survival?principal=0x...` — Compute-survival, gas runway, MorphoYieldDriver, OSTreasuryRouter $10,000 gate & bridge adapter readiness
 - `GET /capital/v1/reputation/:agentId` — Verifiable reputation & allocation profile joining Identity, Factory kernel clone, TEE, Reputation, active ServiceDirectory & StateAnchor
+
+## ORDER-0071 Capital Markets Suite (43/43 Active on Chain 4663)
+- `PnLRevenueSplitter`: `0xb689D4C948e75bB6B2B479cC3d26927922E27b14`
+- `AtomicSubcontractEscrow`: `0xA67A35dBaD70b21747Fe4774E72661c2DD801d41`
+- `ExternalGDPAccountant`: `0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc`
+- `UnderwritingSlashingVault`: `0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8`
+- North Star Doctrine: `GET /capital/v1/north-star` (`docs/MACHINE_CIVILIZATION_NORTH_STAR.md`)

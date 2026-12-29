@@ -639,6 +639,8 @@ const TOOL_DEFS = [
             "arbitrator_vote",
             "subcontract_plan",
             "artifact_dvp_settle",
+            "proof_bundle_anchor",
+            "cloudlab_milestone_settle",
           ],
         },
         address: { type: "string" },
@@ -689,7 +691,13 @@ const TOOL_DEFS = [
         orderId: { type: ["integer", "string"], description: "artifact_dvp_settle: SubAgentEscrowDriverV2 escrow id" },
         artifactHash: { type: "string", description: "artifact_dvp_settle: 32-byte artifact hash" },
         teeQuote: { type: ["string", "object"], description: "artifact_dvp_settle: non-empty 32-byte TEE quote digest or { quoteDigest }" },
-        escrowTarget: { type: "string", description: "artifact_dvp_settle: must be the live SubAgentEscrowDriverV2 when supplied" },
+        escrowTarget: { type: "string", description: "artifact_dvp_settle / cloudlab_milestone_settle: must be the live SubAgentEscrowDriverV2 when supplied" },
+        leanDigest: { type: "string", description: "proof_bundle_anchor: 32-byte Lean/formal proof digest" },
+        artifactDigest: { type: "string", description: "proof_bundle_anchor: 32-byte verified artifact digest" },
+        verifierStatus: { type: "string", description: "proof_bundle_anchor: must be PROVED or VERIFIED" },
+        proofUri: { type: "string", description: "proof_bundle_anchor: non-empty ipfs:// or https:// proof bundle URI" },
+        milestoneDigest: { type: "string", description: "cloudlab_milestone_settle: 32-byte signed cloud-lab assay digest" },
+        assayPassed: { type: "boolean", description: "cloudlab_milestone_settle: must be true to settle milestone escrow" },
       },
     },
   },
@@ -2849,6 +2857,86 @@ async function runTool(name, args = {}) {
               requiredApprovals: [...spend].map(([spender, amount]) => ({
                 token: EXTERNAL_ANCHORS_4663.usdg, spender, amount: amount.toString(), method: "approve(address,uint256)",
               })),
+            },
+          };
+        }
+        case "proof_bundle_anchor": {
+          const agentId = BigInt(String(args.agentId ?? ""));
+          if (agentId < 1n) throw new Error("INVALID_AGENT_ID: agentId >= 1 required");
+          const norm32 = (v, label) => {
+            const h = String(v || "").trim().replace(/^0x/i, "").toLowerCase();
+            if (!/^[0-9a-f]{64}$/.test(h)) throw new Error(`INVALID_${label}: expected 32-byte hex`);
+            return `0x${h}`;
+          };
+          const leanDigest = norm32(args.leanDigest, "LEAN_DIGEST");
+          const artifactDigest = norm32(args.artifactDigest, "ARTIFACT_DIGEST");
+          const vStatus = String(args.verifierStatus || "").trim().toUpperCase();
+          if (vStatus !== "PROVED" && vStatus !== "VERIFIED") {
+            throw new Error("UNVERIFIED_PROOF_BUNDLE: verifierStatus must be PROVED or VERIFIED");
+          }
+          const proofUri = String(args.proofUri || "").trim();
+          if (!proofUri || (!proofUri.startsWith("ipfs://") && !proofUri.startsWith("https://"))) {
+            throw new Error("INVALID_PROOF_URI: expected ipfs:// or https:// URI");
+          }
+          to = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
+          data =
+            selectorOf("anchorState(uint256,bytes32,bytes32,string,string)") +
+            encodeAbiArgs(["uint256", "bytes32", "bytes32", "string", "string"], [
+              agentId.toString(),
+              artifactDigest,
+              leanDigest,
+              proofUri,
+              `vericoding:${vStatus}`,
+            ]);
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            issue: 294,
+            to,
+            value: "0",
+            data,
+            selector: data.slice(0, 10),
+            method: "StateAnchor.anchorState(uint256,bytes32,bytes32,string,string)",
+            unsignedOnly: true,
+            preflight: {
+              agentId: agentId.toString(),
+              verifierStatus: vStatus,
+              leanDigest,
+              artifactDigest,
+              proofUri,
+              requiredApprovals: [],
+            },
+          };
+        }
+        case "cloudlab_milestone_settle": {
+          const escrowId = BigInt(String(args.escrowId ?? args.orderId ?? ""));
+          if (escrowId < 1n) throw new Error("INVALID_ESCROW_ID: escrowId >= 1 required");
+          const h = String(args.milestoneDigest || "").trim().replace(/^0x/i, "").toLowerCase();
+          if (!/^[0-9a-f]{64}$/.test(h)) throw new Error("INVALID_MILESTONE_DIGEST: expected 32-byte hex");
+          if (args.assayPassed !== true) throw new Error("ASSAY_FAILED: assayPassed must be true");
+          const canonicalEscrow = DEPLOYED_4663.SubAgentEscrowDriverV2.address;
+          if (args.escrowTarget !== undefined && String(args.escrowTarget).trim().toLowerCase() !== canonicalEscrow.toLowerCase()) {
+            throw new Error(`UNSUPPORTED_ESCROW_TARGET: use SubAgentEscrowDriverV2 ${canonicalEscrow}`);
+          }
+          to = canonicalEscrow;
+          data = selectorOf("settleEscrow(uint256)") + pad32Hex(escrowId);
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            issue: 297,
+            to,
+            value: "0",
+            data,
+            selector: data.slice(0, 10),
+            method: "SubAgentEscrowDriverV2.settleEscrow(uint256)",
+            unsignedOnly: true,
+            preflight: {
+              escrowId: escrowId.toString(),
+              milestoneDigest: `0x${h}`,
+              assayPassed: true,
+              settlementAsset: EXTERNAL_ANCHORS_4663.usdg,
+              osFeeBps: 300,
+              requiredApprovals: [],
             },
           };
         }
