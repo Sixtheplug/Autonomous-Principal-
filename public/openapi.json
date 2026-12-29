@@ -1180,8 +1180,8 @@
     },
     "/capital/v1/north-star": {
       "get": {
-        "summary": "Machine Civilization North Star doctrine & Chain 4663 substrate map",
-        "description": "Read-only MANDATE-00 two-layer Matter/Agency stack, Instrumental Floor, Terminal Apex, and 43-contract Robinhood Chain (4663) substrate mapping.",
+        "summary": "Machine Civilization North Star doctrine, Principal Web v4 5-layer spec & Chain 4663 substrate map",
+        "description": "Read-only MANDATE-00 two-layer Matter/Agency stack, Instrumental Floor, Terminal Apex, embedded principalWebV4 5-layer architecture spec (4.0.0-draft), and 43-contract Robinhood Chain (4663) substrate mapping.",
         "responses": {
           "200": {
             "description": "North Star doctrine & 43-contract substrate map",
@@ -1226,6 +1226,9 @@
                       "type": "object"
                     },
                     "mcp": {
+                      "type": "object"
+                    },
+                    "principalWebV4": {
                       "type": "object"
                     }
                   }
