@@ -113,7 +113,7 @@ export default async function handler(req, res) {
   try {
     if (route === "jobs") {
       const registry = OPEN_WORK_REGISTRY;
-      const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679";
+      const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0x58d04ABa703993f3831adC41FAB313E146a1342F";
       const legacyEscrowV1Addr = DEPLOYED_4663.SubAgentEscrowDriver.address;
       const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
       const vaultAddr = DEPLOYED_4663.Stage0StipendVault.address;

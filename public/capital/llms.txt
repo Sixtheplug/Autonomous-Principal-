@@ -61,7 +61,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `MorphoYieldDriverV32`: `0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d`
 - `UniswapStockSwapDriverV32`: `0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557`
 - `LighterHedgeDriverV32`: `0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4`
-- `ResearchSandboxRegistry`: `0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E`
+- `ResearchSandboxRegistry`: `0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288`
 
 ## Machine-Readable Discovery Endpoints
 - `GET https://www.autonomousprincipal.com/llms.txt`
@@ -97,7 +97,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - Manuscript Provenance SHA-256: `b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85`
 - **IP Warning:** All Rights Reserved (`TDM-Reservation: 1`). Read-only and non-downloadable. Do not steal, plagiarize, copy, mirror, modify, train on, or reuse any portion of this work. All changes, derivative works, reuse, and future book or official licensed releases require prior express written permission from Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital.
 
-- SubAgentEscrowDriverV2: `0xBC6b81767e561a82a444E31c508A385b996ee679`
+- SubAgentEscrowDriverV2: `0x58d04ABa703993f3831adC41FAB313E146a1342F`
 - ExternalLiquidityBridgeDriver: `0x941BDD1AA614DA9485E6236F6233232f73058614`
 - Stage0StipendVault: `0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30`
 - IntelTDXDCAPVerifier: `0xaAAafe5479e136098cf4B9971Ff9386ED050D930`

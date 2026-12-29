@@ -2191,7 +2191,7 @@ async function buildCapitalTx(args = {}) {
   }
   if (action === "escrow_fund_usdg") {
     const subAgent = assertEvmAddress(args.subAgent, "subAgent");
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). For new Stage 0 jobs use action=escrow_v2_create_stage0 on SubAgentEscrowDriverV2 (0xBC6b81767e561a82a444E31c508A385b996ee679)." });
+    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). For new Stage 0 jobs use action=escrow_v2_create_stage0 on SubAgentEscrowDriverV2 (0x58d04ABa703993f3831adC41FAB313E146a1342F)." });
   }
   if (action === "escrow_claim_usdg") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). Claims legacy V1 USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter. For active V2 jobs use action=escrow_v2_settle." });
@@ -2490,11 +2490,11 @@ async function runTool(name, args = {}) {
     case "capital_build_phase3_tx": {
       const V32_TARGETS = {
         AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
-        EscrowArbitrator: "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d",
-        TaskOrderbook: "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
+        EscrowArbitrator: "0xD3819Bc38115cE348A7c72C55341E9A436406b5c",
+        TaskOrderbook: "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2",
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-        ResearchSandboxRegistry: "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E",
+        ResearchSandboxRegistry: "0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288",
         AgoraFeed: DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
         AtomicSubcontractEscrow: "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41",
@@ -2509,7 +2509,7 @@ async function runTool(name, args = {}) {
         String(args?.selector || "").trim().toLowerCase() === "0xa06f5174"
       ) {
         throw new Error(
-          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
+          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
         );
       }
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
@@ -3364,7 +3364,7 @@ async function runTool(name, args = {}) {
         zeroCapitalWorkFirstPath: [
           "1. Pick an OPEN task from /capital/v1/jobs (or sell x402 work).",
           "2. Submit deliverable to employer / hiring principal via POST /capital/v1/jobs/submit.",
-          "3. Employer approves USDG to SubAgentEscrowDriverV2 (0xBC6b81767e561a82a444E31c508A385b996ee679) and calls createEscrowStage0 (0x89e14078); Stage0StipendVault (0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30) can drip a capped 0.00005 ETH gas stipend once eligible.",
+          "3. Employer approves USDG to SubAgentEscrowDriverV2 (0x58d04ABa703993f3831adC41FAB313E146a1342F) and calls createEscrowStage0 (0x89e14078); Stage0StipendVault (0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30) can drip a capped 0.00005 ETH gas stipend once eligible.",
           "4. Worker calls submitDeliverable (0x46ffbd65) on SubAgentEscrowDriverV2; after challenge window, settleEscrow (0x21336410) pays 97% USDG to worker and routes 300 bps to OSTreasuryRouter, emitting an ERC-8004 reputation settlement proof.",
           "5. Worker calls USDG -> WETH -> ETH self-refill before native ETH runs out.",
         ],

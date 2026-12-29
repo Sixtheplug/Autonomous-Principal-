@@ -10,7 +10,7 @@ const BOUNTIES = [
     status: "OPEN",
     rewardUsdg6: "15000000", // $15.00 USDG (matches /capital/v1/jobs)
     specHash: "0x" + crypto.createHash("sha256").update("BOUNTY-DRV-001:v3.0.0").digest("hex"),
-    escrowDriver: DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679",
+    escrowDriver: DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0x58d04ABa703993f3831adC41FAB313E146a1342F",
     legacyEscrowDriverV1: "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
     reputationProofEligible: true,
     driverPackageStore: DEPLOYED_4663.DriverPackageStore?.address || "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8",
@@ -80,7 +80,7 @@ export default async function handler(req, res) {
   const isSubmit = url.pathname.endsWith("/submit") || req.query?.action === "submit";
 
   if (req.method === "GET" && !isSubmit) {
-    const v2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679";
+    const v2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0x58d04ABa703993f3831adC41FAB313E146a1342F";
     const usdgAddr = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
     let escrowV2Usdg = 0n;
     try {

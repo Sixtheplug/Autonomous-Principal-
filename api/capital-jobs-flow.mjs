@@ -130,7 +130,7 @@ export default async function handler(req, res) {
   const action = String(req.query?.action || url.pathname.split("/").pop() || "deliverables").toLowerCase();
 
   if (action === "deliverables") {
-    const ESCROW_V2 = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679";
+    const ESCROW_V2 = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0x58d04ABa703993f3831adC41FAB313E146a1342F";
     const [escrowV1BalHex, escrowV2BalHex, vaultEthHex, stipendWeiHex, minClaimHex] = await Promise.all([
       rpcCall("eth_call", [{ to: USDG, data: `0x70a08231${padAddr(ESCROW_V1)}` }, "latest"], 1).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: USDG, data: `0x70a08231${padAddr(ESCROW_V2)}` }, "latest"], 5).catch(() => "0x0"),

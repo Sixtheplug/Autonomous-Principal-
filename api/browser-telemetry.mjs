@@ -283,7 +283,7 @@ export default async function handler(req, res) {
       balanceWei: posReserveWei.toString(),
       balancePos: fmtDec(posReserveWei, 18, 0),
     };
-    const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0xBC6b81767e561a82a444E31c508A385b996ee679";
+    const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0x58d04ABa703993f3831adC41FAB313E146a1342F";
     let escrowV2Usdg = 0n;
     try {
       const v2Hex = await rpcCall("eth_call", [{ to: USDG, data: balCall(escrowV2Addr) }, "latest"], 88);

@@ -12547,7 +12547,7 @@
       ]
     },
     "SubAgentEscrowDriverV2": {
-      "address": "0xBC6b81767e561a82a444E31c508A385b996ee679",
+      "address": "0x58d04ABa703993f3831adC41FAB313E146a1342F",
       "phase": "v3.1-wave3",
       "deployedBytes": 8138,
       "abi": [
@@ -17314,7 +17314,7 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d",
+      "address": "0xD3819Bc38115cE348A7c72C55341E9A436406b5c",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 3891,
       "abi": [
@@ -17372,6 +17372,11 @@
         {
           "inputs": [],
           "name": "OrderbookAlreadyBound",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "QuorumAlreadyMet",
           "type": "error"
         },
         {
@@ -17589,6 +17594,19 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "taskId",
+              "type": "uint256"
+            }
+          ],
+          "name": "finalizeUnresolvedDispute",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         },
         {
@@ -17909,7 +17927,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
+      "address": "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 3714,
       "abi": [
@@ -18247,6 +18265,19 @@
               "type": "bytes32"
             }
           ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "taskId",
+              "type": "uint256"
+            }
+          ],
+          "name": "finalizeUnresolvedDispute",
+          "outputs": [],
           "stateMutability": "nonpayable",
           "type": "function"
         },
@@ -24220,7 +24251,7 @@
       ]
     },
     "ResearchSandboxRegistry": {
-      "address": "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E",
+      "address": "0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288",
       "phase": "v3.2-order-0069",
       "deployedBytes": 7321,
       "abi": [
@@ -24271,6 +24302,22 @@
           "type": "constructor"
         },
         {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "count",
+              "type": "uint256"
+            }
+          ],
+          "name": "ActiveExperimentsPending",
+          "type": "error"
+        },
+        {
           "inputs": [],
           "name": "AlreadyRevealed",
           "type": "error"
@@ -24278,6 +24325,22 @@
         {
           "inputs": [],
           "name": "InsufficientOosSessions",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "requested",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "available",
+              "type": "uint256"
+            }
+          ],
+          "name": "InsufficientSandboxBalance",
           "type": "error"
         },
         {
@@ -24604,6 +24667,37 @@
           "type": "event"
         },
         {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "recipient",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "balanceUsdg6",
+              "type": "uint256"
+            }
+          ],
+          "name": "SandboxWithdrawn",
+          "type": "event"
+        },
+        {
           "inputs": [],
           "name": "MAX_CALL_BUDGET_USDG6",
           "outputs": [
@@ -24757,6 +24851,25 @@
           "name": "activatePromotion",
           "outputs": [],
           "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "activeExperimentsOf",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
           "type": "function"
         },
         {
@@ -25001,6 +25114,25 @@
           "name": "depositSandbox",
           "outputs": [],
           "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "encumberedUsdg6",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
           "type": "function"
         },
         {
@@ -25373,6 +25505,19 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "amountUsdg6",
+              "type": "uint256"
+            }
+          ],
+          "name": "withdrawSandbox",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         }
       ]
@@ -29644,7 +29789,7 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0xCb2934AcE0ABd4e32C1ABeA39B06aC8D09aF839d",
+      "address": "0xD3819Bc38115cE348A7c72C55341E9A436406b5c",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 3891,
       "status": "HARDENED_READY",
@@ -30240,7 +30385,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
+      "address": "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 3714,
       "status": "HARDENED_READY",
@@ -36562,7 +36707,7 @@
       ]
     },
     "ResearchSandboxRegistry": {
-      "address": "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E",
+      "address": "0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288",
       "phase": "v3.2-order-0069",
       "deployedBytes": 7321,
       "status": "HARDENED_READY",
