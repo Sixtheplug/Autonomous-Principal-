@@ -71,40 +71,59 @@ export async function readCapitalMarketsTelemetry(rpc) {
   const usdg = EXTERNAL_ANCHORS_4663.usdg;
   const computeStream = addr("ComputeStream");
   let id = 7000;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const read = async (to, data) => {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const hex = await rpc("eth_call", [{ to, data }, "latest"], id++);
         if (/^0x[0-9a-fA-F]{64}$/.test(String(hex))) return BigInt(hex);
       } catch {
-        // retry once
+        // backoff and retry
       }
+      await sleep(300 * (attempt + 1));
     }
     return null;
   };
-  const bal = (holder) => read(usdg, SEL.balanceOf + holder.slice(2).toLowerCase().padStart(64, "0"));
-  const calls = [
-    () => bal(c.principalCreditBus),
-    () => read(c.principalCreditBus, SEL.nextFundedRepoId),
-    () => read(c.principalCreditBus, SEL.totalFeesRemittedUsdg),
-    () => read(c.principalCreditBus, SEL.maxLtvBps),
-    () => bal(c.escrowArbitrator),
-    () => read(c.escrowArbitrator, SEL.minJurorStake),
-    () => read(c.escrowArbitrator, SEL.slashBps),
-    () => read(c.escrowArbitrator, SEL.minQuorum),
-    () => read(c.escrowArbitrator, SEL.votingDuration),
-    () => read(c.swarmFactory, SEL.totalSwarms),
-    () => read(computeStream, SEL.streamCount),
-    () => bal(computeStream),
-    () => read(c.subAgentEscrowDriverV2, SEL.nextEscrowId),
-    () => read(c.underwritingSlashingVault, SEL.activeUnderwritingExposureUsdg6),
-    () => read(c.underwritingSlashingVault, SEL.totalPremiumRevenueUsdg6),
-    () => read(c.underwritingSlashingVault, SEL.totalStakedUsdg6),
-    () => read(c.underwritingSlashingVault, SEL.computeCapacityGpuHours),
+  const requests = [
+    [usdg, SEL.balanceOf + c.principalCreditBus.slice(2).toLowerCase().padStart(64, "0")],
+    [c.principalCreditBus, SEL.nextFundedRepoId],
+    [c.principalCreditBus, SEL.totalFeesRemittedUsdg],
+    [c.principalCreditBus, SEL.maxLtvBps],
+    [usdg, SEL.balanceOf + c.escrowArbitrator.slice(2).toLowerCase().padStart(64, "0")],
+    [c.escrowArbitrator, SEL.minJurorStake],
+    [c.escrowArbitrator, SEL.slashBps],
+    [c.escrowArbitrator, SEL.minQuorum],
+    [c.escrowArbitrator, SEL.votingDuration],
+    [c.swarmFactory, SEL.totalSwarms],
+    [computeStream, SEL.streamCount],
+    [usdg, SEL.balanceOf + computeStream.slice(2).toLowerCase().padStart(64, "0")],
+    [c.subAgentEscrowDriverV2, SEL.nextEscrowId],
+    [c.underwritingSlashingVault, SEL.activeUnderwritingExposureUsdg6],
+    [c.underwritingSlashingVault, SEL.totalPremiumRevenueUsdg6],
+    [c.underwritingSlashingVault, SEL.totalStakedUsdg6],
+    [c.underwritingSlashingVault, SEL.computeCapacityGpuHours],
   ];
-  const results = [];
-  for (let i = 0; i < calls.length; i += 4) {
-    results.push(...(await Promise.all(calls.slice(i, i + 4).map((fn) => fn()))));
+  let results = null;
+  if (typeof rpc?.batch === "function") {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const raw = await rpc.batch(requests.map(([to, data]) => ({ method: "eth_call", params: [{ to, data }, "latest"] })));
+        const parsed = raw.map((hex) => (/^0x[0-9a-fA-F]{64}$/.test(String(hex)) ? BigInt(hex) : null));
+        if (!results) results = parsed;
+        else results = results.map((prev, idx) => (prev !== null ? prev : parsed[idx]));
+        if (results.every((v) => v !== null)) break;
+      } catch {
+        // backoff and retry
+      }
+      await sleep(350 * (attempt + 1));
+    }
+  }
+  if (!results || results.some((v) => v === null)) {
+    const base = results || new Array(requests.length).fill(null);
+    for (let i = 0; i < requests.length; i++) {
+      if (base[i] === null) base[i] = await read(requests[i][0], requests[i][1]);
+    }
+    results = base;
   }
   const [
     creditBal, nextFunded, creditFees, maxLtv, arbBal, minStake, slashBps, quorum, duration,

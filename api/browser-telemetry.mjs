@@ -65,6 +65,21 @@ async function rpcCall(method, params, id) {
   if (body.error) throw new Error(`RPC_ERROR:${method}:${body.error.message}`);
   return body.result;
 }
+rpcCall.batch = async function rpcBatchCall(items) {
+  const res = await fetch(RPC_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(items.map((it, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: it.method, params: it.params }))),
+  });
+  if (!res.ok) throw new Error(`RPC_BATCH_HTTP_${res.status}`);
+  const arr = await res.json();
+  if (!Array.isArray(arr)) throw new Error("RPC_BATCH_INVALID_RESPONSE");
+  const byId = new Map(arr.map((x) => [x.id, x]));
+  return items.map((_, idx) => {
+    const entry = byId.get(idx + 1);
+    return entry && !entry.error ? entry.result : null;
+  });
+};
 
 function decodeUint256Tuple(hex, count) {
   const clean = hex.startsWith("0x") ? hex.slice(2) : hex;
