@@ -2607,7 +2607,7 @@ async function runTool(name, args = {}) {
           const MAX_DAILY = 25000000n;
           const MAX_EXPERIMENTS = 12n;
           const SOLVENCY_FLOOR = 5000000n;
-          const FROZEN_SCORER = "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee";
+          const FROZEN_SCORER = "0x45da46a5359eb89f630f25b97a92560ae1d40ae4fed53ff281f68b1603601444";
           const reqBudget = (v, label) => {
             const s = String(v ?? "").trim();
             if (!/^\d+$/.test(s)) throw new Error(`INVALID_${label}: must be an unsigned integer`);
