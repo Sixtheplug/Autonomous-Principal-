@@ -379,7 +379,7 @@
     },
     "/capital/v1/abis.json": {
       "get": {
-        "summary": "Static compiled ABI bundle for all 39 live Principal OS & Principal Web contracts on Chain 4663",
+        "summary": "Static compiled ABI bundle for all 43 live Principal OS & Principal Web contracts on Chain 4663",
         "responses": {
           "200": {
             "description": "Contract ABI map keyed by contract name",
@@ -900,7 +900,7 @@
     },
     "/capital/v1/discovery-proof.json": {
       "get": {
-        "summary": "Fail-closed deterministic discovery verification proof bundle for all 39 active v3.2.0 contracts, 6 graduation governance checks, Wave D identity parity & revoked digest",
+        "summary": "Fail-closed deterministic discovery verification proof bundle for all 43 active v3.2.0 contracts, 6 graduation governance checks, Wave D identity parity & revoked digest",
         "responses": {
           "200": {
             "description": "Discovery proof bundle JSON"

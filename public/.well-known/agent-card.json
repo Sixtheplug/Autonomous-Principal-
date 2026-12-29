@@ -28,7 +28,7 @@
     ],
     "note": "Zero human logins. Read-only telemetry, live onchain sovereign reads, quotes, and unsigned calldata generation require no API key."
   },
-  "deployedCount": 39,
+  "deployedCount": 43,
   "pendingMainnetAnchors": [],
   "revenueGate": {
     "osTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",

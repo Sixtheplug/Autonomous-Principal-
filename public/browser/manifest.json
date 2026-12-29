@@ -30,7 +30,7 @@
   "propertyRightsAudit": "ZERO_SEIZURE_PATHS",
   "autonomousGasRefillAsset": "WETH",
   "hardwareRequirement": "NONE — commodity Linux/Docker or any EVM signer",
-  "deployedCount": 39,
+  "deployedCount": 43,
   "notarizedAssetsCount": 12,
   "pendingMainnetAnchors": [],
   "localClient": {
