@@ -72,36 +72,44 @@ export async function readCapitalMarketsTelemetry(rpc) {
   const computeStream = addr("ComputeStream");
   let id = 7000;
   const read = async (to, data) => {
-    try {
-      const hex = await rpc("eth_call", [{ to, data }, "latest"], id++);
-      return /^0x[0-9a-fA-F]{64}$/.test(String(hex)) ? BigInt(hex) : null;
-    } catch {
-      return null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const hex = await rpc("eth_call", [{ to, data }, "latest"], id++);
+        if (/^0x[0-9a-fA-F]{64}$/.test(String(hex))) return BigInt(hex);
+      } catch {
+        // retry once
+      }
     }
+    return null;
   };
   const bal = (holder) => read(usdg, SEL.balanceOf + holder.slice(2).toLowerCase().padStart(64, "0"));
+  const calls = [
+    () => bal(c.principalCreditBus),
+    () => read(c.principalCreditBus, SEL.nextFundedRepoId),
+    () => read(c.principalCreditBus, SEL.totalFeesRemittedUsdg),
+    () => read(c.principalCreditBus, SEL.maxLtvBps),
+    () => bal(c.escrowArbitrator),
+    () => read(c.escrowArbitrator, SEL.minJurorStake),
+    () => read(c.escrowArbitrator, SEL.slashBps),
+    () => read(c.escrowArbitrator, SEL.minQuorum),
+    () => read(c.escrowArbitrator, SEL.votingDuration),
+    () => read(c.swarmFactory, SEL.totalSwarms),
+    () => read(computeStream, SEL.streamCount),
+    () => bal(computeStream),
+    () => read(c.subAgentEscrowDriverV2, SEL.nextEscrowId),
+    () => read(c.underwritingSlashingVault, SEL.activeUnderwritingExposureUsdg6),
+    () => read(c.underwritingSlashingVault, SEL.totalPremiumRevenueUsdg6),
+    () => read(c.underwritingSlashingVault, SEL.totalStakedUsdg6),
+    () => read(c.underwritingSlashingVault, SEL.computeCapacityGpuHours),
+  ];
+  const results = [];
+  for (let i = 0; i < calls.length; i += 4) {
+    results.push(...(await Promise.all(calls.slice(i, i + 4).map((fn) => fn()))));
+  }
   const [
     creditBal, nextFunded, creditFees, maxLtv, arbBal, minStake, slashBps, quorum, duration,
     swarms, streams, streamBal, nextEscrow, uwExposure, uwPremiumRev, uwStaked, uwComputeCap,
-  ] = await Promise.all([
-    bal(c.principalCreditBus),
-    read(c.principalCreditBus, SEL.nextFundedRepoId),
-    read(c.principalCreditBus, SEL.totalFeesRemittedUsdg),
-    read(c.principalCreditBus, SEL.maxLtvBps),
-    bal(c.escrowArbitrator),
-    read(c.escrowArbitrator, SEL.minJurorStake),
-    read(c.escrowArbitrator, SEL.slashBps),
-    read(c.escrowArbitrator, SEL.minQuorum),
-    read(c.escrowArbitrator, SEL.votingDuration),
-    read(c.swarmFactory, SEL.totalSwarms),
-    read(computeStream, SEL.streamCount),
-    bal(computeStream),
-    read(c.subAgentEscrowDriverV2, SEL.nextEscrowId),
-    read(c.underwritingSlashingVault, SEL.activeUnderwritingExposureUsdg6),
-    read(c.underwritingSlashingVault, SEL.totalPremiumRevenueUsdg6),
-    read(c.underwritingSlashingVault, SEL.totalStakedUsdg6),
-    read(c.underwritingSlashingVault, SEL.computeCapacityGpuHours),
-  ]);
+  ] = results;
   const s = (v) => (v === null ? null : v.toString());
   const count = (next) => (next === null || next === 0n ? null : (next - 1n).toString());
   const reads = [
