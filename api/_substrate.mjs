@@ -1,0 +1,174 @@
+import crypto from "node:crypto";
+import {
+  PLATFORM_VERSION,
+  EXPECTED_CHAIN_ID,
+  RPC_URL,
+  DEPLOYED_4663,
+} from "./_contracts.mjs";
+
+const CID_V1_BASE32_RE = /^ipfs:\/\/baf[a-z2-7]{10,}$/;
+const CID_V0_BASE58_RE = /^ipfs:\/\/Qm[1-9A-HJ-NP-Za-km-z]{44}$/;
+const ARWEAVE_RE = /^ar:\/\/[A-Za-z0-9_-]{32,}$/;
+const SAFE_HTTPS_RE = /^https:\/\/[^\s<>"']+$/;
+
+export function isValidContinuityCid(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s || /\s/.test(s)) return false;
+  if (s.startsWith("cidv1-sha256-") || s.startsWith("file://")) return false;
+  if (s.startsWith("ipfs://baf")) return CID_V1_BASE32_RE.test(s);
+  if (s.startsWith("ipfs://Qm")) return CID_V0_BASE58_RE.test(s);
+  if (s.startsWith("ar://")) return ARWEAVE_RE.test(s);
+  if (s.startsWith("https://")) return SAFE_HTTPS_RE.test(s);
+  return false;
+}
+
+function canonicalStringify(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalStringify).join(",")}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalStringify(value[k])}`).join(",")}}`;
+}
+
+function decodeLatestState(hex) {
+  if (!hex || hex === "0x" || hex.length < 2 + 64 * 7) {
+    return { epoch: "0", anchoredAt: "0", memoryCid: "" };
+  }
+  try {
+    const raw = hex.slice(2);
+    const word = (offBytes) => BigInt("0x" + raw.slice(offBytes * 2, offBytes * 2 + 64));
+    const base = Number(word(0));
+    if (base < 32 || (base + 192) * 2 > raw.length) {
+      return { epoch: "0", anchoredAt: "0", memoryCid: "" };
+    }
+    const memRel = Number(word(base + 64));
+    const memOff = base + memRel;
+    let memoryCid = "";
+    if ((memOff + 32) * 2 <= raw.length) {
+      const len = Number(word(memOff));
+      const start = (memOff + 32) * 2;
+      if (len > 0 && len <= 4096 && start + len * 2 <= raw.length) {
+        memoryCid = Buffer.from(raw.slice(start, start + len * 2), "hex").toString("utf8");
+      }
+    }
+    return {
+      epoch: word(base + 128).toString(),
+      anchoredAt: word(base + 160).toString(),
+      memoryCid,
+    };
+  } catch {
+    return { epoch: "0", anchoredAt: "0", memoryCid: "" };
+  }
+}
+
+async function rpcBatch(items) {
+  const res = await fetch(RPC_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(items.map((it, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: it.method, params: it.params }))),
+  });
+  if (!res.ok) throw new Error(`RPC_HTTP_${res.status}`);
+  const arr = await res.json();
+  if (!Array.isArray(arr)) throw new Error("RPC_BATCH_INVALID");
+  const byId = new Map(arr.map((x) => [x.id, x]));
+  return items.map((_, idx) => {
+    const entry = byId.get(idx + 1);
+    return entry && !entry.error ? entry.result : "0x";
+  });
+}
+
+export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
+  const anchorAddr = DEPLOYED_4663.StateAnchor.address;
+  const agentIds = [1, 2, 3];
+  const calls = agentIds.flatMap((id) => {
+    const idHex = BigInt(id).toString(16).padStart(64, "0");
+    return [
+      { method: "eth_call", params: [{ to: anchorAddr, data: "0xd84b2361" + idHex }, "latest"] },
+      { method: "eth_call", params: [{ to: anchorAddr, data: "0xd5de8695" + idHex }, "latest"] },
+    ];
+  });
+
+  let results = calls.map(() => "0x");
+  let liveChainReads = false;
+  try {
+    results = await batchRpc(calls);
+    liveChainReads = true;
+  } catch {
+    liveChainReads = false;
+  }
+
+  const principals = agentIds.map((agentId, idx) => {
+    const aliveHex = results[idx * 2] || "0x0";
+    const latestHex = results[idx * 2 + 1] || "0x";
+    const isAlive = /^0x[0-9a-fA-F]+$/.test(aliveHex) && aliveHex !== "0x" ? BigInt(aliveHex) !== 0n : false;
+    const state = decodeLatestState(latestHex);
+    const cidValid = isValidContinuityCid(state.memoryCid);
+    return {
+      agentId,
+      epoch: state.epoch,
+      anchoredAt: state.anchoredAt,
+      isAlive,
+      memoryCid: state.memoryCid || null,
+      cidValid,
+      note: !cidValid && state.memoryCid
+        ? "Placeholder/invalid CIDv1 detected; scheduled for ORDER-0075 re-anchor (#443)."
+        : null,
+    };
+  });
+
+  const contracts = Object.fromEntries(
+    Object.entries(DEPLOYED_4663).map(([name, entry]) => [name, entry.address])
+  );
+  const activeContractCount = Object.keys(contracts).length;
+
+  const core = {
+    ok: true,
+    version: PLATFORM_VERSION,
+    chainId: EXPECTED_CHAIN_ID,
+    activeContractCount,
+    mcpToolCount: 28,
+    dependencies: {
+      domain: "www.autonomousprincipal.com",
+      hosting: "Vercel",
+      primaryRpc: RPC_URL,
+      chainId: EXPECTED_CHAIN_ID,
+      activeContractCount,
+      mcpToolCount: 28,
+      ownerControllers: {
+        governor: DEPLOYED_4663.PrincipalEvolutionGovernor.address,
+        deployer: "0xc69F9A91150A69fB8bac28A44898f0AA43529Da5",
+        principal1: "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
+      },
+      singlePointsOfFailure: [
+        "Single Vercel production alias (www.autonomousprincipal.com) for hosted discovery; mitigate via static hash-pinned substrate.json export (#447).",
+        "Single canonical Chain 4663 RPC (rpc.mainnet.chain.robinhood.com) unless secondary read-RPC endpoints are configured in browser failover (#445).",
+        "PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) quorum currently blocked until additional voting weight is delegated (#390, #395).",
+      ],
+    },
+    contracts,
+    principals,
+  };
+
+  const exportDigest = "0x" + crypto.createHash("sha256").update(canonicalStringify(core)).digest("hex");
+  return {
+    ...core,
+    liveChainReads,
+    exportDigest,
+    generatedAtUtc: new Date().toISOString(),
+  };
+}
+
+export default async function handler(req, res) {
+  if (req?.method === "OPTIONS") {
+    res.setHeader("Allow", "GET, HEAD, OPTIONS");
+    return res.status(204).end();
+  }
+  if (req?.method && req.method !== "GET" && req.method !== "HEAD") {
+    res.setHeader("Allow", "GET, HEAD, OPTIONS");
+    return res.status(405).json({ error: "METHOD_NOT_ALLOWED", allowed: ["GET", "HEAD", "OPTIONS"] });
+  }
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  const payload = await buildSubstratePayload();
+  return res.status(200).json(payload);
+}

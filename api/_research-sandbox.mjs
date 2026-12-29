@@ -46,6 +46,8 @@ export default async function handler(req, res) {
     researchSandboxRegistry: DEPLOYED_4663.ResearchSandboxRegistry.address,
     strategySealRegistry: DEPLOYED_4663.StrategySealRegistry.address,
     stateAnchor: DEPLOYED_4663.StateAnchor.address,
+    depositSandboxUnsafe: true,
+    depositWarning: "ResearchSandboxRegistry (0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E) currently has no withdrawal/refund path. Do NOT call depositSandbox (0xa06f5174) until ORDER-0075 replaces the contract and strips the selector from signer-worker.mjs.",
     riskBounds: {
       maxDailyDrawdownBps: 300,
       maxSingleAssetBps: 2000,

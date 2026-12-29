@@ -1238,6 +1238,55 @@
           }
         }
       }
+    },
+    "/capital/v1/substrate.json": {
+      "get": {
+        "summary": "Static hash-pinned substrate discovery export, dependency/SPOF map & Principals #1-#3 continuity status",
+        "description": "Read-only dependency/controller map, honest single-point-of-failure disclosure, 43-contract Chain 4663 registry, live Principals #1-#3 StateAnchor continuity & CID validity status, and deterministic SHA-256 exportDigest for offline hash-pinned verification.",
+        "responses": {
+          "200": {
+            "description": "Substrate discovery export JSON with exportDigest",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "version",
+                    "chainId",
+                    "activeContractCount",
+                    "mcpToolCount",
+                    "dependencies",
+                    "contracts",
+                    "principals",
+                    "exportDigest"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "chainId": {
+                      "type": "integer"
+                    },
+                    "activeContractCount": {
+                      "type": "integer"
+                    },
+                    "mcpToolCount": {
+                      "type": "integer"
+                    },
+                    "exportDigest": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

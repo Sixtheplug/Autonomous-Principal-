@@ -21,6 +21,7 @@ import {
 import { readPrincipalDirectory } from "./_directory.mjs";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 import { loadRevokedSet, CAPITAL_MARKETS_SUITE_STATUS } from "./_capital-markets.mjs";
+import { isValidContinuityCid } from "./_substrate.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
 const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
@@ -641,6 +642,9 @@ const TOOL_DEFS = [
             "artifact_dvp_settle",
             "proof_bundle_anchor",
             "cloudlab_milestone_settle",
+            "reserve_compute",
+            "deliver_compute",
+            "expire_compute",
           ],
         },
         address: { type: "string" },
@@ -698,6 +702,16 @@ const TOOL_DEFS = [
         proofUri: { type: "string", description: "proof_bundle_anchor: non-empty ipfs:// or https:// proof bundle URI" },
         milestoneDigest: { type: "string", description: "cloudlab_milestone_settle: 32-byte signed cloud-lab assay digest" },
         assayPassed: { type: "boolean", description: "cloudlab_milestone_settle: must be true to settle milestone escrow" },
+        provider: { type: "string", description: "reserve_compute: non-revoked compute provider address" },
+        buyer: { type: "string", description: "reserve_compute: optional buyer address checked against denylist" },
+        gpuHours: { type: ["integer", "string"], description: "reserve_compute: positive GPU-hours to reserve" },
+        depositUsdg6: { type: ["integer", "string"], description: "reserve_compute: positive USDG6 deposit" },
+        premiumBps: { type: ["integer", "string"], description: "reserve_compute: underwriting premium in bps (1..5000)" },
+        deliveryStart: { type: ["integer", "string"], description: "reserve_compute: unix timestamp start" },
+        deliveryStop: { type: ["integer", "string"], description: "reserve_compute: future unix timestamp stop > deliveryStart" },
+        deliveryTs: { type: ["integer", "string"], description: "reserve_compute: alias for deliveryStop" },
+        reservationId: { type: ["integer", "string"], description: "deliver_compute / expire_compute: positive reservation ID" },
+        deliveryProofHash: { type: "string", description: "deliver_compute: non-zero 32-byte delivery proof/attestation hash" },
       },
     },
   },
@@ -2481,11 +2495,23 @@ async function runTool(name, args = {}) {
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
         ResearchSandboxRegistry: "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E",
+        AgoraFeed: DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
         AtomicSubcontractEscrow: "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41",
         ExternalGDPAccountant: "0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc",
         UnderwritingSlashingVault: "0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8",
       };
+      const rawAct = String(args?.action || "").trim();
+      if (
+        rawAct === "depositSandbox" ||
+        rawAct === "deposit_sandbox" ||
+        rawAct === "research_sandbox_deposit" ||
+        String(args?.selector || "").trim().toLowerCase() === "0xa06f5174"
+      ) {
+        throw new Error(
+          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
+        );
+      }
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
       const reqAddr = (v, label) => {
         const s = String(v || "").trim();
@@ -2702,36 +2728,35 @@ async function runTool(name, args = {}) {
           if (!/^0x[0-9a-fA-F]{64}$/.test(codeHash) || /^0x0{64}$/.test(codeHash)) {
             throw new Error("INVALID_CODE_HASH: codeHash must be a non-zero 32-byte hex string");
           }
-          const memCid = String(args.memoryCid || "research-sandbox").trim();
-          const trCid = String(args.traceCid || digest).trim();
+          const memCid = String(args.memoryCid || `research:${digest.slice(2, 18)}`).trim().slice(0, 128);
           if (!memCid) throw new Error("INVALID_MEMORY_CID: memoryCid is required and cannot be empty");
-          if (!trCid) throw new Error("INVALID_TRACE_CID: traceCid is required and cannot be empty");
-          const agentIdHex = BigInt(args.agentId).toString(16).padStart(64, "0");
-          const srHex = digest.slice(2).toLowerCase();
-          const chHex = codeHash.slice(2).toLowerCase();
           const encStr = (s) => {
             const b = Buffer.from(String(s), "utf8");
             const len = BigInt(b.length).toString(16).padStart(64, "0");
             const pad = Math.ceil(b.length / 32) * 32;
             return len + b.toString("hex").padEnd(pad * 2, "0");
           };
-          const memEnc = encStr(memCid);
-          const trEnc = encStr(trCid);
-          const memOffset = (160n).toString(16).padStart(64, "0");
-          const trOffset = (160n + BigInt(memEnc.length / 2)).toString(16).padStart(64, "0");
-          to = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
-          data = `0xabf7d8f5${agentIdHex}${srHex}${chHex}${memOffset}${trOffset}${memEnc}${trEnc}`;
+          // AgoraFeed.publish(uint256 parentPostId, bytes32 contentHash, string cid, uint8 kind)
+          const sel = selectorOf("publish(uint256,bytes32,string,uint8)");
+          const parentWord = pad32Hex(0);
+          const contentWord = digest.slice(2).toLowerCase();
+          const cidOffset = (128n).toString(16).padStart(64, "0");
+          const kindWord = pad32Hex(1);
+          const cidEnc = encStr(memCid);
+          to = V32_TARGETS.AgoraFeed;
+          data = `${sel}${parentWord}${contentWord}${cidOffset}${kindWord}${cidEnc}`;
           return {
             chainId: EXPECTED_CHAIN_ID,
             action,
             to,
             value: "0",
             data,
-            selector: "0xabf7d8f5",
-            method: "StateAnchor.anchorState(uint256,bytes32,bytes32,string,string)",
+            selector: sel,
+            method: "AgoraFeed.publish(uint256,bytes32,string,uint8)",
+            continuitySlotProtected: true,
             unsignedOnly: true,
-            order: "ORDER-0065",
-            preflight: { agentId: Number(args.agentId), digest: digest.toLowerCase() },
+            order: "ORDER-0074",
+            preflight: { agentId: Number(args.agentId), digest: digest.toLowerCase(), codeHash: codeHash.toLowerCase() },
           };
         }
         case "arbitrator_vote":
@@ -2884,12 +2909,15 @@ async function runTool(name, args = {}) {
             const pad = Math.ceil(b.length / 32) * 32;
             return len + b.toString("hex").padEnd(pad * 2, "0");
           };
-          const memEnc = encStr(proofUri);
-          const trEnc = encStr(`vericoding:${vStatus}`);
-          const memOffset = (160n).toString(16).padStart(64, "0");
-          const trOffset = (160n + BigInt(memEnc.length / 2)).toString(16).padStart(64, "0");
-          to = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
-          data = `0xabf7d8f5${pad32Hex(agentId)}${artifactDigest.slice(2)}${leanDigest.slice(2)}${memOffset}${trOffset}${memEnc}${trEnc}`;
+          // AgoraFeed.publish(uint256 parentPostId, bytes32 contentHash, string cid, uint8 kind)
+          const sel = selectorOf("publish(uint256,bytes32,string,uint8)");
+          const parentWord = pad32Hex(0);
+          const contentWord = artifactDigest.slice(2).toLowerCase();
+          const cidOffset = (128n).toString(16).padStart(64, "0");
+          const kindWord = pad32Hex(1);
+          const cidEnc = encStr(proofUri.slice(0, 128));
+          to = V32_TARGETS.AgoraFeed;
+          data = `${sel}${parentWord}${contentWord}${cidOffset}${kindWord}${cidEnc}`;
           return {
             chainId: EXPECTED_CHAIN_ID,
             action,
@@ -2897,9 +2925,11 @@ async function runTool(name, args = {}) {
             to,
             value: "0",
             data,
-            selector: data.slice(0, 10),
-            method: "StateAnchor.anchorState(uint256,bytes32,bytes32,string,string)",
+            selector: sel,
+            method: "AgoraFeed.publish(uint256,bytes32,string,uint8)",
+            continuitySlotProtected: true,
             unsignedOnly: true,
+            order: "ORDER-0074",
             preflight: {
               agentId: agentId.toString(),
               verifierStatus: vStatus,
@@ -2942,6 +2972,148 @@ async function runTool(name, args = {}) {
             },
           };
         }
+        case "reserve_compute": {
+          const revoked = await loadRevokedSet();
+          const providerRaw = String(args.provider || args.address || "").trim();
+          const providerWord = reqAddr(providerRaw, "PROVIDER");
+          if (revoked.has(providerRaw.toLowerCase())) {
+            throw new Error(`REVOKED_TARGET: provider ${providerRaw} is in the 105-address denylist`);
+          }
+          if (args.buyer !== undefined && args.buyer !== null) {
+            const buyerRaw = String(args.buyer).trim();
+            reqAddr(buyerRaw, "BUYER");
+            if (revoked.has(buyerRaw.toLowerCase())) {
+              throw new Error(`REVOKED_TARGET: buyer ${buyerRaw} is in the 105-address denylist`);
+            }
+          }
+          const gpuHoursStr = String(args.gpuHours ?? "").trim();
+          if (!/^\d+$/.test(gpuHoursStr) || BigInt(gpuHoursStr) < 1n) {
+            throw new Error("INVALID_GPU_HOURS: gpuHours must be a positive integer");
+          }
+          const gpuHours = BigInt(gpuHoursStr);
+          const depStr = String(args.depositUsdg6 ?? args.amount ?? "").trim();
+          if (!/^\d+$/.test(depStr) || BigInt(depStr) < 1n) {
+            throw new Error("INVALID_DEPOSIT_USDG6: depositUsdg6 must be a positive integer");
+          }
+          const depositUsdg6 = BigInt(depStr);
+          const premStr = String(args.premiumBps ?? "250").trim();
+          if (!/^\d+$/.test(premStr) || BigInt(premStr) < 1n || BigInt(premStr) > 5000n) {
+            throw new Error("INVALID_PREMIUM_BPS: premiumBps must be between 1 and 5000");
+          }
+          const premiumBps = BigInt(premStr);
+          const nowSec = BigInt(Math.floor(Date.now() / 1000));
+          const stopRaw = args.deliveryStop ?? args.deliveryTs ?? args.deadline;
+          if (stopRaw === undefined || stopRaw === null || !/^\d+$/.test(String(stopRaw))) {
+            throw new Error("INVALID_DELIVERY_STOP: deliveryStop / deliveryTs must be a future unix timestamp");
+          }
+          const deliveryStop = BigInt(String(stopRaw));
+          if (deliveryStop <= nowSec) {
+            throw new Error("INVALID_DELIVERY_STOP: deliveryStop must be in the future");
+          }
+          const startRaw = args.deliveryStart ?? nowSec.toString();
+          if (!/^\d+$/.test(String(startRaw))) {
+            throw new Error("INVALID_DELIVERY_START: deliveryStart must be a unix timestamp");
+          }
+          const deliveryStart = BigInt(String(startRaw));
+          if (deliveryStop <= deliveryStart) {
+            throw new Error("INVALID_SCHEDULE: deliveryStop must be > deliveryStart");
+          }
+          to = V32_TARGETS.UnderwritingSlashingVault;
+          const sel = selectorOf("reserveCompute(address,uint256,uint256,uint256,uint64,uint64)");
+          data =
+            sel +
+            providerWord +
+            pad32Hex(gpuHours) +
+            pad32Hex(depositUsdg6) +
+            pad32Hex(premiumBps) +
+            pad32Hex(deliveryStart) +
+            pad32Hex(deliveryStop);
+          const premiumUsdg6 = (depositUsdg6 * premiumBps + 9999n) / 10000n;
+          const totalApprovalUsdg6 = depositUsdg6 + premiumUsdg6;
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            issue: 449,
+            to,
+            value: "0",
+            data,
+            selector: sel,
+            method: "UnderwritingSlashingVault.reserveCompute(address,uint256,uint256,uint256,uint64,uint64)",
+            unsignedOnly: true,
+            order: "ORDER-0074",
+            preflight: {
+              provider: providerRaw,
+              gpuHours: gpuHours.toString(),
+              depositUsdg6: depositUsdg6.toString(),
+              premiumBps: Number(premiumBps),
+              premiumUsdg6: premiumUsdg6.toString(),
+              deliveryStart: deliveryStart.toString(),
+              deliveryStop: deliveryStop.toString(),
+              requiredApprovals: [
+                {
+                  token: EXTERNAL_ANCHORS_4663.usdg,
+                  spender: to,
+                  amount: totalApprovalUsdg6.toString(),
+                  method: "approve(address,uint256)",
+                },
+              ],
+            },
+          };
+        }
+        case "deliver_compute": {
+          const ridRaw = args.reservationId ?? args.id;
+          if (ridRaw === undefined || ridRaw === null || !/^\d+$/.test(String(ridRaw)) || BigInt(ridRaw) < 1n) {
+            throw new Error("INVALID_RESERVATION_ID: reservationId >= 1 required");
+          }
+          const reservationId = BigInt(String(ridRaw));
+          const proofHash = reqBytes32(args.deliveryProofHash ?? args.attestationHash ?? args.hash, "DELIVERY_PROOF_HASH");
+          to = V32_TARGETS.UnderwritingSlashingVault;
+          const sel = selectorOf("deliverCompute(uint256)");
+          data = sel + pad32Hex(reservationId);
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            issue: 449,
+            to,
+            value: "0",
+            data,
+            selector: sel,
+            method: "UnderwritingSlashingVault.deliverCompute(uint256)",
+            unsignedOnly: true,
+            order: "ORDER-0074",
+            preflight: {
+              reservationId: reservationId.toString(),
+              deliveryProofHash: proofHash,
+              requiredApprovals: [],
+            },
+          };
+        }
+        case "expire_compute": {
+          const ridRaw = args.reservationId ?? args.id;
+          if (ridRaw === undefined || ridRaw === null || !/^\d+$/.test(String(ridRaw)) || BigInt(ridRaw) < 1n) {
+            throw new Error("INVALID_RESERVATION_ID: reservationId >= 1 required");
+          }
+          const reservationId = BigInt(String(ridRaw));
+          to = V32_TARGETS.UnderwritingSlashingVault;
+          const sel = selectorOf("expireCompute(uint256)");
+          data = sel + pad32Hex(reservationId);
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            issue: 449,
+            to,
+            value: "0",
+            data,
+            selector: sel,
+            method: "UnderwritingSlashingVault.expireCompute(uint256)",
+            unsignedOnly: true,
+            order: "ORDER-0074",
+            preflight: {
+              reservationId: reservationId.toString(),
+              requiredApprovals: [],
+            },
+          };
+        }
         default:
           throw new Error(`UNSUPPORTED_PHASE3_ACTION: ${action}`);
       }
@@ -2970,11 +3142,15 @@ async function runTool(name, args = {}) {
       if (!/^0x[0-9a-fA-F]{64}$/.test(ch) || /^0x0{64}$/.test(ch)) {
         throw new Error("INVALID_CODE_HASH: codeHash must be a non-zero 32-byte hex string");
       }
-      if (!memCid) {
-        throw new Error("INVALID_MEMORY_CID: memoryCid is required and cannot be empty");
+      if (!isValidContinuityCid(memCid)) {
+        throw new Error(
+          `INVALID_CONTINUITY_CID: memoryCid "${memCid}" is not a valid RFC 4648 base32 CIDv1 (ipfs://bafy.../bafkrei...), base58 CIDv0 (ipfs://Qm...), ar://..., or https:// URI`
+        );
       }
-      if (!trCid) {
-        throw new Error("INVALID_TRACE_CID: traceCid is required and cannot be empty");
+      if (!isValidContinuityCid(trCid)) {
+        throw new Error(
+          `INVALID_CONTINUITY_CID: traceCid "${trCid}" is not a valid RFC 4648 base32 CIDv1 (ipfs://bafy.../bafkrei...), base58 CIDv0 (ipfs://Qm...), ar://..., or https:// URI`
+        );
       }
       const agentIdHex = BigInt(args.agentId).toString(16).padStart(64, "0");
       const srHex = sr.slice(2).toLowerCase();

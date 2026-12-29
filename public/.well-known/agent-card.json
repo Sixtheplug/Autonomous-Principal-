@@ -271,8 +271,8 @@
     "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
-  "browserTestSuite": "136/136 Pass",
-  "osTestSuite": "165/165 Pass",
+  "browserTestSuite": "140/140 Pass",
+  "osTestSuite": "167/167 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",
