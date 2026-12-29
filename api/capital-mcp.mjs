@@ -2878,16 +2878,18 @@ async function runTool(name, args = {}) {
           if (!proofUri || (!proofUri.startsWith("ipfs://") && !proofUri.startsWith("https://"))) {
             throw new Error("INVALID_PROOF_URI: expected ipfs:// or https:// URI");
           }
+          const encStr = (s) => {
+            const b = Buffer.from(String(s), "utf8");
+            const len = BigInt(b.length).toString(16).padStart(64, "0");
+            const pad = Math.ceil(b.length / 32) * 32;
+            return len + b.toString("hex").padEnd(pad * 2, "0");
+          };
+          const memEnc = encStr(proofUri);
+          const trEnc = encStr(`vericoding:${vStatus}`);
+          const memOffset = (160n).toString(16).padStart(64, "0");
+          const trOffset = (160n + BigInt(memEnc.length / 2)).toString(16).padStart(64, "0");
           to = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
-          data =
-            selectorOf("anchorState(uint256,bytes32,bytes32,string,string)") +
-            encodeAbiArgs(["uint256", "bytes32", "bytes32", "string", "string"], [
-              agentId.toString(),
-              artifactDigest,
-              leanDigest,
-              proofUri,
-              `vericoding:${vStatus}`,
-            ]);
+          data = `0xabf7d8f5${pad32Hex(agentId)}${artifactDigest.slice(2)}${leanDigest.slice(2)}${memOffset}${trOffset}${memEnc}${trEnc}`;
           return {
             chainId: EXPECTED_CHAIN_ID,
             action,
