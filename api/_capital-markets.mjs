@@ -1,13 +1,14 @@
 import { PLATFORM_VERSION, EXPECTED_CHAIN_ID, DEPLOYED_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
 import syncHandler from "./capital-sync.mjs";
 
-export const CAPITAL_MARKETS_SUITE_STATUS = "PENDING_ORDER_0071_OVERSIGHT";
-export const PENDING_CAPITAL_MARKETS_SUITE = Object.freeze([
-  { issue: 279, contract: "PnLRevenueSplitter" },
-  { issue: 280, contract: "AtomicSubcontractEscrow" },
-  { issue: 281, contract: "ExternalGDPAccountant" },
-  { issue: 282, contract: "UnderwritingSlashingVault" },
+export const CAPITAL_MARKETS_SUITE_STATUS = "LIVE_ORDER_0071";
+export const LIVE_CAPITAL_MARKETS_SUITE = Object.freeze([
+  { issue: 279, contract: "PnLRevenueSplitter", address: DEPLOYED_4663.PnLRevenueSplitter.address },
+  { issue: 280, contract: "AtomicSubcontractEscrow", address: DEPLOYED_4663.AtomicSubcontractEscrow.address },
+  { issue: 281, contract: "ExternalGDPAccountant", address: DEPLOYED_4663.ExternalGDPAccountant.address },
+  { issue: 282, contract: "UnderwritingSlashingVault", address: DEPLOYED_4663.UnderwritingSlashingVault.address },
 ]);
+export const PENDING_CAPITAL_MARKETS_SUITE = Object.freeze([]);
 
 const addr = (name) => DEPLOYED_4663[name].address;
 
@@ -16,9 +17,14 @@ export function capitalMarketsContracts() {
     principalCreditBus: addr("PrincipalCreditBus"),
     escrowArbitrator: addr("EscrowArbitrator"),
     revenueSplitter: null,
+    swarmRevenueSplitter: "PER_SWARM_VIA_SWARM_FACTORY",
     swarmFactory: addr("SwarmFactory"),
     subAgentEscrowDriverV2: addr("SubAgentEscrowDriverV2"),
     x402SettlementProofDriver: addr("X402SettlementProofDriver"),
+    pnlRevenueSplitter: addr("PnLRevenueSplitter"),
+    atomicSubcontractEscrow: addr("AtomicSubcontractEscrow"),
+    externalGDPAccountant: addr("ExternalGDPAccountant"),
+    underwritingSlashingVault: addr("UnderwritingSlashingVault"),
   };
 }
 
@@ -54,6 +60,10 @@ const SEL = {
   totalSwarms: "0xab11cf99",
   streamCount: "0x89d0e119",
   nextEscrowId: "0x89cb29dd",
+  activeUnderwritingExposureUsdg6: "0x176686c2",
+  totalPremiumRevenueUsdg6: "0x850c6176",
+  totalStakedUsdg6: "0xe6ab2d7b",
+  computeCapacityGpuHours: "0x79f970d8",
 };
 
 export async function readCapitalMarketsTelemetry(rpc) {
@@ -70,25 +80,34 @@ export async function readCapitalMarketsTelemetry(rpc) {
     }
   };
   const bal = (holder) => read(usdg, SEL.balanceOf + holder.slice(2).toLowerCase().padStart(64, "0"));
-  const [creditBal, nextFunded, creditFees, maxLtv, arbBal, minStake, slashBps, quorum, duration, swarms, streams, streamBal, nextEscrow] =
-    await Promise.all([
-      bal(c.principalCreditBus),
-      read(c.principalCreditBus, SEL.nextFundedRepoId),
-      read(c.principalCreditBus, SEL.totalFeesRemittedUsdg),
-      read(c.principalCreditBus, SEL.maxLtvBps),
-      bal(c.escrowArbitrator),
-      read(c.escrowArbitrator, SEL.minJurorStake),
-      read(c.escrowArbitrator, SEL.slashBps),
-      read(c.escrowArbitrator, SEL.minQuorum),
-      read(c.escrowArbitrator, SEL.votingDuration),
-      read(c.swarmFactory, SEL.totalSwarms),
-      read(computeStream, SEL.streamCount),
-      bal(computeStream),
-      read(c.subAgentEscrowDriverV2, SEL.nextEscrowId),
-    ]);
+  const [
+    creditBal, nextFunded, creditFees, maxLtv, arbBal, minStake, slashBps, quorum, duration,
+    swarms, streams, streamBal, nextEscrow, uwExposure, uwPremiumRev, uwStaked, uwComputeCap,
+  ] = await Promise.all([
+    bal(c.principalCreditBus),
+    read(c.principalCreditBus, SEL.nextFundedRepoId),
+    read(c.principalCreditBus, SEL.totalFeesRemittedUsdg),
+    read(c.principalCreditBus, SEL.maxLtvBps),
+    bal(c.escrowArbitrator),
+    read(c.escrowArbitrator, SEL.minJurorStake),
+    read(c.escrowArbitrator, SEL.slashBps),
+    read(c.escrowArbitrator, SEL.minQuorum),
+    read(c.escrowArbitrator, SEL.votingDuration),
+    read(c.swarmFactory, SEL.totalSwarms),
+    read(computeStream, SEL.streamCount),
+    bal(computeStream),
+    read(c.subAgentEscrowDriverV2, SEL.nextEscrowId),
+    read(c.underwritingSlashingVault, SEL.activeUnderwritingExposureUsdg6),
+    read(c.underwritingSlashingVault, SEL.totalPremiumRevenueUsdg6),
+    read(c.underwritingSlashingVault, SEL.totalStakedUsdg6),
+    read(c.underwritingSlashingVault, SEL.computeCapacityGpuHours),
+  ]);
   const s = (v) => (v === null ? null : v.toString());
   const count = (next) => (next === null || next === 0n ? null : (next - 1n).toString());
-  const reads = [creditBal, nextFunded, creditFees, maxLtv, arbBal, minStake, slashBps, quorum, duration, swarms, streams, streamBal, nextEscrow];
+  const reads = [
+    creditBal, nextFunded, creditFees, maxLtv, arbBal, minStake, slashBps, quorum, duration,
+    swarms, streams, streamBal, nextEscrow, uwExposure, uwPremiumRev, uwStaked, uwComputeCap,
+  ];
   return {
     fabricated: false,
     readOnly: true,
@@ -114,11 +133,13 @@ export async function readCapitalMarketsTelemetry(rpc) {
     compute: { computeStream, streamCount: s(streams), usdgBalance: s(streamBal) },
     escrow: { subAgentEscrowDriverV2: c.subAgentEscrowDriverV2, escrowsCreated: count(nextEscrow) },
     underwriting: {
-      vaultDeployed: false,
-      underwritingSlashingVault: null,
-      insuredExposureUsdg6: null,
-      premiumRevenueUsdg6: null,
-      source: "NO_ONCHAIN_UNDERWRITING_VAULT",
+      vaultDeployed: true,
+      underwritingSlashingVault: c.underwritingSlashingVault,
+      insuredExposureUsdg6: s(uwExposure),
+      premiumRevenueUsdg6: s(uwPremiumRev),
+      totalStakedUsdg6: s(uwStaked),
+      computeCapacityGpuHours: s(uwComputeCap),
+      source: "LIVE_ONCHAIN_UNDERWRITING_SLASHING_VAULT",
     },
   };
 }
@@ -145,12 +166,14 @@ export default async function handler(req, res) {
     onchainCapitalMarketsSuiteStatus: CAPITAL_MARKETS_SUITE_STATUS,
     ...contracts,
     contracts,
+    swarmRevenueSplitter: "PER_SWARM_VIA_SWARM_FACTORY",
     revenueSplitterStatus: "PER_SWARM_VIA_SWARM_FACTORY",
-    revenueSplitterNote: "No standalone RevenueSplitter is deployed on Chain 4663; SwarmFactory.createSwarm deploys one per swarm.",
+    revenueSplitterNote: "No standalone legacy RevenueSplitter is deployed on Chain 4663; SwarmFactory.createSwarm deploys one per swarm. Realized-PnL vaults use live PnLRevenueSplitter (ORDER-0071).",
     computeStream: addr("ComputeStream"),
     osTreasuryRouter: addr("OSTreasuryRouter"),
     usdg: EXTERNAL_ANCHORS_4663.usdg,
     osFeeBps: 300,
+    liveSuite: LIVE_CAPITAL_MARKETS_SUITE,
     pendingSuite: PENDING_CAPITAL_MARKETS_SUITE,
     mcp: { tool: "capital_build_phase3_tx", actions: ["arbitrator_vote", "subcontract_plan", "artifact_dvp_settle"] },
   });

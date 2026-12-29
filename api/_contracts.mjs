@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "154/154 Pass";
-export const BROWSER_TEST_SUITE = "125/125 Pass";
+export const OS_TEST_SUITE = "160/160 Pass";
+export const BROWSER_TEST_SUITE = "126/126 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -85,6 +85,11 @@ export const DEPLOYED_4663 = {
   ComputeStream: { phase: "v3.2-order-0045-sidecar", address: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861", txHash: "0x7034778eb2e565d4844fe0c3aad42c75cfcb016077943978ad79e890c7c523fc", blockNumber: 147363791, gasUsed: "639064", bytes: 2686, capPct: 2.7 },
   // ORDER-0069 cutover: ResearchSandboxRegistry with MIN_MARGIN_BPS=25
   ResearchSandboxRegistry: { phase: "v3.2-order-0069", address: "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E", txHash: "0x4600f9122e7a3e3849ea8d363d93de69c6c13904012fdb429c5abb7fb24d4068", blockNumber: 148656765, gasUsed: "1675005", bytes: 7321, capPct: 7.4 },
+  // ORDER-0071 cutover: 4 Day-1 quorum-safe Capital Markets Suite contracts (39 -> 43 active contracts)
+  PnLRevenueSplitter: { phase: "v3.2-order-0071", address: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14", txHash: "0x9758aea635d34126c020a219785926f6efdd9773f23c952c28a8525d3d392c73", blockNumber: 149176380, gasUsed: "1730765", bytes: 7631, capPct: 7.8 },
+  AtomicSubcontractEscrow: { phase: "v3.2-order-0071", address: "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41", txHash: "0xaaa9f33404ffd2c51f6d760f932b6e352319d04e9426fe88b706b0f6df024724", blockNumber: 149176289, gasUsed: "1456253", bytes: 6362, capPct: 6.5 },
+  ExternalGDPAccountant: { phase: "v3.2-order-0071", address: "0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc", txHash: "0xb22d1bb265168bc6349991392d0debf1ee563413482e72299bb5d2b284d24123", blockNumber: 149176336, gasUsed: "713111", bytes: 3031, capPct: 3.1 },
+  UnderwritingSlashingVault: { phase: "v3.2-order-0071", address: "0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8", txHash: "0x05841c63e8c6ac0bf79691e4c1af86a6c1763fed1282e1ff9e404c4924fb0daf", blockNumber: 149176245, gasUsed: "2824234", bytes: 12071, capPct: 12.3 },
 };
 
 export const REVENUE_GATE_CONFIG = {

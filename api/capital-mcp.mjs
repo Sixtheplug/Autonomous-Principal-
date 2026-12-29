@@ -2473,6 +2473,10 @@ async function runTool(name, args = {}) {
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
         ResearchSandboxRegistry: "0xB9b03F7CE485640D78185D57101A6BE8A37A8A3E",
+        PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
+        AtomicSubcontractEscrow: "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41",
+        ExternalGDPAccountant: "0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc",
+        UnderwritingSlashingVault: "0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8",
       };
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
       const reqAddr = (v, label) => {
