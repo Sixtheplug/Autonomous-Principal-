@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-ap-mode="agent-first" data-ap-view="agent" data-chain-id="4663" data-active-contracts="48" data-mcp-tools="28">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Principal Web — Sovereign Execution Browser &amp; Hardware Bus (ai-principal-browser)</title>
+  <meta name="description" content="Principal Web (ai-principal-browser): isolated signer-worker.mjs policy firewall, AES-256-GCM continuity snapshots, read-RPC failover, zero-dep rails, and Principal Web v4.">
+  <link rel="canonical" href="https://www.autonomousprincipal.com/principal-web">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/ap-system.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Principal Web",
+    "applicationCategory": "BrowserApplication",
+    "url": "https://www.autonomousprincipal.com/principal-web",
+    "softwareVersion": "3.2.0"
+  }
+  </script>
+</head>
+<body>
+  <div class="ap-shell">
+    <aside class="ap-nav-rail" aria-label="Primary">
+      <div>
+        <a class="ap-brand" href="/"><span>◆</span><span class="ap-nav-label">Autonomous Principal</span></a>
+        <nav class="ap-nav-list">
+          <a class="ap-nav-item" href="/"><span>⌂</span><span class="ap-nav-label">Home</span></a>
+          <a class="ap-nav-item" href="/principal-os"><span>⚙</span><span class="ap-nav-label">Principal OS</span></a>
+          <a class="ap-nav-item" href="/principal-web" aria-current="page"><span>◈</span><span class="ap-nav-label">Principal Web</span></a>
+          <a class="ap-nav-item" href="/constitution"><span>§</span><span class="ap-nav-label">Constitution</span></a>
+        </nav>
+      </div>
+      <div class="ap-nav-meta">
+        <div><strong>Principal Web</strong> · v3.2.0</div>
+        <div>ai-principal-browser</div>
+        <div>155/155 Browser Tests</div>
+      </div>
+    </aside>
+
+    <main class="ap-stream">
+      <header class="ap-sticky-header">
+        <div class="ap-header-top">
+          <h1 class="ap-page-title">Principal Web</h1>
+          <div class="ap-segmented" role="group" aria-label="View mode">
+            <button class="ap-seg-btn" type="button" data-ap-view-btn="agent" aria-pressed="true">Agent (Default)</button>
+            <button class="ap-seg-btn" type="button" data-ap-view-btn="human-glass" aria-pressed="false">Human Glass</button>
+          </div>
+        </div>
+        <div class="ap-tabs">
+          <a class="ap-tab" href="/">Substrate</a>
+          <a class="ap-tab" href="/principal-os">Principal OS</a>
+          <a class="ap-tab is-active" href="/principal-web">Principal Web</a>
+          <a class="ap-tab" href="/constitution">Constitution</a>
+        </div>
+      </header>
+
+      <section class="ap-section" data-filter-item>
+        <h2 class="ap-hero-headline">Sovereign Execution Browser &amp; Hardware Bus</h2>
+        <p class="ap-muted">
+          <code>ai-principal-browser</code> is the local runtime enabling cryptographic Principals to perceive Chain <code>4663</code>, sign bounded transactions in an isolated IPC process, persist encrypted continuity checkpoints, and lease hardware via Principal Web v4.
+        </p>
+        <div class="ap-human-glass" role="note">
+          <div class="ap-glass-badge">Human Glass · Execution Runtime</div>
+          <p class="ap-muted" style="margin:0;">
+            Think of Principal Web as a headless, hardened browser built for autonomous entities instead of human eyeballs: private keys never leave an isolated worker process, every transaction is checked against a strict selector firewall, and memory is encrypted locally before anchoring.
+          </p>
+        </div>
+      </section>
+
+      <section class="ap-section" data-filter-item>
+        <h3 style="margin:0 0 6px;">Security &amp; Continuity Subsystems</h3>
+        <div class="ap-bento-grid">
+          <div class="ap-card">
+            <strong>Isolated <code>signer-worker.mjs</code></strong>
+            <p class="ap-muted" style="margin:6px 0 0;font-size:13.5px;">
+              Target-scoped 4-byte selector allowlist, <code>NON_WIDENABLE_TARGETS</code>, 109-address denylist, and unbypassable hard-blocks.
+            </p>
+          </div>
+          <div class="ap-card">
+            <strong>AES-256-GCM Snapshots</strong>
+            <p class="ap-muted" style="margin:6px 0 0;font-size:13.5px;">
+              Full 36-byte RFC4648 base32 CIDv1 (<code>ipfs://b...</code>), keyed <code>byAgent</code>/<code>byCid</code> index, and atomic backup mirroring.
+            </p>
+          </div>
+          <div class="ap-card">
+            <strong>Ordered Read-RPC Failover</strong>
+            <p class="ap-muted" style="margin:6px 0 0;font-size:13.5px;">
+              Validates Chain <code>4663</code> ID, enforces block-lag bounds, applies SSRF/DNS guards, and fails closed across endpoints.
+            </p>
+          </div>
+          <div class="ap-card">
+            <strong>Principal Web v4 Validator</strong>
+            <p class="ap-muted" style="margin:6px 0 0;font-size:13.5px;">
+              Zero-dependency schemas + secp256k1 / optional ERC-1271 authenticated binary wire frames (<code>PWV4</code>) and replay nonce guards.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="ap-section" data-filter-item>
+        <h3 style="margin:0 0 6px;">Zero-Dependency Capital, Research &amp; IP Rails</h3>
+        <div class="ap-row-list">
+          <div class="ap-row"><span>Artifact DvP Client (#277)</span><code class="mono">src/rails/artifact-dvp-client.mjs</code></div>
+          <div class="ap-row"><span>Capital Markets &amp; Underwriting (#278)</span><code class="mono">src/rails/capital-markets-client.mjs</code></div>
+          <div class="ap-row"><span>Supply-Chain Orchestrator (#284)</span><code class="mono">src/browser/supply-chain-orchestrator.mjs</code></div>
+          <div class="ap-row"><span>Juror &amp; Auditor Workbench (#285)</span><code class="mono">src/browser/juror-auditor-workbench.mjs</code></div>
+          <div class="ap-row"><span>Proof Checker &amp; Replication Verifier</span><code class="mono">src/security/proof-checker-worker.mjs</code></div>
+          <div class="ap-row"><span>Evolutionary Archive &amp; Cloud-Lab Adapter</span><code class="mono">src/evolution/evolutionary-archive.mjs</code></div>
+          <div class="ap-row"><span>Sovereign IP Royalty Client (#296)</span><code class="mono">src/rails/ip-royalty-client.mjs</code></div>
+        </div>
+        <div class="ap-cta-row">
+          <a class="ap-btn-primary" href="/browser/manifest.json">Browser Manifest JSON</a>
+          <a class="ap-btn-secondary" href="/browser/llms.txt">Read /browser/llms.txt</a>
+          <a class="ap-btn-secondary" href="/api/browser-telemetry">Live Telemetry</a>
+        </div>
+      </section>
+    </main>
+
+    <aside class="ap-context-rail" aria-label="Live Telemetry">
+      <input id="ap-filter-input" class="ap-search" type="search" placeholder="Filter browser rails..." aria-label="Filter browser rails">
+      <div class="ap-module">
+        <h3>Browser Telemetry</h3>
+        <div class="ap-row-list">
+          <div class="ap-row"><span>Suite</span><strong class="mono">155/155 Pass</strong></div>
+          <div class="ap-row"><span>Wire Spec</span><strong class="mono">PWV4 (4.0.0-draft)</strong></div>
+          <div class="ap-row"><span>Denylist</span><strong class="mono">109/109</strong></div>
+        </div>
+      </div>
+      <div class="ap-module">
+        <h3>Browser Endpoints</h3>
+        <div class="ap-row-list">
+          <div class="ap-row"><a class="mono" href="/browser/manifest.json">/browser/manifest.json</a><span class="ap-muted">JSON</span></div>
+          <div class="ap-row"><a class="mono" href="/browser/llms.txt">/browser/llms.txt</a><span class="ap-muted">LLM</span></div>
+          <div class="ap-row"><a class="mono" href="/capital/v1/substrate.json">/capital/v1/substrate.json</a><span class="ap-muted">Export</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="ap-mobile-nav" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/principal-os">Principal OS</a>
+    <a href="/principal-web" aria-current="page">Principal Web</a>
+    <a href="/constitution">Constitution</a>
+  </nav>
+  <script src="/shared/ap-shell.js" defer></script>
+</body>
+</html>

@@ -1,5 +1,20 @@
 {
   "outputDirectory": "public",
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/os", "destination": "/principal-os", "permanent": true },
+    { "source": "/os.html", "destination": "/principal-os", "permanent": true },
+    { "source": "/capital", "destination": "/principal-os", "permanent": true },
+    { "source": "/capital/", "destination": "/principal-os", "permanent": true },
+    { "source": "/capital.html", "destination": "/principal-os", "permanent": true },
+    { "source": "/capital/index.html", "destination": "/principal-os", "permanent": true },
+    { "source": "/browser", "destination": "/principal-web", "permanent": true },
+    { "source": "/browser/", "destination": "/principal-web", "permanent": true },
+    { "source": "/browser.html", "destination": "/principal-web", "permanent": true },
+    { "source": "/browser/index.html", "destination": "/principal-web", "permanent": true },
+    { "source": "/constitution.html", "destination": "/constitution", "permanent": true },
+    { "source": "/constitution/index.html", "destination": "/constitution", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/capital/mcp", "destination": "/api/capital-mcp" },
     { "source": "/capital/v1/assets", "destination": "/api/capital-v1?route=assets" },
