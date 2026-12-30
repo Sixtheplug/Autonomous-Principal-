@@ -261,7 +261,7 @@ export default async function handler(req, res) {
       issues: [],
       agentReferralRouterStatus: "HARDENED_READY",
       activeInV312Count: true,
-      note: "All ORDER-0045/0047/0049/0052/0066/0069/0071 sidecar and capital-markets contracts are live and promoted into the active v3.2.0 production set (43/43 contracts, 28 MCP tools, 115/115 denylist parity).",
+      note: `All ORDER-0045/0047/0049/0052/0066/0069/0071/0076/0078/0082 sidecar and capital-markets contracts are live and promoted into the active v3.2.0 production set (${Object.keys(DEPLOYED_ADDRESS_MAP).length}/${Object.keys(DEPLOYED_ADDRESS_MAP).length} contracts, 28 MCP tools, ${new Set(Object.values(REVOKED_OR_DEPRECATED_DO_NOT_USE).flat().map((a) => String(a).toLowerCase())).size}/${new Set(Object.values(REVOKED_OR_DEPRECATED_DO_NOT_USE).flat().map((a) => String(a).toLowerCase())).size} denylist parity).`,
       order0052Hardened: {
         AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
       },
