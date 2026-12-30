@@ -136,6 +136,8 @@ export default async function handler(req, res) {
     const balCall = (addr) => `0x70a08231${addr.toLowerCase().replace(/^0x/, "").padStart(64, "0")}`;
     const padId = (id) => BigInt(id).toString(16).padStart(64, "0");
 
+    const capitalMarketsAndUnderwriting = await readCapitalMarketsTelemetry(rpcCall);
+
     const [
       chainIdHex,
       arbBlockHex,
@@ -533,8 +535,6 @@ export default async function handler(req, res) {
       washCirculationUsdg6: washCirculationUsdg6.toString(),
       civilizationGdpUsdg6: (externalInflowUsdg6 - externalOutflowUsdg6).toString(),
     };
-
-    const capitalMarketsAndUnderwriting = await readCapitalMarketsTelemetry(rpcCall);
 
     const payload = {
       version: PLATFORM_VERSION,
