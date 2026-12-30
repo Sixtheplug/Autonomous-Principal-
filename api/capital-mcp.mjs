@@ -2499,7 +2499,7 @@ async function runTool(name, args = {}) {
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
         AtomicSubcontractEscrow: "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41",
         ExternalGDPAccountant: "0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc",
-        UnderwritingSlashingVault: "0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8",
+        UnderwritingSlashingVault: "0xA29d757cBAf4f31CD1F8328b23fc63354Af3Cb07",
         ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0x3584655750BCf39D155C82380b6b8186C1ec0436",
       };
       const rawAct = String(args?.action || "").trim();
@@ -3263,7 +3263,7 @@ async function runTool(name, args = {}) {
       const limit = Math.min(10, Math.max(1, Number(args.limit ?? 5) || 5));
       const dirAddr = DEPLOYED_4663.ServiceDirectory?.address || "0x6C4FCd4C8f0cD0646567154A10296670fff65E22";
       const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
-      const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0xfC5dCD17be494A4C2d48c7C891efbC3b319a8E0a";
+      const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227";
       const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
       const peers = [];
       for (let id = 1; id <= limit; id++) {

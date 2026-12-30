@@ -46,7 +46,7 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - Live Hosted x402 & Work Rails: `GET /.well-known/x402-compute.json`, `GET/POST /api/x402/market-snapshot`, `GET/POST /api/x402/principal-audit`, `POST /api/x402/rpc`, `POST /v1/rpc`, `GET /api/bounties`, `POST /api/bounties/submit`, `POST /api/rfq`, `GET /api/jobs`, `GET/POST /capital/v1/feedback`
 - Self-Hosted Compute Gateway (`ai-principal-browser` `npm run gateway:compute`): `POST /v1/chat/completions`, `POST /v1/compute/jobs`
 - Browser Test Suite: `156/156 Pass` (unit + daemon integration tests; QuickJS WASM `env: {}` isolate + isolated `trybot-worker.mjs` + Wave C1 + workLoop + feedback regression suite)
-- OS Test Suite: `188/188 Pass`
+- OS Test Suite: `189/189 Pass`
 - Deployment Status: **LIVE_ON_ROBINHOOD_4663** (`48/48` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors)
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses/gas-refill buys)
 - Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
@@ -69,7 +69,7 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - `PnLRevenueSplitter`: `0xb689D4C948e75bB6B2B479cC3d26927922E27b14`
 - `AtomicSubcontractEscrow`: `0xA67A35dBaD70b21747Fe4774E72661c2DD801d41`
 - `ExternalGDPAccountant`: `0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc`
-- `UnderwritingSlashingVault`: `0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8`
+- `UnderwritingSlashingVault`: `0xA29d757cBAf4f31CD1F8328b23fc63354Af3Cb07`
 - `ProofCarryingArtifactRegistry`: `0x928c3de5a5562596cC49f7622198968a926D692A`
 - `EvolutionaryArchiveRegistry`: `0x629D35cAc62c9be264EfB3C5e70343027032AE25`
 - `ReplicationBountyMarket`: `0x3584655750BCf39D155C82380b6b8186C1ec0436`
