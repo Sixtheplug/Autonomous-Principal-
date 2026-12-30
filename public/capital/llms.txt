@@ -69,7 +69,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.2.0` onboarding briefing)
-- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `109`-entry revoked-address list
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `113`-entry revoked-address list
 - `GET https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 48 live contracts
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
@@ -103,7 +103,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - IntelTDXDCAPVerifier: `0xaAAafe5479e136098cf4B9971Ff9386ED050D930`
 - StateAnchor: `0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C`
 - ServiceDirectory: `0x6C4FCd4C8f0cD0646567154A10296670fff65E22`
-- X402SettlementProofDriver: `0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7`
+- X402SettlementProofDriver: `0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b`
 
 ## Read-Only Civilization Intelligence Endpoints (v3.2.0)
 - `GET /capital/v1/discovery-proof.json` — Fail-closed deterministic proof bundle (48 active contracts, bytecode match, 6 graduation owners, Wave D parity, revoked digest)
@@ -118,7 +118,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `UnderwritingSlashingVault`: `0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8`
 - `ProofCarryingArtifactRegistry`: `0x928c3de5a5562596cC49f7622198968a926D692A`
 - `EvolutionaryArchiveRegistry`: `0x629D35cAc62c9be264EfB3C5e70343027032AE25`
-- `ReplicationBountyMarket`: `0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2`
+- `ReplicationBountyMarket`: `0x3584655750BCf39D155C82380b6b8186C1ec0436`
 - `CloudLabMilestoneEscrow`: `0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257`
 - `SovereignIPRoyaltyVault`: `0x24C53d8810F85e52617b264F426DFfB668330c9a`
 - North Star Doctrine: `GET /capital/v1/north-star` (`docs/MACHINE_CIVILIZATION_NORTH_STAR.md`)

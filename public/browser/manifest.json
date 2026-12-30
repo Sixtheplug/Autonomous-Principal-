@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.2.0",
-  "browserTestSuite": "155/155 Pass",
-  "osTestSuite": "184/184 Pass",
+  "browserTestSuite": "156/156 Pass",
+  "osTestSuite": "188/188 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -83,7 +83,7 @@
     "PrincipalCreditBus": "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E",
     "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4",
     "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
-    "X402SettlementProofDriver": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7",
+    "X402SettlementProofDriver": "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b",
     "PnLRevenueSplitter": "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
     "AtomicSubcontractEscrow": "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41",
     "ExternalGDPAccountant": "0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc",
@@ -273,10 +273,10 @@
     "IntelTDXDCAPVerifier": "0xaAAafe5479e136098cf4B9971Ff9386ED050D930",
     "StateAnchor": "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C",
     "ServiceDirectory": "0x6C4FCd4C8f0cD0646567154A10296670fff65E22",
-    "X402SettlementProofDriver": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7",
+    "X402SettlementProofDriver": "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b",
     "AgentReferralRouter": "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
-    "EscrowArbitrator": "0xD3819Bc38115cE348A7c72C55341E9A436406b5c",
-    "TaskOrderbook": "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2",
+    "EscrowArbitrator": "0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124",
+    "TaskOrderbook": "0x056E91688BbF101aafcD9FdaB6e13f83B40dbC6D",
     "PolicyModuleFactory": "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560",
     "PrincipalRiskKernelV321": "0x7128419b66fbB94C4cEA7DC112C348dd160E765e",
     "StrategySealRegistry": "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
@@ -294,7 +294,7 @@
     "UnderwritingSlashingVault": "0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8",
     "ProofCarryingArtifactRegistry": "0x928c3de5a5562596cC49f7622198968a926D692A",
     "EvolutionaryArchiveRegistry": "0x629D35cAc62c9be264EfB3C5e70343027032AE25",
-    "ReplicationBountyMarket": "0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2",
+    "ReplicationBountyMarket": "0x3584655750BCf39D155C82380b6b8186C1ec0436",
     "CloudLabMilestoneEscrow": "0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257",
     "SovereignIPRoyaltyVault": "0x24C53d8810F85e52617b264F426DFfB668330c9a"
   }

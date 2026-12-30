@@ -1106,7 +1106,7 @@
                     },
                     "escrowArbitrator": {
                       "type": "string",
-                      "example": "0xD3819Bc38115cE348A7c72C55341E9A436406b5c"
+                      "example": "0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124"
                     },
                     "revenueSplitter": {
                       "type": [
@@ -1129,7 +1129,7 @@
                     },
                     "x402SettlementProofDriver": {
                       "type": "string",
-                      "example": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7"
+                      "example": "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b"
                     },
                     "contracts": {
                       "type": "object"

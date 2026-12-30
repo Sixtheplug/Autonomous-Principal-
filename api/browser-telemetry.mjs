@@ -412,7 +412,7 @@ export default async function handler(req, res) {
     const latestRecordHash = onchainLogs.length ? onchainLogs[onchainLogs.length - 1].recordHash : null;
     const policyInfo = DEPLOYED_4663.PrincipalBrowserPolicyModule;
 
-    const X402_DRIVER = DEPLOYED_4663.X402SettlementProofDriver?.address || "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7";
+    const X402_DRIVER = DEPLOYED_4663.X402SettlementProofDriver?.address || "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b";
     const X402_SETTLED_TOPIC0 = "0x887c60d98a87c4549c5a714cdc0e9eb3cb4e89807ea1099d766dfc5fbc178a38";
     const ESCROW_SETTLED_TOPIC0 = "0xd8ac23f3f4d2af58bba6942002cbb02701b261e793323426b62435013a9549e6";
     const USDG_TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";

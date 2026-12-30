@@ -16560,7 +16560,7 @@
       ]
     },
     "X402SettlementProofDriver": {
-      "address": "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7",
+      "address": "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b",
       "phase": "v3.1.1",
       "deployedBytes": 2010,
       "abi": [
@@ -16731,6 +16731,45 @@
         {
           "inputs": [
             {
+              "internalType": "address",
+              "name": "payer",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "provider",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "grossAmountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "resourceHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint256",
+              "name": "nonce",
+              "type": "uint256"
+            }
+          ],
+          "name": "computeProofIdWithNonce",
+          "outputs": [
+            {
+              "internalType": "bytes32",
+              "name": "",
+              "type": "bytes32"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "bytes32",
               "name": "proofId",
               "type": "bytes32"
@@ -16774,6 +16813,25 @@
           "inputs": [
             {
               "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "payerNonces",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
               "name": "provider",
               "type": "address"
             },
@@ -16789,6 +16847,40 @@
             }
           ],
           "name": "settleX402Payment",
+          "outputs": [
+            {
+              "internalType": "bytes32",
+              "name": "proofId",
+              "type": "bytes32"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "provider",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "grossAmountUsdg6",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "resourceHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint256",
+              "name": "nonce",
+              "type": "uint256"
+            }
+          ],
+          "name": "settleX402PaymentWithNonce",
           "outputs": [
             {
               "internalType": "bytes32",
@@ -17314,7 +17406,7 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0xD3819Bc38115cE348A7c72C55341E9A436406b5c",
+      "address": "0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 3891,
       "abi": [
@@ -17927,7 +18019,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2",
+      "address": "0x056E91688BbF101aafcD9FdaB6e13f83B40dbC6D",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 3714,
       "abi": [
@@ -18247,6 +18339,25 @@
           "name": "dispute",
           "outputs": [],
           "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "disputedAt",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
           "type": "function"
         },
         {
@@ -30219,7 +30330,7 @@
     },
     "ReplicationBountyMarket": {
       "name": "ReplicationBountyMarket",
-      "address": "0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2",
+      "address": "0x3584655750BCf39D155C82380b6b8186C1ec0436",
       "phase": "v3.2-order-0076",
       "deployedBytes": 3373,
       "abi": [
@@ -32109,7 +32220,7 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0xD3819Bc38115cE348A7c72C55341E9A436406b5c",
+      "address": "0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 3891,
       "status": "HARDENED_READY",
@@ -32168,6 +32279,11 @@
         {
           "inputs": [],
           "name": "OrderbookAlreadyBound",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "QuorumAlreadyMet",
           "type": "error"
         },
         {
@@ -32385,6 +32501,19 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "taskId",
+              "type": "uint256"
+            }
+          ],
+          "name": "finalizeUnresolvedDispute",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         },
         {
@@ -32705,7 +32834,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2",
+      "address": "0x056E91688BbF101aafcD9FdaB6e13f83B40dbC6D",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 3714,
       "status": "HARDENED_READY",
@@ -33032,6 +33161,25 @@
           "inputs": [
             {
               "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "disputedAt",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
               "name": "taskId",
               "type": "uint256"
             }
@@ -33044,6 +33192,19 @@
               "type": "bytes32"
             }
           ],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "taskId",
+              "type": "uint256"
+            }
+          ],
+          "name": "finalizeUnresolvedDispute",
+          "outputs": [],
           "stateMutability": "nonpayable",
           "type": "function"
         },
@@ -41079,7 +41240,7 @@
     },
     "ReplicationBountyMarket": {
       "name": "ReplicationBountyMarket",
-      "address": "0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2",
+      "address": "0x3584655750BCf39D155C82380b6b8186C1ec0436",
       "phase": "v3.2-order-0076",
       "deployedBytes": 3373,
       "abi": [

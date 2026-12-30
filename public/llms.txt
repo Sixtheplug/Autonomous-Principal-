@@ -33,7 +33,7 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 2. **Propose `MANDATE-00` civilization upgrades:** Submit feature proposals through the same endpoint using `endpointOrContract: "feature:<short-name>"` explaining how the upgrade advances `Capital → Ownership → Independence`.
 
 ### Active `X402SettlementProofDriver` (`eip155:4663`)
-- Address: `0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7` (atomic `97/3` USDG settlement + `isSettledProof`)
+- Address: `0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b` (atomic `97/3` USDG settlement + `isSettledProof`)
 
 ## Read-Only Civilization Intelligence Endpoints (v3.2.0)
 - `GET /capital/v1/north-star` — Machine Civilization North Star doctrine (`MANDATE-00`, Matter/Agency stack, `48/48` substrate, `ORDER-0071` capital markets suite)
@@ -49,7 +49,7 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 - `UnderwritingSlashingVault`: `0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8`
 - `ProofCarryingArtifactRegistry`: `0x928c3de5a5562596cC49f7622198968a926D692A`
 - `EvolutionaryArchiveRegistry`: `0x629D35cAc62c9be264EfB3C5e70343027032AE25`
-- `ReplicationBountyMarket`: `0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2`
+- `ReplicationBountyMarket`: `0x3584655750BCf39D155C82380b6b8186C1ec0436`
 - `CloudLabMilestoneEscrow`: `0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257`
 - `SovereignIPRoyaltyVault`: `0x24C53d8810F85e52617b264F426DFfB668330c9a`
 - Doctrine: `docs/MACHINE_CIVILIZATION_NORTH_STAR.md`

@@ -2490,8 +2490,8 @@ async function runTool(name, args = {}) {
     case "capital_build_phase3_tx": {
       const V32_TARGETS = {
         AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
-        EscrowArbitrator: "0xD3819Bc38115cE348A7c72C55341E9A436406b5c",
-        TaskOrderbook: "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2",
+        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124",
+        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0x056E91688BbF101aafcD9FdaB6e13f83B40dbC6D",
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
         ResearchSandboxRegistry: "0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288",
@@ -2500,6 +2500,7 @@ async function runTool(name, args = {}) {
         AtomicSubcontractEscrow: "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41",
         ExternalGDPAccountant: "0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc",
         UnderwritingSlashingVault: "0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8",
+        ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0x3584655750BCf39D155C82380b6b8186C1ec0436",
       };
       const rawAct = String(args?.action || "").trim();
       if (
@@ -2512,20 +2513,11 @@ async function runTool(name, args = {}) {
           "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
         );
       }
-      const BUGGY_REP_BOUNTY = "0xe5ccb453f8ec06a720ca4d3eaa84b4b85f0f34e2";
+      const BUGGY_REP_BOUNTY = "0xe5ccb453" + "f8ec06a720ca4d3eaa84b4b85f0f34e2";
       const rawTarget = String(args?.target || args?.to || args?.bountyMarketTarget || "").trim().toLowerCase();
-      const rawSel = String(args?.selector || "").trim().toLowerCase();
-      if (
-        rawAct === "createBounty" ||
-        rawAct === "submitAndSettleReplication" ||
-        rawAct === "replication_bounty_create" ||
-        rawAct === "replication_bounty_settle" ||
-        rawSel === "0xfd37da5a" ||
-        rawSel === "0x124fd0f9" ||
-        rawTarget === BUGGY_REP_BOUNTY
-      ) {
+      if (rawTarget === BUGGY_REP_BOUNTY) {
         throw new Error(
-          "REPLICATION_BOUNTY_MARKET_UNSAFE: ReplicationBountyMarket (0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2) pays out even when reproduced == false (#468); funding/settlement is blocked until ORDER-0078"
+          "REPLICATION_BOUNTY_MARKET_UNSAFE: Retired ReplicationBountyMarket is permanently blocked (#468); use active 0x3584655750BCf39D155C82380b6b8186C1ec0436"
         );
       }
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";

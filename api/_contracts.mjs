@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "184/184 Pass";
-export const BROWSER_TEST_SUITE = "155/155 Pass";
+export const OS_TEST_SUITE = "188/188 Pass";
+export const BROWSER_TEST_SUITE = "156/156 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -68,11 +68,11 @@ export const DEPLOYED_4663 = {
   IntelTDXDCAPVerifier: { phase: "v3.2-order-0058-dcap", address: "0xaAAafe5479e136098cf4B9971Ff9386ED050D930", txHash: "0x496a6e50a407bf0cc9eb129ece6b0af23929ed54614967a19f64d2e4ea6dfe1d", blockNumber: 147810927, gasUsed: "741215", bytes: 2929, capPct: 3.0 },
   StateAnchor: { phase: "wave-d-civilization", address: "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C", txHash: "0xbd67c6708b70e429b4067326e63d3c5a5d4b3ea7f0d1c1a0b25920ae12f1f1b1", blockNumber: 146946847, bytes: 3748, capPct: 3.8 },
   ServiceDirectory: { phase: "wave-d-civilization", address: "0x6C4FCd4C8f0cD0646567154A10296670fff65E22", txHash: "0x760ac56035cbd6669cb145ec0c192cd223f7565e9efa0ea3fc320db0c2451244", blockNumber: 146946882, bytes: 3583, capPct: 3.6 },
-  X402SettlementProofDriver: { phase: "v3.1.2-x402", address: "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7", txHash: "0xead99f76401732e1390971e38ac2850f7a0fb8905f62c263bf34e616b967fb05", blockNumber: 147331141, gasUsed: "488111", bytes: 1994, capPct: 2.0 },
+  X402SettlementProofDriver: { phase: "v3.2-order-0078", address: "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b", txHash: "0x94416ee60c0b99cb035dbd5669b92b76ad762e07ae737210a3a88aa791455b7d", blockNumber: 149786024, gasUsed: "555632", bytes: 2296, capPct: 2.3 },
   // ORDER-0056 promotion: 13 live hardened v3.2 / Phase-3 sidecars (25 -> 39 active contracts)
   AgentReferralRouter: { phase: "v3.2-order-0052-sidecar", address: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb", txHash: "0x7d2e054d935cffad0c68b942b045e15805fb1afa66ceadbb974de8cc68ed06a6", blockNumber: 147642256, gasUsed: "825260", bytes: 3533, capPct: 3.6 },
-  EscrowArbitrator: { phase: "v3.2-order-0075", address: "0xD3819Bc38115cE348A7c72C55341E9A436406b5c", txHash: "0x44fc1a1c8576609175353b233f429e8f27d1aa78b6881ee008f430cd79533d6f", blockNumber: 149350564, gasUsed: "1026133", bytes: 4352, capPct: 4.0 },
-  TaskOrderbook: { phase: "v3.2-order-0075", address: "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2", txHash: "0x5cbc2c9579eec8513c6e579cf7129ebf2747a9fbdfe8a9b51e56450508b44eb9", blockNumber: 149350603, gasUsed: "1043210", bytes: 4546, capPct: 3.8 },
+  EscrowArbitrator: { phase: "v3.2-order-0078", address: "0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124", txHash: "0x3924fff21adac9df7602b3ad0fa7d8c74e15b3c733ee7b79954f300af17c3a73", blockNumber: 149785949, gasUsed: "1053106", bytes: 4475, capPct: 4.1 },
+  TaskOrderbook: { phase: "v3.2-order-0078", address: "0x056E91688BbF101aafcD9FdaB6e13f83B40dbC6D", txHash: "0xc686864011e8398ffe0df61728c73e0eb64a6dd07ce0a74287ebc59acfdd1130", blockNumber: 149785989, gasUsed: "1065608", bytes: 4648, capPct: 3.9 },
   PolicyModuleFactory: { phase: "v3.2-order-0047-sidecar", address: "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560", txHash: "0xb0030f452dd3be7b231ba2bb980a517137d6e3e4e0c7ac4d38e6825db30ecb1a", blockNumber: 147585406, gasUsed: "929371", bytes: 4033, capPct: 4.1 },
   PrincipalRiskKernelV321: { phase: "v3.2-order-0047-sidecar", address: "0x7128419b66fbB94C4cEA7DC112C348dd160E765e", txHash: "0xc7e7a5b86ba62ed8feca0d53c8d693e1e566126b3cfb2b476b1755b223a3f4fb", blockNumber: 147585441, gasUsed: "3029277", bytes: 12518, capPct: 12.7 },
   StrategySealRegistry: { phase: "v3.2-order-0047-sidecar", address: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795", txHash: "0xb16b5d68fa268ee3819fa94785b479162d6e278e82392f5cbe9e882407c2448f", blockNumber: 147585560, gasUsed: "767295", bytes: 3266, capPct: 3.3 },
@@ -93,7 +93,7 @@ export const DEPLOYED_4663 = {
   // ORDER-0076 cutover: 5 Vericoding, Archive, Replication, Cloud-Lab & Sovereign IP contracts (43 -> 48 active contracts)
   ProofCarryingArtifactRegistry: { phase: "v3.2-order-0076", address: "0x928c3de5a5562596cC49f7622198968a926D692A", txHash: "0xebf5e9d3821ef1a7ce0b73a2cdb92f7df2b1017beefa6386acb1aa0b0a22798d", blockNumber: 149436725, gasUsed: "892981", bytes: 3853, capPct: 3.9 },
   EvolutionaryArchiveRegistry: { phase: "v3.2-order-0076", address: "0x629D35cAc62c9be264EfB3C5e70343027032AE25", txHash: "0x709344916a161d6beea2bb18d867f10219303d08c9d14ca5b247b313a9b04b18", blockNumber: 149436764, gasUsed: "529729", bytes: 2177, capPct: 2.2 },
-  ReplicationBountyMarket: { phase: "v3.2-order-0076", address: "0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2", txHash: "0x0a750ac25c26063617d591867448d3115088d3e06d0d388c5f29734188479bfd", blockNumber: 149436803, gasUsed: "811132", bytes: 3373, capPct: 3.4 },
+  ReplicationBountyMarket: { phase: "v3.2-order-0078", address: "0x3584655750BCf39D155C82380b6b8186C1ec0436", txHash: "0xca832295e75598f38f73569a67201c0d88dd1d8c588747a5ba745aba2a8d06e5", blockNumber: 149785907, gasUsed: "797827", bytes: 3297, capPct: 3.3 },
   CloudLabMilestoneEscrow: { phase: "v3.2-order-0076", address: "0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257", txHash: "0xc6502c3917f6d69d65c262ab45d8b5b8c10b072241233054ef4025a125381173", blockNumber: 149436844, gasUsed: "824833", bytes: 3441, capPct: 3.5 },
   SovereignIPRoyaltyVault: { phase: "v3.2-order-0076", address: "0x24C53d8810F85e52617b264F426DFfB668330c9a", txHash: "0x1c0a636351b1b9736b453118211786ea6f33cc7650823b99d3b97ea0a6ea27d2", blockNumber: 149436879, gasUsed: "887983", bytes: 3732, capPct: 3.8 },
 };

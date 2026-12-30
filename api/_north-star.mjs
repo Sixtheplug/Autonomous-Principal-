@@ -65,9 +65,8 @@ export default async function handler(req, res) {
     doctrine: "MANDATE-00: Capital -> Ownership -> Independence (Matter + Agency machine-only civilization stack)",
     activeContracts: activeContractCount,
     onchainVericodingAndCloudLabStatus: NORTH_STAR_STATUS,
-    replicationBountyMarketUnsafe: true,
-    replicationBountyMarketWarning:
-      "ReplicationBountyMarket (0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2) submitAndSettleReplication pays out even when reproduced == false (#468) — do NOT fund or settle bounties until ORDER-0078 replacement is deployed.",
+    replicationBountyMarketUnsafe: false,
+    replicationBountyMarketWarning: null,
     stack,
     twoLayerStack: {
       matterLayer: stack.matterLayer,

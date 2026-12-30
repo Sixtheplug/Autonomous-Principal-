@@ -124,6 +124,12 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0x6Fb1e6E54aB7742022eC0E412746a412ABC485e9",
     "0xBC6b81767e561a82a444E31c508A385b996ee679",
   ],
+  supersededOrder0078: [
+    "0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2",
+    "0xD3819Bc38115cE348A7c72C55341E9A436406b5c",
+    "0x6430EE01B32aa9a5F8af69Ef813D387859F69FC2",
+    "0x09F43b33d0C6b582ea94AD91499ae1FeeaA990e7",
+  ],
   supersededV310: [
     "0x29C2D5d592288ac73284e191A1396606AD1dD9A8",
     "0xE9E1955C822B847424af29771982f55715a93C6B",
@@ -211,7 +217,7 @@ export default async function handler(req, res) {
       IntelTDXDCAPVerifier_owner: GOV,
       IntelTDXDCAPVerifier_status: "ALIGNED",
       IntelTDXDCAPVerifier_issue: 351,
-      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (109/109 denylist parity).",
+      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (113/113 denylist parity).",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,
@@ -251,7 +257,7 @@ export default async function handler(req, res) {
       issues: [],
       agentReferralRouterStatus: "HARDENED_READY",
       activeInV312Count: true,
-      note: "All ORDER-0045/0047/0049/0052/0066/0069/0071 sidecar and capital-markets contracts are live and promoted into the active v3.2.0 production set (43/43 contracts, 28 MCP tools, 109/109 denylist parity).",
+      note: "All ORDER-0045/0047/0049/0052/0066/0069/0071 sidecar and capital-markets contracts are live and promoted into the active v3.2.0 production set (43/43 contracts, 28 MCP tools, 113/113 denylist parity).",
       order0052Hardened: {
         AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
       },
