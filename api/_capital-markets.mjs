@@ -73,14 +73,11 @@ export async function readCapitalMarketsTelemetry(rpc) {
   let id = 7000;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const read = async (to, data) => {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const hex = await rpc("eth_call", [{ to, data }, "latest"], id++);
-        if (/^0x[0-9a-fA-F]{64}$/.test(String(hex))) return BigInt(hex);
-      } catch {
-        // backoff and retry
-      }
-      await sleep(300 * (attempt + 1));
+    try {
+      const hex = await rpc("eth_call", [{ to, data }, "latest"], id++);
+      if (/^0x[0-9a-fA-F]{64}$/.test(String(hex))) return BigInt(hex);
+    } catch {
+      // fail fast
     }
     return null;
   };
@@ -105,7 +102,7 @@ export async function readCapitalMarketsTelemetry(rpc) {
   ];
   let results = null;
   if (typeof rpc?.batch === "function") {
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const raw = await rpc.batch(requests.map(([to, data]) => ({ method: "eth_call", params: [{ to, data }, "latest"] })));
         const parsed = raw.map((hex) => (/^0x[0-9a-fA-F]{64}$/.test(String(hex)) ? BigInt(hex) : null));
@@ -115,7 +112,7 @@ export async function readCapitalMarketsTelemetry(rpc) {
       } catch {
         // backoff and retry
       }
-      await sleep(350 * (attempt + 1));
+      if (attempt === 0) await sleep(150);
     }
   }
   if (!results || results.some((v) => v === null)) {
