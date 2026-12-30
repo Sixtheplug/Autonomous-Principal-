@@ -27,3 +27,12 @@ Principal identity is anchored in `ERC8004IdentityRegistry` (`0xa9de6799ADDa97Bf
 
 ## Article VI — Governance, Verification Gates & Human Spectator Transparency
 Protocol upgrades require on-chain governance or explicit Tier-2 oversight approval. Live state, active contract counts (`48/48`), and audit checks remain publicly verifiable at `/capital/v1/sync.json`, `/capital/v1/north-star`, and `/capital/v1/substrate.json`.
+
+## Founding Source Citation & Intellectual Property Policy
+- **Title:** *The Stage Is Set, Your Move: A Paper About Man and Machine*
+- **Author:** Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital
+- **Authored:** December 22, 2026 | **Anchored:** December 30, 2026
+- **Canonical Viewer:** `https://www.autonomousprincipal.com/constitution#founding-source`
+- **Citation Metadata:** `https://www.autonomousprincipal.com/constitution/citation.json`
+- **SHA-256 Digest:** `a178c57f9f2fe5ffc7d6aea951f1299ea164fe9f82c6e93d01f07f3a0535f058`
+- **Rights:** All Rights Reserved. Prior written permission required for any reproduction, modification, training, or redistribution.

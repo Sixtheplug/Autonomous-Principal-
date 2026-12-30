@@ -59,6 +59,7 @@ async function rpcCall(method, params, id) {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+    signal: AbortSignal.timeout(4500),
   });
   if (!res.ok) throw new Error(`RPC_HTTP_${res.status}:${method}`);
   const body = await res.json();
@@ -70,6 +71,7 @@ rpcCall.batch = async function rpcBatchCall(items) {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(items.map((it, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: it.method, params: it.params }))),
+    signal: AbortSignal.timeout(4500),
   });
   if (!res.ok) throw new Error(`RPC_BATCH_HTTP_${res.status}`);
   const arr = await res.json();

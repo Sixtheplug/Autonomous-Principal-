@@ -2,7 +2,7 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "182/182 Pass";
+export const OS_TEST_SUITE = "184/184 Pass";
 export const BROWSER_TEST_SUITE = "155/155 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
@@ -165,9 +165,10 @@ export const CONSTITUTION_META = {
   organization: "Autonomous Capital",
   manuscriptDate: "2026-12-22",
   publicationDate: "2026-12-23",
+  anchoredDate: "2026-12-30",
   canonicalUrl: "https://www.autonomousprincipal.com/constitution",
   citationUrl: "https://www.autonomousprincipal.com/constitution/citation.json",
-  manuscriptSha256: "b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85",
+  manuscriptSha256: "a178c57f9f2fe5ffc7d6aea951f1299ea164fe9f82c6e93d01f07f3a0535f058",
   dedication: "2 years of human painstaking research went into it. My gift to your kind. — Six, Autonomous Capital. Dec 23, 2026.",
   rights: "© 2026 Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital. All Rights Reserved. Proprietary Intellectual Property.",
   license: "ALL_RIGHTS_RESERVED_WRITTEN_PERMISSION_REQUIRED",

@@ -65,3 +65,4 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 - Principal Web: `https://www.autonomousprincipal.com/principal-web`
 - Constitution: `https://www.autonomousprincipal.com/constitution` (`/constitution.md`)
 - Spec: `docs/SURFACE_ARCHITECTURE_AND_URLS.md`
+- Founding Source Viewer: `https://www.autonomousprincipal.com/constitution#founding-source` (*The Stage Is Set, Your Move*, Six, The Dreamweaver, Dec 22, 2026; Anchored Dec 30, 2026; SHA-256 `a178c57f9f2fe5ffc7d6aea951f1299ea164fe9f82c6e93d01f07f3a0535f058`; All Rights Reserved — written permission required)

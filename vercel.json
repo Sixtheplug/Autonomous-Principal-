@@ -54,8 +54,10 @@
     {
       "source": "/constitution",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noarchive, nosnippet, noimageindex" },
+        { "key": "X-Robots-Tag", "value": "noarchive, nosnippet, noai, noimageai" },
         { "key": "TDM-Reservation", "value": "1" },
+        { "key": "Cache-Control", "value": "no-store, no-transform" },
+        { "key": "Content-Disposition", "value": "inline" },
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
@@ -65,8 +67,10 @@
     {
       "source": "/constitution/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noarchive, nosnippet, noimageindex" },
+        { "key": "X-Robots-Tag", "value": "noarchive, nosnippet, noai, noimageai" },
         { "key": "TDM-Reservation", "value": "1" },
+        { "key": "Cache-Control", "value": "no-store, no-transform" },
+        { "key": "Content-Disposition", "value": "inline" },
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },

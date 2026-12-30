@@ -69,7 +69,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.2.0` onboarding briefing)
-- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `105`-entry revoked-address list
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `109`-entry revoked-address list
 - `GET https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 48 live contracts
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)

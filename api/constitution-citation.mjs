@@ -46,7 +46,7 @@ const CITATIONS = {
     "  howpublished = {Founding Constitution, Autonomous Capital},",
     "  year         = {2026},",
     "  month        = dec,",
-    "  note         = {Founding Constitution; All Rights Reserved; Prior written permission required for any changes or reuse; SHA-256: b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85},",
+    `  note         = {Founding Constitution; All Rights Reserved; Prior written permission required for any changes or reuse; SHA-256: ${CONSTITUTION_META.manuscriptSha256}},`,
     "  url          = {https://www.autonomousprincipal.com/constitution}",
     "}",
   ].join("\n"),

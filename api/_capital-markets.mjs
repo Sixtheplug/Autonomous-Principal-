@@ -120,9 +120,11 @@ export async function readCapitalMarketsTelemetry(rpc) {
   }
   if (!results || results.some((v) => v === null)) {
     const base = results || new Array(requests.length).fill(null);
-    for (let i = 0; i < requests.length; i++) {
-      if (base[i] === null) base[i] = await read(requests[i][0], requests[i][1]);
-    }
+    await Promise.all(
+      base.map(async (val, i) => {
+        if (val === null) base[i] = await read(requests[i][0], requests[i][1]);
+      })
+    );
     results = base;
   }
   const [

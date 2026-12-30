@@ -405,3 +405,54 @@ html[data-ap-view="human-glass"] .ap-human-glass {
     background: var(--bg-subtle);
   }
 }
+
+/* Protected Founding Source Viewer (ORDER-0080) */
+#founding-source-viewer {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  overflow: hidden;
+}
+
+.ap-watermark-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.045;
+  background-image: repeating-linear-gradient(
+    -24deg,
+    transparent,
+    transparent 64px,
+    var(--fg) 64px,
+    var(--fg) 65px
+  );
+  z-index: 1;
+}
+
+.ap-founding-body {
+  position: relative;
+  z-index: 2;
+  white-space: pre-wrap;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.ap-print-notice { display: none; }
+
+@media print {
+  #founding-source-viewer,
+  .ap-nav-rail,
+  .ap-context-rail,
+  .ap-mobile-nav,
+  .ap-segmented {
+    display: none !important;
+  }
+  .ap-print-notice {
+    display: block !important;
+    padding: 24px;
+    border: 1px solid #000;
+    font-family: var(--font-sans);
+  }
+}
