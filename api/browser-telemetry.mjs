@@ -82,6 +82,7 @@ rpcCall.batch = async function rpcBatchCall(items) {
     return entry && !entry.error ? entry.result : null;
   });
 };
+rpcCall.batch = rpcBatchCall;
 
 function decodeUint256Tuple(hex, count) {
   const clean = hex.startsWith("0x") ? hex.slice(2) : hex;
