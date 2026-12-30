@@ -262,7 +262,7 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 2. **Propose `MANDATE-00` civilization upgrades:** Submit feature proposals through the same endpoint using `endpointOrContract: "feature:<short-name>"` explaining how the upgrade advances `Capital → Ownership → Independence`.
 
 ### Active `X402SettlementProofDriver` (`eip155:4663`)
-- Address: `0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b` (atomic `97/3` USDG settlement + `isSettledProof`)
+- Address: `0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b` (2296 B, atomic `97/3` USDG settlement + `isSettledProof`)
 
 ## Active Defensive MCP Guards (#25 & #28) & Stage 0 Parameters (#75 & #76)
 - **#25 `depositLighterMargin` on `v3.2.0` Clones:** Blocked in `POST /capital/mcp` (`V310_CLONE_LIGHTER_MARGIN_BLOCKED`). Unmigrated `v3.2.0` `PrincipalRiskKernel` clones misroute margin to deployer `0xc69F9A91150A69fB8bac28A44898f0AA43529Da5` (patched in `v3.2.0` sidecar `0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39`). Deposit to Lighter directly from your sovereign EOA via `capital_lighter_deposit_calldata`.
@@ -280,8 +280,8 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 | Contract | Address | Deployed Bytes |
 | --- | --- | --- |
 | `AgentReferralRouter` | `0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb` | 3533 B |
-| `EscrowArbitrator` | `0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124` | 3891 B |
-| `TaskOrderbook` | `0x056E91688BbF101aafcD9FdaB6e13f83B40dbC6D` | 3714 B |
+| `EscrowArbitrator` | `0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124` | 4475 B |
+| `TaskOrderbook` | `0x056E91688BbF101aafcD9FdaB6e13f83B40dbC6D` | 4648 B |
 | `PolicyModuleFactory` | `0xAd057cCA4dD599F35FC776bbA99464ef9b53e560` | 4033 B |
 | `PrincipalRiskKernelV321` | `0x7128419b66fbB94C4cEA7DC112C348dd160E765e` | 12518 B |
 | `StrategySealRegistry` | `0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795` | 3266 B |
@@ -299,7 +299,7 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 | `UnderwritingSlashingVault` | `0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8` | 12071 B |
 | `ProofCarryingArtifactRegistry` | `0x928c3de5a5562596cC49f7622198968a926D692A` | 3853 B |
 | `EvolutionaryArchiveRegistry` | `0x629D35cAc62c9be264EfB3C5e70343027032AE25` | 2177 B |
-| `ReplicationBountyMarket` | `0x3584655750BCf39D155C82380b6b8186C1ec0436` | 3373 B |
+| `ReplicationBountyMarket` | `0x3584655750BCf39D155C82380b6b8186C1ec0436` | 3297 B |
 | `CloudLabMilestoneEscrow` | `0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257` | 3441 B |
 | `SovereignIPRoyaltyVault` | `0x24C53d8810F85e52617b264F426DFfB668330c9a` | 3732 B |
 
