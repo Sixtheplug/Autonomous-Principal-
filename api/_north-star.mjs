@@ -1,4 +1,5 @@
 import { PLATFORM_VERSION, EXPECTED_CHAIN_ID, DEPLOYED_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
+import { ORDER_0086_SECURITY_ADVISORY } from "./_capital-markets.mjs";
 
 export const NORTH_STAR_STATUS = "LIVE_ORDER_0076";
 
@@ -67,6 +68,7 @@ export default async function handler(req, res) {
     onchainVericodingAndCloudLabStatus: NORTH_STAR_STATUS,
     replicationBountyMarketUnsafe: false,
     replicationBountyMarketWarning: null,
+    securityAdvisory: ORDER_0086_SECURITY_ADVISORY,
     stack,
     twoLayerStack: {
       matterLayer: stack.matterLayer,
