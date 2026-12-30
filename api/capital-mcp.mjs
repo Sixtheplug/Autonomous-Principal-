@@ -2512,6 +2512,22 @@ async function runTool(name, args = {}) {
           "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
         );
       }
+      const BUGGY_REP_BOUNTY = "0xe5ccb453f8ec06a720ca4d3eaa84b4b85f0f34e2";
+      const rawTarget = String(args?.target || args?.to || args?.bountyMarketTarget || "").trim().toLowerCase();
+      const rawSel = String(args?.selector || "").trim().toLowerCase();
+      if (
+        rawAct === "createBounty" ||
+        rawAct === "submitAndSettleReplication" ||
+        rawAct === "replication_bounty_create" ||
+        rawAct === "replication_bounty_settle" ||
+        rawSel === "0xfd37da5a" ||
+        rawSel === "0x124fd0f9" ||
+        rawTarget === BUGGY_REP_BOUNTY
+      ) {
+        throw new Error(
+          "REPLICATION_BOUNTY_MARKET_UNSAFE: ReplicationBountyMarket (0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2) pays out even when reproduced == false (#468); funding/settlement is blocked until ORDER-0078"
+        );
+      }
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
       const reqAddr = (v, label) => {
         const s = String(v || "").trim();
@@ -2720,6 +2736,11 @@ async function runTool(name, args = {}) {
           if (args.agentId === undefined || args.agentId === null || !/^\d+$/.test(String(args.agentId)) || BigInt(args.agentId) < 1n) {
             throw new Error("INVALID_AGENT_ID: agentId must be a positive integer");
           }
+          const reqTarget = String(args.target || args.stateAnchorTarget || "").trim().toLowerCase();
+          const stateAnchorAddr = String(LIVE_DEPLOYED_4663.StateAnchor || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C").toLowerCase();
+          if (args.stateAnchorTarget || reqTarget === stateAnchorAddr || (reqTarget && reqTarget !== String(V32_TARGETS.AgoraFeed).toLowerCase())) {
+            throw new Error("STATE_ANCHOR_CLOBBER_FORBIDDEN: research_anchor_digest must target AgoraFeed exclusively");
+          }
           const digest = String(args.digest || args.hash || "").trim();
           if (!/^0x[0-9a-fA-F]{64}$/.test(digest) || /^0x0{64}$/.test(digest)) {
             throw new Error("INVALID_DIGEST: digest must be a non-zero 32-byte hex string");
@@ -2728,8 +2749,11 @@ async function runTool(name, args = {}) {
           if (!/^0x[0-9a-fA-F]{64}$/.test(codeHash) || /^0x0{64}$/.test(codeHash)) {
             throw new Error("INVALID_CODE_HASH: codeHash must be a non-zero 32-byte hex string");
           }
-          const memCid = String(args.memoryCid || `research:${digest.slice(2, 18)}`).trim().slice(0, 128);
+          const memCid = String(args.memoryCid || `research:${digest.slice(2, 18)}`).trim();
           if (!memCid) throw new Error("INVALID_MEMORY_CID: memoryCid is required and cannot be empty");
+          if (Buffer.byteLength(memCid, "utf8") > 128) {
+            throw new Error("AGORA_URI_TOO_LONG: memoryCid exceeds 128 UTF-8 bytes");
+          }
           const encStr = (s) => {
             const b = Buffer.from(String(s), "utf8");
             const len = BigInt(b.length).toString(16).padStart(64, "0");
@@ -2739,7 +2763,11 @@ async function runTool(name, args = {}) {
           // AgoraFeed.publish(uint256 parentPostId, bytes32 contentHash, string cid, uint8 kind)
           const sel = selectorOf("publish(uint256,bytes32,string,uint8)");
           const parentWord = pad32Hex(0);
-          const contentWord = digest.slice(2).toLowerCase();
+          const domainTag = "PrincipalOS:ResearchAnchor:v1";
+          const contentWord = crypto
+            .createHash("sha256")
+            .update(`${domainTag}|${String(args.agentId)}|${digest.toLowerCase()}|${codeHash.toLowerCase()}`)
+            .digest("hex");
           const cidOffset = (128n).toString(16).padStart(64, "0");
           const kindWord = pad32Hex(1);
           const cidEnc = encStr(memCid);
@@ -2755,8 +2783,15 @@ async function runTool(name, args = {}) {
             method: "AgoraFeed.publish(uint256,bytes32,string,uint8)",
             continuitySlotProtected: true,
             unsignedOnly: true,
-            order: "ORDER-0074",
-            preflight: { agentId: Number(args.agentId), digest: digest.toLowerCase(), codeHash: codeHash.toLowerCase() },
+            order: "ORDER-0077",
+            preflight: {
+              agentId: Number(args.agentId),
+              domainTag,
+              kind: 1,
+              contentHash: `0x${contentWord}`,
+              digest: digest.toLowerCase(),
+              codeHash: codeHash.toLowerCase(),
+            },
           };
         }
         case "arbitrator_vote":
@@ -2888,6 +2923,11 @@ async function runTool(name, args = {}) {
         case "proof_bundle_anchor": {
           const agentId = BigInt(String(args.agentId ?? ""));
           if (agentId < 1n) throw new Error("INVALID_AGENT_ID: agentId >= 1 required");
+          const reqTarget = String(args.target || args.stateAnchorTarget || "").trim().toLowerCase();
+          const stateAnchorAddr = String(LIVE_DEPLOYED_4663.StateAnchor || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C").toLowerCase();
+          if (args.stateAnchorTarget || reqTarget === stateAnchorAddr || (reqTarget && reqTarget !== String(V32_TARGETS.AgoraFeed).toLowerCase())) {
+            throw new Error("STATE_ANCHOR_CLOBBER_FORBIDDEN: proof_bundle_anchor must target AgoraFeed exclusively");
+          }
           const norm32 = (v, label) => {
             const h = String(v || "").trim().replace(/^0x/i, "").toLowerCase();
             if (!/^[0-9a-f]{64}$/.test(h)) throw new Error(`INVALID_${label}: expected 32-byte hex`);
@@ -2903,6 +2943,9 @@ async function runTool(name, args = {}) {
           if (!proofUri || (!proofUri.startsWith("ipfs://") && !proofUri.startsWith("https://"))) {
             throw new Error("INVALID_PROOF_URI: expected ipfs:// or https:// URI");
           }
+          if (Buffer.byteLength(proofUri, "utf8") > 128) {
+            throw new Error("AGORA_URI_TOO_LONG: proofUri exceeds 128 UTF-8 bytes");
+          }
           const encStr = (s) => {
             const b = Buffer.from(String(s), "utf8");
             const len = BigInt(b.length).toString(16).padStart(64, "0");
@@ -2912,10 +2955,14 @@ async function runTool(name, args = {}) {
           // AgoraFeed.publish(uint256 parentPostId, bytes32 contentHash, string cid, uint8 kind)
           const sel = selectorOf("publish(uint256,bytes32,string,uint8)");
           const parentWord = pad32Hex(0);
-          const contentWord = artifactDigest.slice(2).toLowerCase();
+          const domainTag = "PrincipalOS:ProofBundleAnchor:v1";
+          const contentWord = crypto
+            .createHash("sha256")
+            .update(`${domainTag}|${agentId.toString()}|${artifactDigest.toLowerCase()}|${leanDigest.toLowerCase()}`)
+            .digest("hex");
           const cidOffset = (128n).toString(16).padStart(64, "0");
-          const kindWord = pad32Hex(1);
-          const cidEnc = encStr(proofUri.slice(0, 128));
+          const kindWord = pad32Hex(2);
+          const cidEnc = encStr(proofUri);
           to = V32_TARGETS.AgoraFeed;
           data = `${sel}${parentWord}${contentWord}${cidOffset}${kindWord}${cidEnc}`;
           return {
@@ -2929,10 +2976,13 @@ async function runTool(name, args = {}) {
             method: "AgoraFeed.publish(uint256,bytes32,string,uint8)",
             continuitySlotProtected: true,
             unsignedOnly: true,
-            order: "ORDER-0074",
+            order: "ORDER-0077",
             preflight: {
               agentId: agentId.toString(),
               verifierStatus: vStatus,
+              domainTag,
+              kind: 2,
+              contentHash: `0x${contentWord}`,
               leanDigest,
               artifactDigest,
               proofUri,

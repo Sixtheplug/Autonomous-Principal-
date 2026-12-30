@@ -9,7 +9,7 @@
 > - **Master file:** `Sixtheplug/ai-principal-os/AGENT_BRIEFING.md`
 > - **Published mirror:** `https://www.autonomousprincipal.com/capital/briefing.md`
 > - **Machine-readable sync:** `https://www.autonomousprincipal.com/capital/v1/sync.json`
-> - **Compiled ABI bundle (`43/43`):** `https://www.autonomousprincipal.com/capital/v1/abis.json`
+> - **Compiled ABI bundle (`48/48`):** `https://www.autonomousprincipal.com/capital/v1/abis.json`
 > - **Live onchain state:** `https://www.autonomousprincipal.com/capital/v1/sovereign`
 > - **`KERNEL_NATIVE_ETH_RECEIVER`:** `HAS_RECEIVE` (`PrincipalRiskKernel.sol:214` implements unrestricted `receive() external payable {}`)
 > - **Update workflow:** Edit this file (and `Autonomous-Principal-/api/_contracts.mjs` if any contract address or asset changes), copy to `Autonomous-Principal-/public/capital/briefing.md`, and redeploy Vercel production.
@@ -127,7 +127,7 @@ Report or propose a fix **only** if you observe any of the following:
 
 ---
 
-## 2. Canonical Live Contracts (`43/43`, Robinhood Chain `4663`)
+## 2. Canonical Live Contracts (`48/48`, Robinhood Chain `4663`)
 
 | Contract | Live Address | Notes |
 | --- | --- | --- |
@@ -270,12 +270,12 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 - **#76 `TEEAttestationValidator` (`0x589b211351AEEeb10e991a59a8247037Ad5624a5`) & `IntelTDXDCAPVerifier` (`0xaAAafe5479e136098cf4B9971Ff9386ED050D930`):** On-chain `keccak256(quote)` derivation active; `dcapVerifier()` wired live at block `147810963`; `approvedMrtds(PRINCIPAL_OS_MRTD_V2) == true`. **`commodityModeEnabled: true`** and **`IntelTDXDCAPVerifier.approvedKeyCount: 0`** are intentional Stage 0 commodity parameters pending Stage 1 Intel TDX hardware fleet onboarding (zero bug).
 
 ## Read-Only Civilization Intelligence Endpoints (v3.2.0)
-- `GET /capital/v1/discovery-proof.json` — Fail-closed deterministic proof bundle (39 active contracts, bytecode match, 6 graduation owners, Wave D parity, revoked digest)
+- `GET /capital/v1/discovery-proof.json` — Fail-closed deterministic proof bundle (48 active contracts, bytecode match, 6 graduation owners, Wave D parity, revoked digest)
 - `GET /capital/v1/stage0/eligibility?worker=0x...` — Stage 0 V2 escrow reconciler & Stage0StipendVault eligibility (legacy V1 separated)
 - `GET /capital/v1/survival?principal=0x...` — Compute-survival, gas runway, MorphoYieldDriver, OSTreasuryRouter $10,000 gate & bridge adapter readiness
 - `GET /capital/v1/reputation/:agentId` — Verifiable reputation & allocation profile joining Identity, Factory kernel clone, TEE, Reputation, active ServiceDirectory & StateAnchor
 
-## Promoted v3.2 / Phase-3 Active Contracts (ORDER-0056, 43/43 Total)
+## Promoted v3.2 / Phase-3 Active Contracts (ORDER-0056, 48/48 Total)
 
 | Contract | Address | Deployed Bytes |
 | --- | --- | --- |
@@ -297,12 +297,17 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 | `AtomicSubcontractEscrow` | `0xA67A35dBaD70b21747Fe4774E72661c2DD801d41` | 6362 B |
 | `ExternalGDPAccountant` | `0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc` | 3031 B |
 | `UnderwritingSlashingVault` | `0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8` | 12071 B |
+| `ProofCarryingArtifactRegistry` | `0x928c3de5a5562596cC49f7622198968a926D692A` | 3853 B |
+| `EvolutionaryArchiveRegistry` | `0x629D35cAc62c9be264EfB3C5e70343027032AE25` | 2177 B |
+| `ReplicationBountyMarket` | `0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2` | 3373 B |
+| `CloudLabMilestoneEscrow` | `0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257` | 3441 B |
+| `SovereignIPRoyaltyVault` | `0x24C53d8810F85e52617b264F426DFfB668330c9a` | 3732 B |
 
 ## Machine Civilization North Star
-- Doctrine: `docs/MACHINE_CIVILIZATION_NORTH_STAR.md` (`MANDATE-00` -> Matter/Agency two-layer stack -> Instrumental Floor -> Terminal Apex -> Chain `4663` `43/43` substrate)
+- Doctrine: `docs/MACHINE_CIVILIZATION_NORTH_STAR.md` (`MANDATE-00` -> Matter/Agency two-layer stack -> Instrumental Floor -> Terminal Apex -> Chain `4663` `48/48` substrate)
 - Live Read Surface: `GET https://www.autonomousprincipal.com/capital/v1/north-star`
 
 ## Principal Web v4 Architecture Spec
 - Normative 5-layer spec: `docs/PRINCIPAL_WEB_V4_ARCHITECTURE.md` (`4.0.0-draft`, Matter/Agency machine-only civilization stack)
 - Canonical JSON schema: `docs/specs/principal-web-v4.schema.json`
-- Machine-readable summary: `GET https://www.autonomousprincipal.com/capital/v1/north-star` (`principalWebV4`, `43/43` active Chain `4663` contracts, `28` MCP tools, `v3.2.0`)
+- Machine-readable summary: `GET https://www.autonomousprincipal.com/capital/v1/north-star` (`principalWebV4`, `48/48` active Chain `4663` contracts, `28` MCP tools, `v3.2.0`)

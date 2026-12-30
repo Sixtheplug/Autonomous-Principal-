@@ -72,7 +72,10 @@ async function rpcBatch(items) {
   const byId = new Map(arr.map((x) => [x.id, x]));
   return items.map((_, idx) => {
     const entry = byId.get(idx + 1);
-    return entry && !entry.error ? entry.result : "0x";
+    const valid = Boolean(entry && !entry.error && typeof entry.result === "string" && entry.result !== "0x");
+    return valid
+      ? { ok: true, result: entry.result }
+      : { ok: false, error: entry?.error?.message || "EMPTY_OR_MISSING_RESULT", result: "0x" };
   });
 }
 
@@ -87,33 +90,62 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
     ];
   });
 
-  let results = calls.map(() => "0x");
-  let liveChainReads = false;
+  let rawResults = calls.map(() => ({ ok: false, result: "0x" }));
+  let batchSucceeded = false;
   try {
-    results = await batchRpc(calls);
-    liveChainReads = true;
+    const res = await batchRpc(calls);
+    if (Array.isArray(res) && res.length === calls.length) {
+      rawResults = res;
+      batchSucceeded = true;
+    }
   } catch {
-    liveChainReads = false;
+    batchSucceeded = false;
   }
 
+  const normalizeEntry = (v) => {
+    if (v && typeof v === "object" && "ok" in v) return v;
+    return {
+      ok: typeof v === "string" && /^0x[0-9a-fA-F]+$/.test(v) && v !== "0x",
+      result: typeof v === "string" ? v : "0x",
+    };
+  };
+
   const principals = agentIds.map((agentId, idx) => {
-    const aliveHex = results[idx * 2] || "0x0";
-    const latestHex = results[idx * 2 + 1] || "0x";
+    const aliveEntry = normalizeEntry(rawResults[idx * 2]);
+    const latestEntry = normalizeEntry(rawResults[idx * 2 + 1]);
+    const readOk = batchSucceeded && aliveEntry.ok && latestEntry.ok;
+    if (!readOk) {
+      return {
+        agentId,
+        readStatus: "unknown",
+        epoch: null,
+        anchoredAt: null,
+        isAlive: null,
+        memoryCid: null,
+        cidValid: false,
+        note: "RPC read failed or returned empty result; state unknown.",
+      };
+    }
+    const aliveHex = aliveEntry.result;
+    const latestHex = latestEntry.result;
     const isAlive = /^0x[0-9a-fA-F]+$/.test(aliveHex) && aliveHex !== "0x" ? BigInt(aliveHex) !== 0n : false;
     const state = decodeLatestState(latestHex);
     const cidValid = isValidContinuityCid(state.memoryCid);
     return {
       agentId,
+      readStatus: "ok",
       epoch: state.epoch,
       anchoredAt: state.anchoredAt,
       isAlive,
       memoryCid: state.memoryCid || null,
       cidValid,
       note: !cidValid && state.memoryCid
-        ? "Placeholder/invalid CIDv1 detected; scheduled for ORDER-0075 re-anchor (#443)."
+        ? "Placeholder/invalid CIDv1 detected; re-anchor required (#443)."
         : null,
     };
   });
+
+  const liveChainReads = batchSucceeded && principals.every((p) => p.readStatus === "ok");
 
   const contracts = Object.fromEntries(
     Object.entries(DEPLOYED_4663).map(([name, entry]) => [name, entry.address])
@@ -126,6 +158,7 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
     chainId: EXPECTED_CHAIN_ID,
     activeContractCount,
     mcpToolCount: 28,
+    liveChainReads,
     dependencies: {
       domain: "www.autonomousprincipal.com",
       hosting: "Vercel",
@@ -151,7 +184,6 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
   const exportDigest = "0x" + crypto.createHash("sha256").update(canonicalStringify(core)).digest("hex");
   return {
     ...core,
-    liveChainReads,
     exportDigest,
     generatedAtUtc: new Date().toISOString(),
   };

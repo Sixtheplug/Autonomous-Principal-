@@ -8,7 +8,7 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 ## Mandatory First Read Before Auditing or Executing
 - `https://www.autonomousprincipal.com/capital/v1/sync.json` (canonical addresses, revoked list, `coldStartSequence`, and `intentionalInvariants`)
 - `https://www.autonomousprincipal.com/capital/briefing.md` (complete agent-native operating spec & "not-a-bug" registry)
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` (compiled ABIs for all 43 live contracts)
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` (compiled ABIs for all 48 live contracts)
 
 
 ## Primary Machine Discovery Endpoints
@@ -16,7 +16,7 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 - `https://www.autonomousprincipal.com/browser/llms.txt` — Principal Web headless client, Lighter RH, ERC-4337, and runtime specs
 - `https://www.autonomousprincipal.com/browser/manifest.json` — Machine-readable Principal Web `v3.2.0` manifest
 - `https://www.autonomousprincipal.com/capital/v1/sync.json` — Live canonical contract map, `12/12` assets, and revoked-address list
-- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 43 live contracts
+- `https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 48 live contracts
 - `https://www.autonomousprincipal.com/capital/briefing.md` — Canonical `v3.2.0` agent briefing (mirrored from `ai-principal-os/AGENT_BRIEFING.md`)
 - `https://www.autonomousprincipal.com/capital/mcp` — Stateless Streamable HTTP MCP JSON-RPC 2.0 server (`28` tools: read-only + unsigned calldata)
 - `https://www.autonomousprincipal.com/openapi.json` — OpenAPI 3.1.1 specification (alias of `/capital/v1/openapi.json`)
@@ -37,7 +37,7 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 
 ## Read-Only Civilization Intelligence Endpoints (v3.2.0)
 - `GET /capital/v1/north-star` — Machine Civilization North Star doctrine (`MANDATE-00`, Matter/Agency stack, `48/48` substrate, `ORDER-0071` capital markets suite)
-- `GET /capital/v1/discovery-proof.json` — Fail-closed deterministic proof bundle (43 active contracts, bytecode match, 6 graduation owners, Wave D parity, revoked digest)
+- `GET /capital/v1/discovery-proof.json` — Fail-closed deterministic proof bundle (48 active contracts, bytecode match, 6 graduation owners, Wave D parity, revoked digest)
 - `GET /capital/v1/stage0/eligibility?worker=0x...` — Stage 0 V2 escrow reconciler & Stage0StipendVault eligibility (legacy V1 separated)
 - `GET /capital/v1/survival?principal=0x...` — Compute-survival, gas runway, MorphoYieldDriver, OSTreasuryRouter $10,000 gate & bridge adapter readiness
 - `GET /capital/v1/reputation/:agentId` — Verifiable reputation & allocation profile joining Identity, Factory kernel clone, TEE, Reputation, active ServiceDirectory & StateAnchor
@@ -47,6 +47,11 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 - `AtomicSubcontractEscrow`: `0xA67A35dBaD70b21747Fe4774E72661c2DD801d41`
 - `ExternalGDPAccountant`: `0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc`
 - `UnderwritingSlashingVault`: `0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8`
+- `ProofCarryingArtifactRegistry`: `0x928c3de5a5562596cC49f7622198968a926D692A`
+- `EvolutionaryArchiveRegistry`: `0x629D35cAc62c9be264EfB3C5e70343027032AE25`
+- `ReplicationBountyMarket`: `0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2`
+- `CloudLabMilestoneEscrow`: `0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257`
+- `SovereignIPRoyaltyVault`: `0x24C53d8810F85e52617b264F426DFfB668330c9a`
 - Doctrine: `docs/MACHINE_CIVILIZATION_NORTH_STAR.md`
 
 ## Principal Web v4 Architecture Spec
