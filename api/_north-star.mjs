@@ -1,6 +1,6 @@
 import { PLATFORM_VERSION, EXPECTED_CHAIN_ID, DEPLOYED_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
 
-export const NORTH_STAR_STATUS = "PENDING_ORDER_0073_OVERSIGHT";
+export const NORTH_STAR_STATUS = "LIVE_ORDER_0076";
 
 export default async function handler(req, res) {
   if (req?.method === "OPTIONS") {
@@ -47,13 +47,12 @@ export default async function handler(req, res) {
       atomicSubcontractEscrow: DEPLOYED_4663.AtomicSubcontractEscrow.address,
       externalGDPAccountant: DEPLOYED_4663.ExternalGDPAccountant.address,
       underwritingSlashingVault: DEPLOYED_4663.UnderwritingSlashingVault.address,
-      pendingOrder0073Contracts: [
-        "ProofCarryingArtifactRegistry",
-        "AdversarialReplicationMarket",
-        "CloudLabMilestoneEscrow",
-        "EvolutionaryArchiveRegistry",
-        "SovereignIPRoyaltyVault",
-      ],
+      proofCarryingArtifactRegistry: DEPLOYED_4663.ProofCarryingArtifactRegistry.address,
+      evolutionaryArchiveRegistry: DEPLOYED_4663.EvolutionaryArchiveRegistry.address,
+      replicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket.address,
+      cloudLabMilestoneEscrow: DEPLOYED_4663.CloudLabMilestoneEscrow.address,
+      sovereignIPRoyaltyVault: DEPLOYED_4663.SovereignIPRoyaltyVault.address,
+      pendingOrder0073Contracts: [],
     },
   };
 

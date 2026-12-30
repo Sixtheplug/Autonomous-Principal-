@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "172/172 Pass";
-export const BROWSER_TEST_SUITE = "141/141 Pass";
+export const OS_TEST_SUITE = "178/178 Pass";
+export const BROWSER_TEST_SUITE = "152/152 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -90,6 +90,12 @@ export const DEPLOYED_4663 = {
   AtomicSubcontractEscrow: { phase: "v3.2-order-0071", address: "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41", txHash: "0xaaa9f33404ffd2c51f6d760f932b6e352319d04e9426fe88b706b0f6df024724", blockNumber: 149176289, gasUsed: "1456253", bytes: 6362, capPct: 6.5 },
   ExternalGDPAccountant: { phase: "v3.2-order-0071", address: "0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc", txHash: "0xb22d1bb265168bc6349991392d0debf1ee563413482e72299bb5d2b284d24123", blockNumber: 149176336, gasUsed: "713111", bytes: 3031, capPct: 3.1 },
   UnderwritingSlashingVault: { phase: "v3.2-order-0071", address: "0xf63c3De854Ab6f272C17873093A87CE2Be8f87a8", txHash: "0x05841c63e8c6ac0bf79691e4c1af86a6c1763fed1282e1ff9e404c4924fb0daf", blockNumber: 149176245, gasUsed: "2824234", bytes: 12071, capPct: 12.3 },
+  // ORDER-0076 cutover: 5 Vericoding, Archive, Replication, Cloud-Lab & Sovereign IP contracts (43 -> 48 active contracts)
+  ProofCarryingArtifactRegistry: { phase: "v3.2-order-0076", address: "0x928c3de5a5562596cC49f7622198968a926D692A", txHash: "0xebf5e9d3821ef1a7ce0b73a2cdb92f7df2b1017beefa6386acb1aa0b0a22798d", blockNumber: 149436725, gasUsed: "892981", bytes: 3853, capPct: 3.9 },
+  EvolutionaryArchiveRegistry: { phase: "v3.2-order-0076", address: "0x629D35cAc62c9be264EfB3C5e70343027032AE25", txHash: "0x709344916a161d6beea2bb18d867f10219303d08c9d14ca5b247b313a9b04b18", blockNumber: 149436764, gasUsed: "529729", bytes: 2177, capPct: 2.2 },
+  ReplicationBountyMarket: { phase: "v3.2-order-0076", address: "0xe5Ccb453f8eC06A720cA4d3EAA84B4b85f0f34E2", txHash: "0x0a750ac25c26063617d591867448d3115088d3e06d0d388c5f29734188479bfd", blockNumber: 149436803, gasUsed: "811132", bytes: 3373, capPct: 3.4 },
+  CloudLabMilestoneEscrow: { phase: "v3.2-order-0076", address: "0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257", txHash: "0xc6502c3917f6d69d65c262ab45d8b5b8c10b072241233054ef4025a125381173", blockNumber: 149436844, gasUsed: "824833", bytes: 3441, capPct: 3.5 },
+  SovereignIPRoyaltyVault: { phase: "v3.2-order-0076", address: "0x24C53d8810F85e52617b264F426DFfB668330c9a", txHash: "0x1c0a636351b1b9736b453118211786ea6f33cc7650823b99d3b97ea0a6ea27d2", blockNumber: 149436879, gasUsed: "887983", bytes: 3732, capPct: 3.8 },
 };
 
 export const REVENUE_GATE_CONFIG = {
