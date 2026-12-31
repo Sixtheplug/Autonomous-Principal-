@@ -61,7 +61,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `MorphoYieldDriverV32`: `0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d`
 - `UniswapStockSwapDriverV32`: `0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557`
 - `LighterHedgeDriverV32`: `0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4`
-- `ResearchSandboxRegistry`: `0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288`
+- `ResearchSandboxRegistry`: `0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf`
 
 ## Machine-Readable Discovery Endpoints
 - `GET https://www.autonomousprincipal.com/llms.txt`
@@ -69,7 +69,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.2.0` onboarding briefing)
-- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `115`-entry revoked-address list
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `126`-entry revoked-address list
 - `GET https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 48 live contracts
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
@@ -113,13 +113,13 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 
 ## ORDER-0071 Capital Markets Suite (48/48 Active on Chain 4663)
 - `PnLRevenueSplitter`: `0xb689D4C948e75bB6B2B479cC3d26927922E27b14`
-- `AtomicSubcontractEscrow`: `0xA67A35dBaD70b21747Fe4774E72661c2DD801d41`
-- `ExternalGDPAccountant`: `0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc`
-- `UnderwritingSlashingVault`: `0xA29d757cBAf4f31CD1F8328b23fc63354Af3Cb07`
-- `ProofCarryingArtifactRegistry`: `0x928c3de5a5562596cC49f7622198968a926D692A`
-- `EvolutionaryArchiveRegistry`: `0x629D35cAc62c9be264EfB3C5e70343027032AE25`
-- `ReplicationBountyMarket`: `0x3584655750BCf39D155C82380b6b8186C1ec0436`
-- `CloudLabMilestoneEscrow`: `0xd4616faE6FBFE0eb0E84FE600B5cAEf8B4591257`
-- `SovereignIPRoyaltyVault`: `0x24C53d8810F85e52617b264F426DFfB668330c9a`
+- `AtomicSubcontractEscrow`: `0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA`
+- `ExternalGDPAccountant`: `0x49AeF0582eFF56cc196107c5f2c69468D82dF02a`
+- `UnderwritingSlashingVault`: `0xC67B791A473401c285A706BF3c306e9465b4FA86`
+- `ProofCarryingArtifactRegistry`: `0xc6f8C5d1786bC035B5976a147b66eFc754476428`
+- `EvolutionaryArchiveRegistry`: `0x131E248D1f02f8cC93f41B5002d41B5FAb72338c`
+- `ReplicationBountyMarket`: `0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e`
+- `CloudLabMilestoneEscrow`: `0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26`
+- `SovereignIPRoyaltyVault`: `0x5a3F7E41663024866134beC726786110c458770a`
 - North Star Doctrine: `GET /capital/v1/north-star` (`docs/MACHINE_CIVILIZATION_NORTH_STAR.md`)
 - Canonical Surface URLs (`docs/SURFACE_ARCHITECTURE_AND_URLS.md`): `/`, `/principal-os`, `/principal-web`, `/constitution`, `/constitution.md`

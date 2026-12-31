@@ -171,49 +171,13 @@ export async function readCapitalMarketsTelemetry(rpc) {
 }
 
 export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
-  status: "PENDING_ORDER_0086_HARDENING",
+  status: "TRACK_A_AND_B_DEPLOYED_TRACK_C_DEFERRED",
   oversightBatch: "ORDER-0086",
-  liveStateExposure: "ZERO_ACTIVE_STATE",
+  liveStateExposure: "TRACK_C_CLONE_MIGRATION_PENDING",
   liveStateNote:
-    "All affected civilization and capital-markets contracts currently hold 0 live jobs, cycles, milestones, reservations, proofs, experiments, bounties, and licenses.",
-  revokedPointerCutovers: [
-    {
-      issue: 524,
-      contract: "AtomicSubcontractEscrow",
-      address: DEPLOYED_4663.AtomicSubcontractEscrow.address,
-      getter: "escrowDriverV2()",
-      severity: "HIGH",
-      description: "Points to superseded SubAgentEscrowDriverV2; cutover to active 0x58d04ABa703993f3831adC41FAB313E146a1342F queued in ORDER-0086.",
-    },
-    {
-      issue: 525,
-      contract: "ExternalGDPAccountant",
-      address: DEPLOYED_4663.ExternalGDPAccountant.address,
-      getter: "escrowDriverV2()",
-      severity: "HIGH",
-      description: "Points to superseded SubAgentEscrowDriverV2; cutover to active 0x58d04ABa703993f3831adC41FAB313E146a1342F queued in ORDER-0086.",
-    },
-    {
-      issue: 526,
-      contract: "ExternalGDPAccountant",
-      address: DEPLOYED_4663.ExternalGDPAccountant.address,
-      getter: "x402Driver()",
-      severity: "HIGH",
-      description: "Points to superseded X402SettlementProofDriver; cutover to active 0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b queued in ORDER-0086.",
-    },
-    {
-      issue: 527,
-      contract: "CloudLabMilestoneEscrow",
-      address: DEPLOYED_4663.CloudLabMilestoneEscrow.address,
-      getter: "escrowArbitrator()",
-      severity: "MEDIUM",
-      description: "Points to superseded EscrowArbitrator; cutover to active 0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124 queued in ORDER-0086.",
-    },
-  ],
-  pendingSecurityIssues: [
-    524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535,
-    537, 538, 539, 540, 542, 544, 549, 550,
-  ],
+    "All 11 Track A & Track B hardened contracts are live on Chain 4663 via ORDER-0086 (#524-#527, #529-#535, #537-#540, #542, #544, #549, #550 resolved). Track C (PrincipalRiskKernel #528) remains open pending immutable Clone #1/#2 migration.",
+  revokedPointerCutovers: [],
+  pendingSecurityIssues: [528],
 });
 
 export default async function handler(req, res) {

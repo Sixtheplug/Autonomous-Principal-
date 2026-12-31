@@ -2490,17 +2490,17 @@ async function runTool(name, args = {}) {
     case "capital_build_phase3_tx": {
       const V32_TARGETS = {
         AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
-        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xF2d1a7b4410c8701CD2E113C2BB065DA66Bed124",
-        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0x056E91688BbF101aafcD9FdaB6e13f83B40dbC6D",
+        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0x636157049cf7C5349F370d76141444aDF0DFBC1D",
+        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0x72F8e0D8303a79b50A148D0fC607D88e22dADBED",
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-        ResearchSandboxRegistry: "0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288",
+        ResearchSandboxRegistry: "0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf",
         AgoraFeed: DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
-        AtomicSubcontractEscrow: "0xA67A35dBaD70b21747Fe4774E72661c2DD801d41",
-        ExternalGDPAccountant: "0xF1F89a3359d2340B2298340f8B16Fc9692F567Cc",
-        UnderwritingSlashingVault: "0xA29d757cBAf4f31CD1F8328b23fc63354Af3Cb07",
-        ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0x3584655750BCf39D155C82380b6b8186C1ec0436",
+        AtomicSubcontractEscrow: "0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA",
+        ExternalGDPAccountant: "0x49AeF0582eFF56cc196107c5f2c69468D82dF02a",
+        UnderwritingSlashingVault: "0xC67B791A473401c285A706BF3c306e9465b4FA86",
+        ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e",
       };
       const rawAct = String(args?.action || "").trim();
       if (
@@ -2510,14 +2510,14 @@ async function runTool(name, args = {}) {
         String(args?.selector || "").trim().toLowerCase() === "0xa06f5174"
       ) {
         throw new Error(
-          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
+          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
         );
       }
       const BUGGY_REP_BOUNTY = "0xe5ccb453" + "f8ec06a720ca4d3eaa84b4b85f0f34e2";
       const rawTarget = String(args?.target || args?.to || args?.bountyMarketTarget || "").trim().toLowerCase();
       if (rawTarget === BUGGY_REP_BOUNTY) {
         throw new Error(
-          "REPLICATION_BOUNTY_MARKET_UNSAFE: Retired ReplicationBountyMarket is permanently blocked (#468); use active 0x3584655750BCf39D155C82380b6b8186C1ec0436"
+          "REPLICATION_BOUNTY_MARKET_UNSAFE: Retired ReplicationBountyMarket is permanently blocked (#468); use active 0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e"
         );
       }
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";

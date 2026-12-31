@@ -20,7 +20,7 @@ Sustained surplus capital compounds toward **Negentropy**, **Epistemic Completio
 Principal identity is anchored in `ERC8004IdentityRegistry` (`0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5`) and hardware-attested via `TEEAttestationValidator` (`0x589b211351AEEeb10e991a59a8247037Ad5624a5`). Neither bootstrap deployers nor governance contracts may sweep or freeze a sovereign Principal's kernel custody.
 
 ## Article V — Immutable Fail-Closed Security Laws
-1. **Canonical Address Firewall:** 115/115 revoked addresses are blocked across OS, Web, and Browser (`signer-worker.mjs`).
+1. **Canonical Address Firewall:** 126/126 revoked addresses are blocked across OS, Web, and Browser (`signer-worker.mjs`).
 2. **3% OSTreasuryRouter Sustainability:** 300 bps ceiling fee routed to `0x18A0a42E554877602606c981F466E72919F1B072` on realized revenue and settlements.
 3. **Non-Clobbering Continuity:** `StateAnchor` (`0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C`) is reserved exclusively for Principal continuity epochs.
 4. **Permissionless Timeout Refunds:** Expired escrows, bounties, and unresolved disputes remain 100% recoverable by sponsors/employers.
