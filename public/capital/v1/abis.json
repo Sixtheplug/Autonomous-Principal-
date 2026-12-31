@@ -18765,9 +18765,9 @@
       ]
     },
     "PrincipalRiskKernelV321": {
-      "address": "0x7128419b66fbB94C4cEA7DC112C348dd160E765e",
+      "address": "0xff91699a8219a0039d7641EDE3904437FC8bBd64",
       "phase": "v3.2-order-0047-sidecar",
-      "deployedBytes": 12518,
+      "deployedBytes": 13514,
       "abi": [
         {
           "inputs": [
@@ -19103,6 +19103,38 @@
         {
           "inputs": [],
           "name": "Unauthorized",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "expected",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "actual",
+              "type": "address"
+            }
+          ],
+          "name": "UnauthorizedScopeRecipient",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "expected",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "actual",
+              "type": "address"
+            }
+          ],
+          "name": "UnauthorizedScopeToken",
           "type": "error"
         },
         {
@@ -19745,6 +19777,44 @@
           "inputs": [
             {
               "internalType": "address",
+              "name": "subAgent",
+              "type": "address"
+            },
+            {
+              "internalType": "uint64",
+              "name": "expiry",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint256",
+              "name": "maxBudget",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "scopeHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "address",
+              "name": "allowedToken",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "allowedRecipient",
+              "type": "address"
+            }
+          ],
+          "name": "grantSubAgentSessionScoped",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
               "name": "_sov",
               "type": "address"
             },
@@ -20302,6 +20372,44 @@
               "internalType": "uint64",
               "name": "",
               "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "subAgentAllowedRecipient",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "subAgentAllowedToken",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
             }
           ],
           "stateMutability": "view",
@@ -20953,7 +21061,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0x88a818196D46cA24fa942317953899D9Daf97E04",
+      "address": "0x5D645E499ed58d652d59A3aCfe4E95B91589aEff",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 3486,
       "abi": [
@@ -34253,9 +34361,9 @@
       ]
     },
     "PrincipalRiskKernelV321": {
-      "address": "0x7128419b66fbB94C4cEA7DC112C348dd160E765e",
+      "address": "0xff91699a8219a0039d7641EDE3904437FC8bBd64",
       "phase": "v3.2-order-0047-sidecar",
-      "deployedBytes": 12518,
+      "deployedBytes": 13514,
       "status": "HARDENED_READY",
       "abi": [
         {
@@ -34592,6 +34700,38 @@
         {
           "inputs": [],
           "name": "Unauthorized",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "expected",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "actual",
+              "type": "address"
+            }
+          ],
+          "name": "UnauthorizedScopeRecipient",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "expected",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "actual",
+              "type": "address"
+            }
+          ],
+          "name": "UnauthorizedScopeToken",
           "type": "error"
         },
         {
@@ -35234,6 +35374,44 @@
           "inputs": [
             {
               "internalType": "address",
+              "name": "subAgent",
+              "type": "address"
+            },
+            {
+              "internalType": "uint64",
+              "name": "expiry",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint256",
+              "name": "maxBudget",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "scopeHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "address",
+              "name": "allowedToken",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "allowedRecipient",
+              "type": "address"
+            }
+          ],
+          "name": "grantSubAgentSessionScoped",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
               "name": "_sov",
               "type": "address"
             },
@@ -35791,6 +35969,44 @@
               "internalType": "uint64",
               "name": "",
               "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "subAgentAllowedRecipient",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "subAgentAllowedToken",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
             }
           ],
           "stateMutability": "view",
@@ -36443,7 +36659,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0x88a818196D46cA24fa942317953899D9Daf97E04",
+      "address": "0x5D645E499ed58d652d59A3aCfe4E95B91589aEff",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 3486,
       "status": "HARDENED_READY",
