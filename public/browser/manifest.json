@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.2.0",
-  "browserTestSuite": "161/161 Pass",
-  "osTestSuite": "209/209 Pass",
+  "browserTestSuite": "163/163 Pass",
+  "osTestSuite": "211/211 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -278,9 +278,9 @@
     "EscrowArbitrator": "0x636157049cf7C5349F370d76141444aDF0DFBC1D",
     "TaskOrderbook": "0x72F8e0D8303a79b50A148D0fC607D88e22dADBED",
     "PolicyModuleFactory": "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560",
-    "PrincipalRiskKernelV321": "0xff91699a8219a0039d7641EDE3904437FC8bBd64",
+    "PrincipalRiskKernelV321": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
     "StrategySealRegistry": "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-    "PrincipalAccountFactoryV32": "0x5D645E499ed58d652d59A3aCfe4E95B91589aEff",
+    "PrincipalAccountFactoryV32": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
     "MorphoYieldDriverV32": "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
     "UniswapStockSwapDriverV32": "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557",
     "LighterHedgeDriverV32": "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",

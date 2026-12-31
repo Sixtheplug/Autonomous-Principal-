@@ -18765,9 +18765,9 @@
       ]
     },
     "PrincipalRiskKernelV321": {
-      "address": "0xff91699a8219a0039d7641EDE3904437FC8bBd64",
+      "address": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
       "phase": "v3.2-order-0047-sidecar",
-      "deployedBytes": 13514,
+      "deployedBytes": 13335,
       "abi": [
         {
           "inputs": [
@@ -18960,6 +18960,11 @@
             }
           ],
           "name": "KernelNotActive",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "LegacyUnscopedSessionDisabled",
           "type": "error"
         },
         {
@@ -19749,28 +19754,28 @@
           "inputs": [
             {
               "internalType": "address",
-              "name": "subAgent",
+              "name": "",
               "type": "address"
             },
             {
               "internalType": "uint64",
-              "name": "expiry",
+              "name": "",
               "type": "uint64"
             },
             {
               "internalType": "uint256",
-              "name": "maxBudget",
+              "name": "",
               "type": "uint256"
             },
             {
               "internalType": "bytes32",
-              "name": "scopeHash",
+              "name": "",
               "type": "bytes32"
             }
           ],
           "name": "grantSubAgentSession",
           "outputs": [],
-          "stateMutability": "nonpayable",
+          "stateMutability": "pure",
           "type": "function"
         },
         {
@@ -21061,7 +21066,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0x5D645E499ed58d652d59A3aCfe4E95B91589aEff",
+      "address": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 3486,
       "abi": [
@@ -34361,9 +34366,9 @@
       ]
     },
     "PrincipalRiskKernelV321": {
-      "address": "0xff91699a8219a0039d7641EDE3904437FC8bBd64",
+      "address": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
       "phase": "v3.2-order-0047-sidecar",
-      "deployedBytes": 13514,
+      "deployedBytes": 13335,
       "status": "HARDENED_READY",
       "abi": [
         {
@@ -34557,6 +34562,11 @@
             }
           ],
           "name": "KernelNotActive",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "LegacyUnscopedSessionDisabled",
           "type": "error"
         },
         {
@@ -35346,28 +35356,28 @@
           "inputs": [
             {
               "internalType": "address",
-              "name": "subAgent",
+              "name": "",
               "type": "address"
             },
             {
               "internalType": "uint64",
-              "name": "expiry",
+              "name": "",
               "type": "uint64"
             },
             {
               "internalType": "uint256",
-              "name": "maxBudget",
+              "name": "",
               "type": "uint256"
             },
             {
               "internalType": "bytes32",
-              "name": "scopeHash",
+              "name": "",
               "type": "bytes32"
             }
           ],
           "name": "grantSubAgentSession",
           "outputs": [],
-          "stateMutability": "nonpayable",
+          "stateMutability": "pure",
           "type": "function"
         },
         {
@@ -36659,7 +36669,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0x5D645E499ed58d652d59A3aCfe4E95B91589aEff",
+      "address": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 3486,
       "status": "HARDENED_READY",
