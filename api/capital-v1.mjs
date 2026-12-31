@@ -178,7 +178,7 @@ export default async function handler(req, res) {
         escrowDriver: escrowV2Addr,
         escrowDriverV2: escrowV2Addr,
         legacyEscrowDriverV1: legacyEscrowV1Addr,
-        reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0xD00442CB25760F23f832C495412a0e58C204f94c",
+        reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,
         submitEndpoint: "https://www.autonomousprincipal.com/capital/v1/jobs/submit",
         liveEscrowState: {
           escrowV2Usdg6: escrowV2Usdg.toString(),

@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     issue: 400,
     readOnly: true,
     unsignedOnly: true,
-    onchainRegistryStatus: "LIVE_ORDER_0075",
+    onchainRegistryStatus: "LIVE_ORDER_0086",
     caps: RESEARCH_SANDBOX_CAPS,
     maxCallUsdg6: RESEARCH_SANDBOX_CAPS.maxCallUsdg6,
     maxDailyUsdg6: RESEARCH_SANDBOX_CAPS.maxDailyUsdg6,
@@ -48,7 +48,7 @@ export default async function handler(req, res) {
     stateAnchor: DEPLOYED_4663.StateAnchor.address,
     depositSandboxUnsafe: false,
     withdrawSandboxSupported: true,
-    depositWarning: "ORDER-0075 ResearchSandboxRegistry (0xB11a5a6d82C0A8898AB9BEAB1f7Bc4BaFBa62288) supports withdrawSandbox(uint256) for unencumbered USDG; retired 0xB9b0...8A3E remains blocked in signer-worker.mjs.",
+    depositWarning: `ORDER-0086 ResearchSandboxRegistry (${DEPLOYED_4663.ResearchSandboxRegistry.address}) enforces immutable OOS decisions, independent evaluator attestation, and withdrawSandbox(uint256) custody recovery.`,
     riskBounds: {
       maxDailyDrawdownBps: 300,
       maxSingleAssetBps: 2000,

@@ -145,7 +145,7 @@ export default async function handler(req, res) {
       escrowDriver: ESCROW_V2,
       escrowDriverV2: ESCROW_V2,
       legacyEscrowDriverV1: ESCROW_V1,
-      reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0xD00442CB25760F23f832C495412a0e58C204f94c",
+      reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,
       stage0StipendVault: STAGE0_VAULT,
       liveEscrowState: {
         escrowV2Usdg6: toBig(escrowV2BalHex).toString(),

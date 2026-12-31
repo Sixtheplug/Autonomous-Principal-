@@ -41,7 +41,7 @@ function parseBody(req) {
 }
 
 async function fetchSovereignAccount(agentId) {
-  const registry = DEPLOYED_4663.ERC8004IdentityRegistry?.address || "0x29C2D5d592288ac73284e191A1396606AD1dD9A8";
+  const registry = DEPLOYED_4663.ERC8004IdentityRegistry.address;
   const idHex = BigInt(agentId).toString(16).padStart(64, "0");
   // principals(uint256) selector = 0x511c7280? Use ERC-8004 getter via ABI selector for principals(uint256)
   const res = await fetch(RPC_URL, {
