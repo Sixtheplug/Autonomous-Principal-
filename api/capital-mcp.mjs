@@ -2719,8 +2719,8 @@ async function runTool(name, args = {}) {
         AgoraFeed: DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
         AtomicSubcontractEscrow: "0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA",
-        ExternalGDPAccountant: "0x48F3D669e8804027322124e905be54C9B0a77B91",
-        UnderwritingSlashingVault: "0xC67B791A473401c285A706BF3c306e9465b4FA86",
+        ExternalGDPAccountant: "0x8A39f16C5A05b87685bd08710633e6633D1AB47A",
+        UnderwritingSlashingVault: "0x60146376a623398529d69a44aD7C0e2cc71b2C7E",
         ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0x512aF03223638B585BB2CD0EB46D94f353792876",
       };
       const rawAct = String(args?.action || "").trim();

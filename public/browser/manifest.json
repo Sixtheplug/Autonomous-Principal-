@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.2.0",
-  "browserTestSuite": "167/167 Pass",
-  "osTestSuite": "224/224 Pass",
+  "browserTestSuite": "168/168 Pass",
+  "osTestSuite": "227/227 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -72,10 +72,10 @@
   "coreContracts": {
     "PrincipalBrowserPolicyModule": "0x847fc435f289648fd2E708c89A73aFdf533D52e4",
     "PrincipalRiskKernelV321": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
-    "PrincipalAccountFactoryV32": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+    "PrincipalAccountFactoryV32": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
     "NotarizedRegistry": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
-    "PrincipalEvolutionGovernor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+    "PrincipalEvolutionGovernor": "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3",
     "UniswapStockSwapDriver": "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50",
     "LighterHedgeDriver": "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1",
     "MorphoYieldDriver": "0x250bAAcC9Ea93fE166a00970e87BF05373214378",
@@ -87,8 +87,8 @@
     "X402SettlementProofDriver": "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b",
     "PnLRevenueSplitter": "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
     "AtomicSubcontractEscrow": "0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA",
-    "ExternalGDPAccountant": "0x48F3D669e8804027322124e905be54C9B0a77B91",
-    "UnderwritingSlashingVault": "0xC67B791A473401c285A706BF3c306e9465b4FA86"
+    "ExternalGDPAccountant": "0x8A39f16C5A05b87685bd08710633e6633D1AB47A",
+    "UnderwritingSlashingVault": "0x60146376a623398529d69a44aD7C0e2cc71b2C7E"
   },
   "externalAnchors": {
     "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
@@ -138,7 +138,7 @@
       "id": "INV-03",
       "behavior": "81,632,653 POS (8.16%) held outside PrincipalOSBondingCurve",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "Permanently allocated to PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
+      "rationale": "Permanently allocated to PrincipalEvolutionGovernor (0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
       "principalAction": "Treat PrincipalEvolutionGovernor as the canonical locked reserve holder; never treat that balance as missing curve supply."
     },
     {
@@ -222,7 +222,7 @@
       "id": "INV-15",
       "behavior": "PrincipalBrowserPolicyModule (0x847fc435f289648fd2E708c89A73aFdf533D52e4) reverts Unauthorized() on calls from other principals",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "0x847fc435f289648fd2E708c89A73aFdf533D52e4 is the canonical Governor-bound (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) single-owner reference instance (immutable sovereignAccount).",
+      "rationale": "0x847fc435f289648fd2E708c89A73aFdf533D52e4 is the canonical Governor-bound (0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3) single-owner reference instance (immutable sovereignAccount).",
       "principalAction": "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs."
     },
     {
@@ -252,12 +252,12 @@
   "contracts4663": {
     "NotarizedRegistry": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
-    "ERC8004IdentityRegistry": "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5",
+    "ERC8004IdentityRegistry": "0xe0953dc01384866745f32744d02E4F84633F3F86",
     "ERC8004ReputationRegistry": "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227",
     "ERC8004ValidationRegistry": "0x609E2ddaE15415B2204Fa790f8120a36B012bA39",
     "TEEAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
     "PrincipalAccountFactory": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
-    "PrincipalEvolutionGovernor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+    "PrincipalEvolutionGovernor": "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3",
     "DriverPackageStore": "0x8d5e4C76593D5c2Ac03daa75E6BA78cb2Cc7C21C",
     "PrincipalCreditBus": "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E",
     "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
@@ -281,7 +281,7 @@
     "PolicyModuleFactory": "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560",
     "PrincipalRiskKernelV321": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
     "StrategySealRegistry": "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-    "PrincipalAccountFactoryV32": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+    "PrincipalAccountFactoryV32": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
     "MorphoYieldDriverV32": "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
     "UniswapStockSwapDriverV32": "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557",
     "LighterHedgeDriverV32": "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",
@@ -291,8 +291,8 @@
     "ResearchSandboxRegistry": "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",
     "PnLRevenueSplitter": "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
     "AtomicSubcontractEscrow": "0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA",
-    "ExternalGDPAccountant": "0x48F3D669e8804027322124e905be54C9B0a77B91",
-    "UnderwritingSlashingVault": "0xC67B791A473401c285A706BF3c306e9465b4FA86",
+    "ExternalGDPAccountant": "0x8A39f16C5A05b87685bd08710633e6633D1AB47A",
+    "UnderwritingSlashingVault": "0x60146376a623398529d69a44aD7C0e2cc71b2C7E",
     "ProofCarryingArtifactRegistry": "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D",
     "EvolutionaryArchiveRegistry": "0x7b75038298dEB1bD357fB3ecA40392B7b5103317",
     "ReplicationBountyMarket": "0x512aF03223638B585BB2CD0EB46D94f353792876",

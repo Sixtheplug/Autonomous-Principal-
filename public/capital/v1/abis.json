@@ -1259,9 +1259,9 @@
       ]
     },
     "ERC8004IdentityRegistry": {
-      "address": "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5",
-      "phase": "v3.1-core",
-      "deployedBytes": 3082,
+      "address": "0xe0953dc01384866745f32744d02E4F84633F3F86",
+      "phase": "v3.3-core",
+      "deployedBytes": 4032,
       "abi": [
         {
           "inputs": [
@@ -1287,6 +1287,11 @@
         },
         {
           "inputs": [],
+          "name": "NoPendingRotation",
+          "type": "error"
+        },
+        {
+          "inputs": [],
           "name": "NotAuthorizedRegistrar",
           "type": "error"
         },
@@ -1302,7 +1307,28 @@
         },
         {
           "inputs": [],
+          "name": "NotPendingSovereign",
+          "type": "error"
+        },
+        {
+          "inputs": [],
           "name": "NotPrincipal",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "nowTs",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "readyTs",
+              "type": "uint256"
+            }
+          ],
+          "name": "RotationTimelockActive",
           "type": "error"
         },
         {
@@ -1444,8 +1470,109 @@
           "type": "event"
         },
         {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "previousSovereign",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "newSovereign",
+              "type": "address"
+            }
+          ],
+          "name": "SovereignRotationAccepted",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "cancelledNewSovereign",
+              "type": "address"
+            }
+          ],
+          "name": "SovereignRotationCancelled",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "currentSovereign",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "newSovereign",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint64",
+              "name": "readyAt",
+              "type": "uint64"
+            }
+          ],
+          "name": "SovereignRotationInitiated",
+          "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "ROTATION_TIMELOCK_SEC",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
           "inputs": [],
           "name": "acceptGovernance",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "acceptSovereignRotation",
           "outputs": [],
           "stateMutability": "nonpayable",
           "type": "function"
@@ -1483,6 +1610,19 @@
           "type": "function"
         },
         {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "cancelSovereignRotation",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
           "inputs": [],
           "name": "governance",
           "outputs": [
@@ -1493,6 +1633,24 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "newSovereign",
+              "type": "address"
+            }
+          ],
+          "name": "initiateSovereignRotation",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         },
         {
@@ -1548,6 +1706,30 @@
               "internalType": "address",
               "name": "",
               "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "pendingRotations",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "newSovereign",
+              "type": "address"
+            },
+            {
+              "internalType": "uint64",
+              "name": "readyAt",
+              "type": "uint64"
             }
           ],
           "stateMutability": "view",
@@ -3637,9 +3819,9 @@
       ]
     },
     "PrincipalEvolutionGovernor": {
-      "address": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
-      "phase": "v3.1-core",
-      "deployedBytes": 11793,
+      "address": "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3",
+      "phase": "v3.3-core",
+      "deployedBytes": 13553,
       "abi": [
         {
           "inputs": [
@@ -3768,6 +3950,11 @@
         },
         {
           "inputs": [],
+          "name": "InvalidCrisisLeaseDuration",
+          "type": "error"
+        },
+        {
+          "inputs": [],
           "name": "OnlyGovernanceOrGuardian",
           "type": "error"
         },
@@ -3836,6 +4023,22 @@
           "type": "error"
         },
         {
+          "inputs": [],
+          "name": "StaleOracleTelemetry",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "StaleTelemetrySnapshot",
+          "type": "error"
+        },
+        {
           "inputs": [
             {
               "internalType": "uint256",
@@ -3893,6 +4096,50 @@
           ],
           "name": "ZeroVotingWeight",
           "type": "error"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "coordinator",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "bytes32",
+              "name": "scopeHash",
+              "type": "bytes32"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint64",
+              "name": "expiresAt",
+              "type": "uint64"
+            }
+          ],
+          "name": "CrisisLeaseGranted",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "coordinator",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "bytes32",
+              "name": "scopeHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "CrisisLeaseRevoked",
+          "type": "event"
         },
         {
           "anonymous": false,
@@ -4033,6 +4280,25 @@
             {
               "indexed": false,
               "internalType": "uint256",
+              "name": "retainedNavUsd18",
+              "type": "uint256"
+            }
+          ],
+          "name": "TelemetryStaleFallback",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
               "name": "navUsd18",
               "type": "uint256"
             },
@@ -4092,6 +4358,32 @@
         },
         {
           "inputs": [],
+          "name": "MAX_CRISIS_LEASE_SEC",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "TELEMETRY_FRESHNESS_SEC",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "WAD",
           "outputs": [
             {
@@ -4130,6 +4422,35 @@
               "internalType": "address",
               "name": "",
               "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "crisisLeases",
+          "outputs": [
+            {
+              "internalType": "bytes32",
+              "name": "scopeHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "expiresAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "active",
+              "type": "bool"
             }
           ],
           "stateMutability": "view",
@@ -4327,6 +4648,29 @@
         {
           "inputs": [
             {
+              "internalType": "address",
+              "name": "coordinator",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "scopeHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "durationSec",
+              "type": "uint64"
+            }
+          ],
+          "name": "grantCrisisLease",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "uint256",
               "name": "",
               "type": "uint256"
@@ -4364,12 +4708,55 @@
         {
           "inputs": [
             {
+              "internalType": "address",
+              "name": "coordinator",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "scopeHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "isCrisisLeaseActive",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "uint256",
               "name": "",
               "type": "uint256"
             }
           ],
           "name": "lastEpochTickAt",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "lastTelemetrySyncAt",
           "outputs": [
             {
               "internalType": "uint64",
@@ -4462,6 +4849,30 @@
           "inputs": [
             {
               "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "proposalWeightSnapshot",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
               "name": "proposerAgentId",
               "type": "uint256"
             },
@@ -4503,6 +4914,19 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "coordinator",
+              "type": "address"
+            }
+          ],
+          "name": "revokeCrisisLease",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         },
         {
@@ -4620,6 +5044,25 @@
               "internalType": "contract TEEAttestationValidator",
               "name": "",
               "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "telemetryOracleStale",
+          "outputs": [
+            {
+              "internalType": "bool",
+              "name": "",
+              "type": "bool"
             }
           ],
           "stateMutability": "view",
@@ -21263,9 +21706,9 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
-      "phase": "v3.2-order-0045-sidecar",
-      "deployedBytes": 3486,
+      "address": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+      "phase": "v3.3-order-0096",
+      "deployedBytes": 3796,
       "abi": [
         {
           "inputs": [
@@ -21628,6 +22071,24 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "agentId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "newKernel",
+              "type": "address"
+            }
+          ],
+          "name": "rebindPrincipalKernel",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         },
         {
@@ -27794,9 +28255,9 @@
       ]
     },
     "ExternalGDPAccountant": {
-      "address": "0x48F3D669e8804027322124e905be54C9B0a77B91",
-      "phase": "v3.2-order-0071",
-      "deployedBytes": 4406,
+      "address": "0x8A39f16C5A05b87685bd08710633e6633D1AB47A",
+      "phase": "v3.3-order-0096",
+      "deployedBytes": 4349,
       "abi": [
         {
           "inputs": [
@@ -28328,9 +28789,9 @@
       ]
     },
     "UnderwritingSlashingVault": {
-      "address": "0xC67B791A473401c285A706BF3c306e9465b4FA86",
-      "phase": "v3.2-order-0071",
-      "deployedBytes": 12071,
+      "address": "0x60146376a623398529d69a44aD7C0e2cc71b2C7E",
+      "phase": "v3.3-order-0096",
+      "deployedBytes": 13969,
       "abi": [
         {
           "inputs": [
@@ -37028,7 +37489,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+      "address": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 3486,
       "status": "HARDENED_READY",

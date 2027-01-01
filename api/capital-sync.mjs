@@ -195,6 +195,13 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
     "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8",
   ],
+  supersededOrder0096: [
+    "0xC67B791A473401c285A706BF3c306e9465b4FA86",
+    "0x48F3D669e8804027322124e905be54C9B0a77B91",
+    "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5",
+    "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+    "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+  ],
 };
 
 // Safety invariant: zero overlap between active canonical contracts and revoked/deprecated lists.
@@ -257,7 +264,7 @@ export default async function handler(req, res) {
       IntelTDXDCAPVerifier_owner: GOV,
       IntelTDXDCAPVerifier_status: "ALIGNED",
       IntelTDXDCAPVerifier_issue: 351,
-      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (143/143 denylist parity.",
+      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3 and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (148/148 denylist parity.",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,
@@ -279,14 +286,14 @@ export default async function handler(req, res) {
       quoteUsd18: "LIVE",
       bridgeOut: "PENDING_AUDITED_ADAPTER",
       defaultAdapter: "0x0000000000000000000000000000000000000000",
-      governor: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+      governor: "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3",
       notarizedRegistry: "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
       note: "current governor() points to v3.1.1 sidecar Governor (0xF5cF...016b); aligned with active v3.1.1 Principals #1/#2.",
     },
     treasuryGovernanceTransferStatus: {
       treasuryRouter: "0x18A0a42E554877602606c981F466E72919F1B072",
       governance: "0xc69F9A91150A69fB8bac28A44898f0AA43529Da5",
-      pendingGovernance: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+      pendingGovernance: "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3",
       independenceMet: false,
       status: "GOVERNANCE_VOTE_DEFERRED",
       note: "acceptGovernance() requires msg.sender == pendingGovernance (v3.1.1 PrincipalEvolutionGovernor), which only calls it inside graduateToFullSovereignty() once $10,000 USDG cumulative revenue is met.",
