@@ -21,7 +21,7 @@ import {
 import { readPrincipalDirectory } from "./_directory.mjs";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 import { loadRevokedSet, CAPITAL_MARKETS_SUITE_STATUS } from "./_capital-markets.mjs";
-import { isValidContinuityCid } from "./_substrate.mjs";
+import { isValidContinuityCid, LEGACY_V32_IDENTITY_REGISTRY_READONLY } from "./_substrate.mjs";
 
 const RHJ_ASSETS_URL = "https://api.robinhood.com/rhj/assets";
 const RHJ_PRICES_URL = "https://api.robinhood.com/rhj/prices";
