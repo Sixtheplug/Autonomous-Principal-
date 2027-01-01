@@ -124,3 +124,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `SovereignIPRoyaltyVault`: `0x83c9B47a4FEe3289238870F820359F8287C74eed`
 - North Star Doctrine: `GET /capital/v1/north-star` (`docs/MACHINE_CIVILIZATION_NORTH_STAR.md`)
 - Canonical Surface URLs (`docs/SURFACE_ARCHITECTURE_AND_URLS.md`): `/`, `/principal-os`, `/principal-web`, `/constitution`, `/constitution.md`
+
+## Five-Pillar End-State & v3.3 Spec
+- End-State Doctrine: `docs/MACHINE_CIVILIZATION_NORTH_STAR.md` (Economies, Science & Tech, Planetary Infra, Governance, Military & Defense)
+- v3.3 Governance & Lifecycle Spec: `docs/V33_GOVERNANCE_AND_SOVEREIGN_LIFECYCLE_SPEC.md`

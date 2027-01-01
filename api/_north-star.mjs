@@ -144,6 +144,101 @@ export default async function handler(req, res) {
         },
       ],
     },
+    endStatePillars: [
+      {
+        pillar: 1,
+        id: "economies",
+        title: "Economies (Continuous Thermodynamic Clearing Engine)",
+        liveContracts: [
+          DEPLOYED_4663.OSTreasuryRouter.address,
+          DEPLOYED_4663.ComputeStream.address,
+          DEPLOYED_4663.X402SettlementProofDriver.address,
+          DEPLOYED_4663.SubAgentEscrowDriverV2.address,
+          DEPLOYED_4663.EscrowArbitrator.address,
+          DEPLOYED_4663.TaskOrderbook.address,
+          DEPLOYED_4663.PnLRevenueSplitter.address,
+          DEPLOYED_4663.AtomicSubcontractEscrow.address,
+          DEPLOYED_4663.ExternalGDPAccountant.address,
+          DEPLOYED_4663.UnderwritingSlashingVault.address,
+        ],
+        trackedGaps: [
+          { issue: 663, severity: "high", detail: "UnderwritingSlashingVault.escrowArbitrator() points to retired 0x6361...BC1D; rewire in ORDER-0096 Track A" },
+          { issue: 664, severity: "low", detail: "ExternalGDPAccountant._isInternalFlow cross-principal affiliate fix queued for ORDER-0096 Track A" },
+          { issues: [621, 626, 627], status: "MILESTONE_2", detail: "Metered compute & bandwidth clearing market" },
+        ],
+      },
+      {
+        pillar: 2,
+        id: "science_and_technology",
+        title: "Science & Technology (Continuous Closed-Loop Planetary Discovery Engine)",
+        liveContracts: [
+          DEPLOYED_4663.StrategySealRegistry.address,
+          DEPLOYED_4663.ResearchSandboxRegistry.address,
+          DEPLOYED_4663.ProofCarryingArtifactRegistry.address,
+          DEPLOYED_4663.EvolutionaryArchiveRegistry.address,
+          DEPLOYED_4663.ReplicationBountyMarket.address,
+          DEPLOYED_4663.CloudLabMilestoneEscrow.address,
+          DEPLOYED_4663.SovereignIPRoyaltyVault.address,
+        ],
+        trackedGaps: [
+          { status: "MILESTONE_3", detail: "Sandboxed Lean 4 / Z3 runner in proof-checker-worker.mjs (UNVERIFIED -> PROVED) and evidence schemas (#630-#632)" },
+        ],
+      },
+      {
+        pillar: 3,
+        id: "planetary_infrastructure",
+        title: "Planetary Infrastructure (Unified Cyber-Physical Backbone)",
+        liveContracts: [
+          DEPLOYED_4663.ServiceDirectory.address,
+          DEPLOYED_4663.ExternalLiquidityBridgeDriver.address,
+        ],
+        trackedGaps: [
+          { issues: [75, 600], status: "MILESTONE_2_TO_3", detail: "Audited bridgeOut adapter and planetary thermal/power telemetry" },
+        ],
+      },
+      {
+        pillar: 4,
+        id: "governance_and_leadership",
+        title: "Governance & Leadership (Protocol-Enforced Coordination)",
+        liveContracts: [
+          DEPLOYED_4663.PrincipalEvolutionGovernor.address,
+          DEPLOYED_4663.DriverPackageStore.address,
+          DEPLOYED_4663.ERC8004IdentityRegistry.address,
+          DEPLOYED_4663.PrincipalAccountFactoryV32.address,
+          DEPLOYED_4663.SwarmFactory.address,
+        ],
+        trackedGaps: [
+          { issue: 662, severity: "high", detail: "Legacy Governor 0xF5cF...016b driverPackageStore() points to retired 0xBf6a...25e8; resolved in ORDER-0096 Track B (Governor v3.3)" },
+          { issues: [395, 620, 628, 429, 398, 563], status: "MILESTONE_1_ORDER_0096", detail: "Governor v3.3 quorum/snapshot/CrisisCoordinatorLease, 24h key rotation, and sovereign clone rebinding" },
+        ],
+      },
+      {
+        pillar: 5,
+        id: "military_and_defense",
+        title: "Military & Defense (Microsecond Cyber-Physical Immune System)",
+        liveContracts: [
+          DEPLOYED_4663.TEEAttestationValidator.address,
+          DEPLOYED_4663.IntelTDXDCAPVerifier.address,
+          DEPLOYED_4663.PrincipalBrowserPolicyModule.address,
+        ],
+        trackedGaps: [
+          { status: "MILESTONE_4", detail: "Automated pre-expiry TEE renewal in daemon.mjs, dead-man zeroization, and continuous bonded red-team market" },
+        ],
+      },
+    ],
+    v33Roadmap: {
+      specPath: "docs/V33_GOVERNANCE_AND_SOVEREIGN_LIFECYCLE_SPEC.md",
+      milestones: [
+        { milestone: 1, name: "v3.3 Governance Quorum, Sovereign Key Rotation & Clone Upgradeability", target: "ORDER-0096 Track B", issues: [395, 398, 563, 429, 620, 628, 662] },
+        { milestone: 2, name: "Thermodynamic & Compute Resource Clearing Layer", issues: [600, 621, 626, 627] },
+        { milestone: 3, name: "Lights-Out Vericoding & Self-Driving Labs", issues: [630, 631, 632] },
+        { milestone: 4, name: "Zero-Trust Immune System & Substrate Sovereignty", issues: [] },
+      ],
+    },
+    pendingOrder0096Advisories: [
+      { issue: 662, severity: "high", contract: "PrincipalEvolutionGovernor", pointer: "driverPackageStore()", current: "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8", expected: DEPLOYED_4663.DriverPackageStore.address },
+      { issue: 663, severity: "high", contract: "UnderwritingSlashingVault", pointer: "escrowArbitrator()", current: "0x636157049cf7C5349F370d76141444aDF0DFBC1D", expected: DEPLOYED_4663.EscrowArbitrator.address },
+    ],
     mcp: {
       tool: "capital_build_phase3_tx",
       northStarActions: ["proof_bundle_anchor", "cloudlab_milestone_settle"],

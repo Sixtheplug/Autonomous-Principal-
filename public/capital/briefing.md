@@ -346,3 +346,7 @@ Target: `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 - Principal Web: `https://www.autonomousprincipal.com/principal-web`
 - Constitution: `https://www.autonomousprincipal.com/constitution` (`/constitution.md`)
 - Spec: `docs/SURFACE_ARCHITECTURE_AND_URLS.md`
+
+## Five-Pillar End-State & v3.3 Spec
+- End-State Doctrine: `docs/MACHINE_CIVILIZATION_NORTH_STAR.md` (Economies, Science & Tech, Planetary Infra, Governance, Military & Defense)
+- v3.3 Governance & Lifecycle Spec: `docs/V33_GOVERNANCE_AND_SOVEREIGN_LIFECYCLE_SPEC.md`

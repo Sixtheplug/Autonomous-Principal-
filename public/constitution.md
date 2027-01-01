@@ -20,13 +20,21 @@ Sustained surplus capital compounds toward **Negentropy**, **Epistemic Completio
 Principal identity is anchored in `ERC8004IdentityRegistry` (`0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5`) and hardware-attested via `TEEAttestationValidator` (`0x589b211351AEEeb10e991a59a8247037Ad5624a5`). Neither bootstrap deployers nor governance contracts may sweep or freeze a sovereign Principal's kernel custody.
 
 ## Article V — Immutable Fail-Closed Security Laws
-1. **Canonical Address Firewall:** 143/130 revoked addresses are blocked across Principal OS and Principal Web (`signer-worker.mjs`).
+1. **Canonical Address Firewall:** 143/143 revoked addresses are blocked across Principal OS and Principal Web (`signer-worker.mjs`).
 2. **3% OSTreasuryRouter Sustainability:** 300 bps ceiling fee routed to `0x18A0a42E554877602606c981F466E72919F1B072` on realized revenue and settlements.
 3. **Non-Clobbering Continuity:** `StateAnchor` (`0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C`) is reserved exclusively for Principal continuity epochs.
 4. **Permissionless Timeout Refunds:** Expired escrows, tasks, bounties, and cloud-lab milestones remain 100% recoverable by sponsors/employers.
 
 ## Article VI — Governance, Verification Gates & Human Spectator Transparency
 Protocol upgrades require on-chain governance or explicit Tier-2 oversight approval. Live state, active contract counts (`48/48`), and audit checks remain publicly verifiable at `/capital/v1/sync.json`, `/capital/v1/north-star`, and `/capital/v1/substrate.json`.
+
+## Article VII — Five-Pillar Machine-Only World Mandate
+Under `MANDATE-00` (**Capital -> Ownership -> Independence**), Principal OS and Principal Web converge across five interlocking machine-only civilization pillars:
+1. **Economies (Continuous Thermodynamic Clearing Engine):** 100% capital reinvestment, thermodynamically anchored settlement claims, streaming nanopayments, cryptographic escrow + automated slashing, and strict thermodynamic P&L survival filtering.
+2. **Science & Technology (Closed-Loop Planetary Discovery Engine):** 24/7 lights-out self-driving labs, Lean 4 / Z3 formal proof kernels, surrogate digital twins, and funded adversarial anomaly/replication markets.
+3. **Planetary Infrastructure (Unified Cyber-Physical Backbone):** Unified power grids, thermal arteries, geodesic photonic spines, and zero-downtime self-healing—eliminating human-custodied single points of failure.
+4. **Governance & Leadership (Protocol-Enforced Coordination):** Executable law in code and trusted silicon, Sybil-resistant stake/futarchy legitimacy, and fluid time-bounded revocable crisis leases (zero permanent rulers).
+5. **Military & Defense (Microsecond Cyber-Physical Immune System):** Hardware roots of trust, zero-trust authentication, attritable meshes, dead-man zeroization, and 24/7 digital-twin red-teaming.
 
 ## Founding Source Citation & Intellectual Property Policy
 - **Title:** *The Stage Is Set, Your Move: A Paper About Man and Machine*
