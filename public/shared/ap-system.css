@@ -504,8 +504,9 @@ html[data-ap-view="human-glass"] .ap-module {
 }
 .ap-citation-preview {
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
+  overflow-x: auto;
   max-width: 100%;
 }
 .ap-drawer-toggle {
@@ -541,6 +542,15 @@ html[data-ap-view="human-glass"] .ap-module {
   .ap-drawer-toggle { display: inline-flex; align-items: center; gap: 6px; }
   .ap-nav-label, .ap-nav-meta { display: none; }
   .ap-nav-item { justify-content: center; padding: 12px; }
+}
+
+@media (max-width: 1023px) {
+  .ap-section,
+  .ap-founding-body h3,
+  .ap-founding-body h4,
+  #declaration {
+    scroll-margin-top: 164px;
+  }
 }
 
 @media (max-width: 767px) {

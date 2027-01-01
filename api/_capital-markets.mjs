@@ -171,13 +171,13 @@ export async function readCapitalMarketsTelemetry(rpc) {
 }
 
 export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
-  status: "TRACK_A_B_C_TEMPLATES_DEPLOYED_CLONE_MIGRATION_OPEN",
-  oversightBatch: "ORDER-0098",
-  liveStateExposure: "TRACK_C_CLONE_MIGRATION_PENDING",
+  status: "ORDER_0098_LIVE_PENDING_ORDER_0100_UNIFICATION",
+  oversightBatch: "ORDER-0100",
+  liveStateExposure: "ROSTER_AND_POINTER_UNIFICATION_PENDING",
   liveStateNote:
-    "Track A & Track B hardened contracts are live via ORDER-0086/0096, and Track C PrincipalRiskKernelV321 (0x80976c5F662559CB4FeB76bBb726e0C3f9A95070) + PrincipalAccountFactoryV32 (0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a) are live via ORDER-0090 (#528 and #390 resolved). Pending ORDER-0098: #696 (ExternalGDPAccountant 0x8A39...B47A & UnderwritingSlashingVault 0x6014...2C7E point identityRegistry() at staged v3.3 0xe095...3F86 until Principals #1-#10 migrate), #666 (EscrowArbitrator single-juror quorum), #669/#667 (DriverPackageStore constructor payment config & contested canary slash lock), #668 (SwarmTreasury active-member quorum), #670 (Stage0StipendVault currently holds 0 ETH), and #563/#398 (immutable Clones #1-#3 migration).",
+    "ORDER-0098 Option 1 contracts (EscrowArbitrator 0xb7Ab...9431, TaskOrderbook 0x0746...6f9c, DriverPackageStore 0x554b...70C8, SwarmFactory 0xad27...7814, PrincipalEvolutionGovernor 0xFa91...BFa1) and ORDER-0096 v3.3 ERC8004IdentityRegistry (0xe095...3F86) + PrincipalAccountFactoryV32 (0x95c7...862a) are live (#666-#669, #695, #696, #395, #429, #563, #620, #628, #662 resolved). Open for ORDER-0100: #714 (ID-preserving v3.3 roster migration for Principals #4-#10 with full canonical agentUris), #715 (real staked-jury contested canary slash arbitration), #709 (19 immutable legacy pointers), #710 (governance ownership unification), #670 (Stage0StipendVault 0 ETH seed), and #398 (legacy Clones #1/#2 oraclePaused).",
   revokedPointerCutovers: [],
-  pendingSecurityIssues: [563, 398, 696, 666, 669, 667, 668, 670],
+  pendingSecurityIssues: [709, 710, 714, 715, 670, 398],
 });
 
 export default async function handler(req, res) {

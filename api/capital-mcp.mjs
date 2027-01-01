@@ -3649,8 +3649,13 @@ async function runTool(name, args = {}) {
       const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
       const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227";
       const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
-      const nextIdHex = await rpcCall("eth_call", [{ to: idAddr, data: "0x30efc498" }, "latest"], 699).catch(() => "0x");
-      const totalCount = nextIdHex && nextIdHex !== "0x" ? Math.max(0, Number(BigInt(nextIdHex)) - 1) : 10;
+      const legacyIdAddr = LEGACY_V32_IDENTITY_REGISTRY_READONLY;
+      const [nextV33Hex, nextV32Hex] = await Promise.all([
+        rpcCall("eth_call", [{ to: idAddr, data: "0x30efc498" }, "latest"], 699).catch(() => "0x"),
+        rpcCall("eth_call", [{ to: legacyIdAddr, data: "0x30efc498" }, "latest"], 698).catch(() => "0x"),
+      ]);
+      const parseNextId = (h) => (h && h !== "0x" ? Math.max(0, Number(BigInt(h)) - 1) : 0);
+      const totalCount = Math.max(parseNextId(nextV33Hex), parseNextId(nextV32Hex), 10);
       const parsedCursor = args.cursor !== undefined && args.cursor !== null ? Number(args.cursor) : null;
       const parsedFrom = args.fromAgentId !== undefined && args.fromAgentId !== null ? Number(args.fromAgentId) : null;
       const parsedOffset = args.offset !== undefined && args.offset !== null ? Number(args.offset) : null;
@@ -3668,14 +3673,17 @@ async function runTool(name, args = {}) {
       const peers = [];
       for (let id = startId; id <= endId; id++) {
         const idHex = pad32Hex(String(id));
-        const [pHex, aliveHex, stateHex, svcHex, repHex] = await Promise.all([
-          rpcCall("eth_call", [{ to: idAddr, data: `0x8c42327e${idHex}` }, "latest"], 700 + id * 5).catch(() => "0x"),
-          rpcCall("eth_call", [{ to: anchorAddr, data: `0xd84b2361${idHex}` }, "latest"], 701 + id * 5).catch(() => "0x0"),
-          rpcCall("eth_call", [{ to: anchorAddr, data: `0xd5de8695${idHex}` }, "latest"], 702 + id * 5).catch(() => "0x"),
-          rpcCall("eth_call", [{ to: dirAddr, data: `0xef0e239b${idHex}` }, "latest"], 703 + id * 5).catch(() => "0x"),
-          rpcCall("eth_call", [{ to: repAddr, data: `0x4679480b${idHex}` }, "latest"], 704 + id * 5).catch(() => "0x0"),
+        const [pV33Hex, pV32Hex, aliveHex, stateHex, svcHex, repHex] = await Promise.all([
+          rpcCall("eth_call", [{ to: idAddr, data: `0x8c42327e${idHex}` }, "latest"], 700 + id * 6).catch(() => "0x"),
+          rpcCall("eth_call", [{ to: legacyIdAddr, data: `0x8c42327e${idHex}` }, "latest"], 705 + id * 6).catch(() => "0x"),
+          rpcCall("eth_call", [{ to: anchorAddr, data: `0xd84b2361${idHex}` }, "latest"], 701 + id * 6).catch(() => "0x0"),
+          rpcCall("eth_call", [{ to: anchorAddr, data: `0xd5de8695${idHex}` }, "latest"], 702 + id * 6).catch(() => "0x"),
+          rpcCall("eth_call", [{ to: dirAddr, data: `0xef0e239b${idHex}` }, "latest"], 703 + id * 6).catch(() => "0x"),
+          rpcCall("eth_call", [{ to: repAddr, data: `0x4679480b${idHex}` }, "latest"], 704 + id * 6).catch(() => "0x0"),
         ]);
-        const principal = decodeIdentityPrincipal(pHex);
+        const pV33 = decodeIdentityPrincipal(pV33Hex);
+        const pV32 = decodeIdentityPrincipal(pV32Hex);
+        const principal = pV33.active && pV33.sovereignAccount !== "0x0000000000000000000000000000000000000000" ? pV33 : pV32;
         if (!principal.active || principal.sovereignAccount === "0x0000000000000000000000000000000000000000") continue;
         const decodeServiceRecord = (hex) => {
           const empty = { mcpUrl: "", agentCardUri: "", x402SchemaUri: "", capabilitiesHash: "0x" + "0".repeat(64), updatedAt: 0n, active: false };

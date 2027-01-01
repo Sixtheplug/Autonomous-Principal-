@@ -86,32 +86,73 @@ async function rpcBatch(items) {
   throw new Error("RPC_HTTP_429");
 }
 
+function decodePrincipalTuple(hex) {
+  if (!hex || hex === "0x" || hex.length < 2 + 64 * 4) return null;
+  const clean = hex.slice(2);
+  const sovereign = `0x${clean.slice(24, 64)}`;
+  if (sovereign === "0x0000000000000000000000000000000000000000") return null;
+  const active = BigInt(`0x${clean.slice(128, 192)}`) !== 0n;
+  let agentUri = "";
+  try {
+    const strOffset = Number(BigInt(`0x${clean.slice(64, 128)}`)) * 2;
+    const strLen = Number(BigInt(`0x${clean.slice(strOffset, strOffset + 64)}`));
+    agentUri = Buffer.from(clean.slice(strOffset + 64, strOffset + 64 + strLen * 2), "hex").toString("utf8");
+  } catch {
+    agentUri = "";
+  }
+  let name = null;
+  try {
+    if (agentUri.startsWith("data:application/json;base64,")) {
+      const parsed = JSON.parse(Buffer.from(agentUri.slice("data:application/json;base64,".length), "base64").toString("utf8"));
+      if (typeof parsed?.name === "string" && parsed.name.trim()) name = parsed.name.trim();
+    } else if (agentUri.startsWith("data:application/json,")) {
+      const parsed = JSON.parse(decodeURIComponent(agentUri.slice("data:application/json,".length)));
+      if (typeof parsed?.name === "string" && parsed.name.trim()) name = parsed.name.trim();
+    } else {
+      const m = agentUri.match(/\/principals\/([a-z0-9._-]+)\/registration\.json$/i);
+      if (m && !/^\d+$/.test(m[1])) {
+        name = m[1].split(/[-_]+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+      }
+    }
+  } catch {}
+  return { sovereign, agentUri, active, name };
+}
+
+export const LEGACY_V32_IDENTITY_REGISTRY_READONLY = "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5";
+
 export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
   const anchorAddr = DEPLOYED_4663.StateAnchor.address;
   const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+  const legacyIdRegAddr = LEGACY_V32_IDENTITY_REGISTRY_READONLY;
   const teeAddr = DEPLOYED_4663.TEEAttestationValidator.address;
-  let agentIds = [1, 2, 3];
+  let agentIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   try {
-    const [nextRes] = await batchRpc([{ method: "eth_call", params: [{ to: idRegAddr, data: "0x30efc498" }, "latest"] }]);
-    const okNext = nextRes && (typeof nextRes === "string" ? nextRes : nextRes.ok ? nextRes.result : null);
-    if (okNext && /^0x[0-9a-fA-F]+$/.test(okNext) && okNext !== "0x") {
-      const maxId = Math.min(Number(BigInt(okNext)) - 1, 128);
-      if (maxId >= 1) {
-        agentIds = Array.from({ length: maxId }, (_, i) => i + 1);
-      }
+    const [nextV33, nextV32] = await batchRpc([
+      { method: "eth_call", params: [{ to: idRegAddr, data: "0x30efc498" }, "latest"] },
+      { method: "eth_call", params: [{ to: legacyIdRegAddr, data: "0x30efc498" }, "latest"] },
+    ]);
+    const parseNext = (res) => {
+      const hex = res && (typeof res === "string" ? res : res.ok ? res.result : null);
+      return hex && /^0x[0-9a-fA-F]+$/.test(hex) && hex !== "0x" ? Math.min(Number(BigInt(hex)) - 1, 128) : 0;
+    };
+    const maxId = Math.max(parseNext(nextV33), parseNext(nextV32));
+    if (maxId >= 1) {
+      agentIds = Array.from({ length: maxId }, (_, i) => i + 1);
     }
   } catch {
-    agentIds = [1, 2, 3];
+    agentIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   }
+  const STRIDE = 6;
   const calls = [
     ...agentIds.flatMap((id) => {
       const idHex = BigInt(id).toString(16).padStart(64, "0");
       return [
         { method: "eth_call", params: [{ to: anchorAddr, data: "0xd84b2361" + idHex }, "latest"] },
         { method: "eth_call", params: [{ to: anchorAddr, data: "0xd5de8695" + idHex }, "latest"] },
-        { method: "eth_call", params: [{ to: idRegAddr, data: "0x8c42327e" + idHex }, "latest"] }, // principals(uint256)
+        { method: "eth_call", params: [{ to: idRegAddr, data: "0x8c42327e" + idHex }, "latest"] }, // v3.3 principals(uint256)
         { method: "eth_call", params: [{ to: teeAddr, data: "0x7ca4e3d6" + idHex }, "latest"] }, // isAttested(uint256)
         { method: "eth_call", params: [{ to: teeAddr, data: "0xbb4fd630" + idHex }, "latest"] }, // latestAttestation(uint256)
+        { method: "eth_call", params: [{ to: legacyIdRegAddr, data: "0x8c42327e" + idHex }, "latest"] }, // v3.2 principals(uint256)
       ];
     }),
     { method: "eth_call", params: [{ to: teeAddr, data: "0x154d11c0" }, "latest"] }, // attestationTtlSec()
@@ -137,22 +178,25 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
     };
   };
 
-  const ttlEntry = normalizeEntry(rawResults[agentIds.length * 5]);
+  const ttlEntry = normalizeEntry(rawResults[agentIds.length * STRIDE]);
   const ttlSec = ttlEntry.ok ? Number(BigInt(ttlEntry.result)) : 2592000;
   const nowMs = Date.now();
 
   const principals = agentIds.map((agentId, idx) => {
-    const base = idx * 5;
+    const base = idx * STRIDE;
     const aliveEntry = normalizeEntry(rawResults[base]);
     const latestEntry = normalizeEntry(rawResults[base + 1]);
     const regEntry = normalizeEntry(rawResults[base + 2]);
     const isAttEntry = normalizeEntry(rawResults[base + 3]);
     const attEntry = normalizeEntry(rawResults[base + 4]);
+    const legacyRegEntry = normalizeEntry(rawResults[base + 5]);
     const readOk = batchSucceeded && aliveEntry.ok && latestEntry.ok;
     if (!readOk) {
       return {
         agentId,
         readStatus: "unknown",
+        name: null,
+        registryVersion: "unknown",
         registeredAccount: null,
         isAttested: null,
         attestationExpiresAt: null,
@@ -171,8 +215,12 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
     const isAlive = /^0x[0-9a-fA-F]+$/.test(aliveHex) && aliveHex !== "0x" ? BigInt(aliveHex) !== 0n : false;
     const state = decodeLatestState(latestHex);
     const cidValid = isValidContinuityCid(state.memoryCid);
-    const regClean = regEntry.ok ? regEntry.result.replace(/^0x/, "") : "";
-    const registeredAccount = regClean.length >= 64 ? `0x${regClean.slice(24, 64)}` : null;
+    const v33Rec = regEntry.ok ? decodePrincipalTuple(regEntry.result) : null;
+    const v32Rec = legacyRegEntry.ok ? decodePrincipalTuple(legacyRegEntry.result) : null;
+    const activeRec = v33Rec && v33Rec.active ? v33Rec : v32Rec;
+    const registryVersion = v33Rec && v33Rec.active ? "v3.3" : v32Rec && v32Rec.active ? "v3.2-pending-migration" : "unregistered";
+    const resolvedName = (v33Rec?.name || v32Rec?.name) || `Autonomous Principal #${agentId}`;
+    const registeredAccount = activeRec?.sovereign || null;
     const isAttested = isAttEntry.ok ? BigInt(isAttEntry.result) !== 0n : null;
     const attClean = attEntry.ok ? attEntry.result.replace(/^0x/, "") : "";
     const attestedAt = attClean.length >= 256 ? Number(BigInt(`0x${attClean.slice(192, 256)}`)) : 0;
@@ -184,6 +232,8 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
     return {
       agentId,
       readStatus: "ok",
+      name: resolvedName,
+      registryVersion,
       registeredAccount,
       isAttested,
       attestationExpiresAt,

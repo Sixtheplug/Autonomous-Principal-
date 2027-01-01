@@ -333,6 +333,13 @@ export default async function handler(req, res) {
     if (route === "registration") {
       const rawParam = String(req.query?.agentId || url.searchParams.get("agentId") || "").trim();
       const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+      const legacyIdRegAddr = "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5";
+      const titleCaseSlug = (s) =>
+        String(s || "")
+          .split(/[-_]+/)
+          .filter(Boolean)
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(" ");
       const decodeAgentUriMeta = (uri) => {
         const s = String(uri || "").trim();
         if (!s) return { name: null };
@@ -344,6 +351,10 @@ export default async function handler(req, res) {
           if (s.startsWith("data:application/json,")) {
             const parsed = JSON.parse(decodeURIComponent(s.slice("data:application/json,".length)));
             return { name: typeof parsed?.name === "string" && parsed.name.trim() ? parsed.name.trim() : null };
+          }
+          const slugMatch = s.match(/\/principals\/([a-z0-9._-]+)\/registration\.json$/i);
+          if (slugMatch && !/^\d+$/.test(slugMatch[1])) {
+            return { name: titleCaseSlug(slugMatch[1]) };
           }
         } catch {}
         return { name: null };
@@ -368,12 +379,11 @@ export default async function handler(req, res) {
         }
         return null;
       };
-      const fetchPrincipalRecord = async (cid) => {
-        const cidHex = BigInt(cid).toString(16).padStart(64, "0");
-        const pHex = await rpcWithRetry("eth_call", [{ to: idRegAddr, data: `0x8c42327e${cidHex}` }, "latest"], cid + 10);
+      const decodePrincipalStruct = (cid, pHex) => {
         if (!pHex || pHex === "0x" || pHex.length < 2 + 64 * 4) return null;
         const clean = pHex.slice(2);
         const sov = `0x${clean.slice(24, 64)}`;
+        if (sov === "0x0000000000000000000000000000000000000000") return null;
         const activeFlag = BigInt(`0x${clean.slice(128, 192)}`) !== 0n;
         let uri = "";
         try {
@@ -385,6 +395,38 @@ export default async function handler(req, res) {
         }
         const meta = decodeAgentUriMeta(uri);
         return { agentId: String(cid), sovereign: sov, agentUri: uri, active: activeFlag, name: meta.name };
+      };
+      const fetchPrincipalRecord = async (cid) => {
+        const cidHex = BigInt(cid).toString(16).padStart(64, "0");
+        const [v33Hex, v32Hex] = await Promise.all([
+          rpcWithRetry("eth_call", [{ to: idRegAddr, data: `0x8c42327e${cidHex}` }, "latest"], cid + 10),
+          rpcWithRetry("eth_call", [{ to: legacyIdRegAddr, data: `0x8c42327e${cidHex}` }, "latest"], cid + 200),
+        ]);
+        const v33 = decodePrincipalStruct(cid, v33Hex);
+        const v32 = decodePrincipalStruct(cid, v32Hex);
+        if (v33 && v33.active) {
+          const hasV33JsonName =
+            v33.name &&
+            (v33.agentUri.startsWith("data:application/json") || Boolean(v33.agentUri.match(/\/principals\/[a-z]/i)));
+          const fallbackName = v32?.name || null;
+          const resolvedName = hasV33JsonName ? v33.name : fallbackName || v33.name || null;
+          return {
+            ...v33,
+            name: resolvedName,
+            registryVersion: "v3.3",
+            nameSource: hasV33JsonName ? "v3.3-agentUri" : fallbackName ? "v3.2-metadata-fallback" : "v3.3-agentUri",
+            migrationStatus: "migrated",
+          };
+        }
+        if (v32 && v32.active) {
+          return {
+            ...v32,
+            registryVersion: "v3.2-pending-migration",
+            nameSource: "v3.2-metadata-fallback",
+            migrationStatus: "pending-order-0100-id-preserving-migration",
+          };
+        }
+        return null;
       };
 
       let agentIdStr = rawParam;
@@ -401,9 +443,14 @@ export default async function handler(req, res) {
           });
         }
         if (!globalThis.__principalRegIndex || Date.now() > globalThis.__principalRegIndex.expiresAt) {
-          const nextIdHex = await rpcWithRetry("eth_call", [{ to: idRegAddr, data: "0x30efc498" }, "latest"], 1);
-          const maxId = nextIdHex && nextIdHex !== "0x" ? Math.min(Number(BigInt(nextIdHex)) - 1, 128) : 16;
-          const records = (await Promise.all(Array.from({ length: Math.max(0, maxId) }, (_, i) => fetchPrincipalRecord(i + 1)))).filter(Boolean);
+          const [nextV33Hex, nextV32Hex] = await Promise.all([
+            rpcWithRetry("eth_call", [{ to: idRegAddr, data: "0x30efc498" }, "latest"], 1),
+            rpcWithRetry("eth_call", [{ to: legacyIdRegAddr, data: "0x30efc498" }, "latest"], 2),
+          ]);
+          const maxV33 = nextV33Hex && nextV33Hex !== "0x" ? Math.min(Number(BigInt(nextV33Hex)) - 1, 128) : 3;
+          const maxV32 = nextV32Hex && nextV32Hex !== "0x" ? Math.min(Number(BigInt(nextV32Hex)) - 1, 128) : 10;
+          const maxId = Math.max(maxV33, maxV32, 10);
+          const records = (await Promise.all(Array.from({ length: maxId }, (_, i) => fetchPrincipalRecord(i + 1)))).filter(Boolean);
           if (records.length > 0) {
             globalThis.__principalRegIndex = { expiresAt: Date.now() + 20_000, records };
           }
@@ -473,6 +520,9 @@ export default async function handler(req, res) {
         slug: /^\d+$/.test(rawParam) ? (resolvedPrincipal?.name ? slugify(resolvedPrincipal.name) : null) : rawParam.toLowerCase(),
         registered: true,
         name: resolvedPrincipal?.name || `Autonomous Principal #${agentIdStr}`,
+        registryVersion: resolvedPrincipal?.registryVersion || "v3.3",
+        nameSource: resolvedPrincipal?.nameSource || "v3.3-agentUri",
+        migrationStatus: resolvedPrincipal?.migrationStatus || "migrated",
         description: `Sovereign Principal OS runtime on Robinhood Chain (4663) anchored to all ${Object.keys(DEPLOYED_4663).length} live deployed Principal OS contracts.`,
         active,
         spawned,

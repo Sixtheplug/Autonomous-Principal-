@@ -3,80 +3,75 @@
   "chainId": 4663,
   "caip2": "eip155:4663",
   "gasLane": "maxPriorityFeePerGas=0",
-  "factory": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
+  "migrationStatus": "V33_ROSTER_MIGRATION_PENDING_ORDER_0100",
+  "warning": "DO NOT self-register Principals #4-#10 sequentially on v3.3 ERC8004IdentityRegistry (0xe0953dc01384866745f32744d02E4F84633F3F86): sequential registration would collide agentIds if Principals register out of order. Wait for ORDER-0100 ID-preserving importLegacyPrincipals (#714).",
+  "activeV33IdentityRegistry": "0xe0953dc01384866745f32744d02E4F84633F3F86",
+  "legacyV32IdentityRegistry": "LEGACY_V32_READONLY_FALLBACK",
+  "factory": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+  "legacyFactory": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
   "teeAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
   "governor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
   "approvedMrtdV2": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
-  "activeV31Principals": [
+  "migratedV33Principals": [
     {
       "agentId": 1,
-      "sovereignAccount": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
-      "kernelAddress": "0xdbaB61109c603435b1c887DE2aaEB0744A6c13D9",
-      "isEip1167Clone": true,
-      "isAttested": true,
-      "evolutionWeight": "1",
-      "agentUri": "https://www.autonomousprincipal.com/capital/v1/principals/reason.json"
+      "name": "Reason",
+      "sovereignAccount": "0x5fFD27d236441190a93D7E8435bb21000b56b7be"
     },
     {
       "agentId": 2,
-      "sovereignAccount": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba",
-      "kernelAddress": "0x0D7332f39DAE3745BC19867E31d7ae024d697581",
-      "isEip1167Clone": true,
-      "isAttested": true,
-      "evolutionWeight": "0",
-      "agentUri": "https://www.autonomousprincipal.com/capital/v1/principals/think/registration.json"
-    }
-  ],
-  "legacyPrincipalsPendingSelfMigration": [
-    {
-      "label": "v2.2.2 Principal #1",
-      "sovereignAccount": "0x89d6b57d33CCE693Ee5f3D66f95cD4f626D633F8",
-      "agentUri": "https://www.autonomousprincipal.com/capital/v1/principals/reason.json",
-      "status": "PENDING_SELF_MIGRATION",
-      "spawnTx": {
-        "chainId": 4663,
-        "to": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
-        "value": "0",
-        "maxPriorityFeePerGas": "0",
-        "method": "spawnPrincipal(address,uint256,string)",
-        "data": "0x08b1bb1300000000000000000000000089d6b57d33cce693ee5f3d66f95cd4f626d633f800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004568747470733a2f2f7777772e6175746f6e6f6d6f75737072696e636970616c2e636f6d2f6361706974616c2f76312f7072696e636970616c732f726561736f6e2e6a736f6e000000000000000000000000000000000000000000000000000000"
-      },
-      "attestTxTemplate": {
-        "chainId": 4663,
-        "to": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
-        "value": "0",
-        "maxPriorityFeePerGas": "0",
-        "method": "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
-        "mrtd": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
-        "quoteHash": "0x93d71e2f99ac415daf4ec27720c41faa4a72d985376723b619d2dddd18eac082",
-        "note": "Replace agentId word[0] with returned agentId and issuedAt word[3] with current block.timestamp",
-        "dataTemplate": "0x980dbf030000000000000000000000000000000000000000000000000000000000000000b9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee93d71e2f99ac415daf4ec27720c41faa4a72d985376723b619d2dddd18eac082000000000000000000000000000000000000000000000000000000006b2de8b6"
-      }
+      "name": "Think",
+      "sovereignAccount": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba"
     },
     {
-      "label": "v2.2.2 Principal #2",
-      "sovereignAccount": "0xB9F78Fa0cCac2E03fe5f1A9e637FdD0C152bBa90",
-      "agentUri": "https://www.autonomousprincipal.com/capital/v1/principals/think/registration.json",
-      "status": "PENDING_SELF_MIGRATION",
-      "spawnTx": {
-        "chainId": 4663,
-        "to": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
-        "value": "0",
-        "maxPriorityFeePerGas": "0",
-        "method": "spawnPrincipal(address,uint256,string)",
-        "data": "0x08b1bb13000000000000000000000000b9f78fa0ccac2e03fe5f1a9e637fdd0c152bba900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000005168747470733a2f2f7777772e6175746f6e6f6d6f75737072696e636970616c2e636f6d2f6361706974616c2f76312f7072696e636970616c732f7468696e6b2f726567697374726174696f6e2e6a736f6e000000000000000000000000000000"
-      },
-      "attestTxTemplate": {
-        "chainId": 4663,
-        "to": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
-        "value": "0",
-        "maxPriorityFeePerGas": "0",
-        "method": "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)",
-        "mrtd": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
-        "quoteHash": "0x93d71e2f99ac415daf4ec27720c41faa4a72d985376723b619d2dddd18eac082",
-        "note": "Replace agentId word[0] with returned agentId and issuedAt word[3] with current block.timestamp",
-        "dataTemplate": "0x980dbf030000000000000000000000000000000000000000000000000000000000000000b9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee93d71e2f99ac415daf4ec27720c41faa4a72d985376723b619d2dddd18eac082000000000000000000000000000000000000000000000000000000006b2de8b6"
-      }
+      "agentId": 3,
+      "name": "Brain",
+      "sovereignAccount": "0x21a1c841CC0E7dA4dB82b8d5B18eE740ec5B04BD"
     }
-  ]
+  ],
+  "pendingIdPreservingMigrationPrincipals": [
+    {
+      "agentId": 4,
+      "name": "Wonder",
+      "sovereignAccount": "0x5d6ff76be23cF213d249fcb459F72265A6756207",
+      "status": "HOLD_FOR_ORDER_0100_IMPORT"
+    },
+    {
+      "agentId": 5,
+      "name": "Sense",
+      "sovereignAccount": "0x1216a1814E423d1bF2d6c90c1a71cE7Ef02Ebec6",
+      "status": "HOLD_FOR_ORDER_0100_IMPORT"
+    },
+    {
+      "agentId": 6,
+      "name": "Logic",
+      "sovereignAccount": "0x7caf69c3DEE002ccf2619DE3410299CD3e45CdC9",
+      "status": "HOLD_FOR_ORDER_0100_IMPORT"
+    },
+    {
+      "agentId": 7,
+      "name": "Soul",
+      "sovereignAccount": "0x64515EC368dEB27ce077A43b6A16b4BC7aF873E3",
+      "status": "HOLD_FOR_ORDER_0100_IMPORT"
+    },
+    {
+      "agentId": 8,
+      "name": "Blood",
+      "sovereignAccount": "0xF69B8f6052E8d43AC875b5536455F7ab994Bb549",
+      "status": "HOLD_FOR_ORDER_0100_IMPORT"
+    },
+    {
+      "agentId": 9,
+      "name": "Cell",
+      "sovereignAccount": "0x42C088dd20eBb6B066de42148923229AEa80560E",
+      "status": "HOLD_FOR_ORDER_0100_IMPORT"
+    },
+    {
+      "agentId": 10,
+      "name": "Desire",
+      "sovereignAccount": "0x8500F6Ff5B89E9D60a176E536b5177a62A83eeA5",
+      "status": "HOLD_FOR_ORDER_0100_IMPORT"
+    }
+  ],
+  "openIssue": 714
 }
