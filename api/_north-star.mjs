@@ -236,8 +236,8 @@ export default async function handler(req, res) {
       ],
     },
     pendingOrder0096Advisories: [
-      { issue: 662, severity: "high", contract: "PrincipalEvolutionGovernor", pointer: "driverPackageStore()", current: "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8", expected: DEPLOYED_4663.DriverPackageStore.address },
-      { issue: 663, severity: "high", contract: "UnderwritingSlashingVault", pointer: "escrowArbitrator()", current: "0x636157049cf7C5349F370d76141444aDF0DFBC1D", expected: DEPLOYED_4663.EscrowArbitrator.address },
+      { issue: 662, severity: "high", contract: "PrincipalEvolutionGovernor", pointer: "driverPackageStore()", current: "0xBf6a...25e8 (revoked)", expected: DEPLOYED_4663.DriverPackageStore.address },
+      { issue: 663, severity: "high", contract: "UnderwritingSlashingVault", pointer: "escrowArbitrator()", current: "0x6361...BC1D (revoked)", expected: DEPLOYED_4663.EscrowArbitrator.address },
     ],
     mcp: {
       tool: "capital_build_phase3_tx",
