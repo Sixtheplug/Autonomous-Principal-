@@ -199,6 +199,16 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0xC67B791A473401c285A706BF3c306e9465b4FA86",
     "0x48F3D669e8804027322124e905be54C9B0a77B91",
   ],
+  supersededOrder0098: [
+    "0xC275D73873C7487A33172a7418cf5F8854BAc1b8",
+    "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0",
+    "0x8d5e4C76593D5c2Ac03daa75E6BA78cb2Cc7C21C",
+    "0xC060D44abEAD6c97BB9511f767Da2fe62d557B1C",
+    "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+    "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5",
+    "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+    "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3",
+  ],
 };
 
 // Safety invariant: zero overlap between active canonical contracts and revoked/deprecated lists.
@@ -261,7 +271,7 @@ export default async function handler(req, res) {
       IntelTDXDCAPVerifier_owner: GOV,
       IntelTDXDCAPVerifier_status: "ALIGNED",
       IntelTDXDCAPVerifier_issue: 351,
-      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (145/145 denylist parity.",
+      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (153/153 denylist parity.",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,

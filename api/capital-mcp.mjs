@@ -2711,8 +2711,8 @@ async function runTool(name, args = {}) {
     case "capital_build_phase3_tx": {
       const V32_TARGETS = {
         AgentReferralRouter: "0xfC14CC7e8fF4Bb9E80896E0542078d71a3293Bfd",
-        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xC275D73873C7487A33172a7418cf5F8854BAc1b8",
-        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0",
+        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xb7Abc4D592097830dC024E232b12dE6b8A159431",
+        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0x07465a5B776D2fBe18F6Bca04B178299086D6f9c",
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
         ResearchSandboxRegistry: "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",

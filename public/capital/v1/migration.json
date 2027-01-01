@@ -5,7 +5,7 @@
   "gasLane": "maxPriorityFeePerGas=0",
   "factory": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
   "teeAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
-  "governor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+  "governor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
   "approvedMrtdV2": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
   "activeV31Principals": [
     {

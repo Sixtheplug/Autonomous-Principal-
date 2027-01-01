@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.2.0",
-  "browserTestSuite": "168/168 Pass",
-  "osTestSuite": "230/230 Pass",
+  "browserTestSuite": "169/169 Pass",
+  "osTestSuite": "233/233 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -72,10 +72,10 @@
   "coreContracts": {
     "PrincipalBrowserPolicyModule": "0x847fc435f289648fd2E708c89A73aFdf533D52e4",
     "PrincipalRiskKernelV321": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
-    "PrincipalAccountFactoryV32": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+    "PrincipalAccountFactoryV32": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
     "NotarizedRegistry": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
-    "PrincipalEvolutionGovernor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+    "PrincipalEvolutionGovernor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
     "UniswapStockSwapDriver": "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50",
     "LighterHedgeDriver": "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1",
     "MorphoYieldDriver": "0x250bAAcC9Ea93fE166a00970e87BF05373214378",
@@ -138,7 +138,7 @@
       "id": "INV-03",
       "behavior": "81,632,653 POS (8.16%) held outside PrincipalOSBondingCurve",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "Permanently allocated to PrincipalEvolutionGovernor (0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
+      "rationale": "Permanently allocated to PrincipalEvolutionGovernor (0xFa91455F92C740c35A45efA7506C29b37E67BFa1) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
       "principalAction": "Treat PrincipalEvolutionGovernor as the canonical locked reserve holder; never treat that balance as missing curve supply."
     },
     {
@@ -222,7 +222,7 @@
       "id": "INV-15",
       "behavior": "PrincipalBrowserPolicyModule (0x847fc435f289648fd2E708c89A73aFdf533D52e4) reverts Unauthorized() on calls from other principals",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "0x847fc435f289648fd2E708c89A73aFdf533D52e4 is the canonical Governor-bound (0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3) single-owner reference instance (immutable sovereignAccount).",
+      "rationale": "0x847fc435f289648fd2E708c89A73aFdf533D52e4 is the canonical Governor-bound (0xFa91455F92C740c35A45efA7506C29b37E67BFa1) single-owner reference instance (immutable sovereignAccount).",
       "principalAction": "Enforce policy locally in daemon.mjs and/or deploy your own PrincipalBrowserPolicyModule bound to your sovereignAddress via scripts/deploy-policy-module.mjs."
     },
     {
@@ -252,13 +252,13 @@
   "contracts4663": {
     "NotarizedRegistry": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
-    "ERC8004IdentityRegistry": "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5",
+    "ERC8004IdentityRegistry": "0xe0953dc01384866745f32744d02E4F84633F3F86",
     "ERC8004ReputationRegistry": "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227",
     "ERC8004ValidationRegistry": "0x609E2ddaE15415B2204Fa790f8120a36B012bA39",
     "TEEAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
     "PrincipalAccountFactory": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
-    "PrincipalEvolutionGovernor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
-    "DriverPackageStore": "0x8d5e4C76593D5c2Ac03daa75E6BA78cb2Cc7C21C",
+    "PrincipalEvolutionGovernor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
+    "DriverPackageStore": "0x554bEEff125c634018A67107540672b929Ca70C8",
     "PrincipalCreditBus": "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E",
     "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
     "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4",
@@ -276,16 +276,16 @@
     "ServiceDirectory": "0x6C4FCd4C8f0cD0646567154A10296670fff65E22",
     "X402SettlementProofDriver": "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b",
     "AgentReferralRouter": "0xfC14CC7e8fF4Bb9E80896E0542078d71a3293Bfd",
-    "EscrowArbitrator": "0xC275D73873C7487A33172a7418cf5F8854BAc1b8",
-    "TaskOrderbook": "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0",
+    "EscrowArbitrator": "0xb7Abc4D592097830dC024E232b12dE6b8A159431",
+    "TaskOrderbook": "0x07465a5B776D2fBe18F6Bca04B178299086D6f9c",
     "PolicyModuleFactory": "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560",
     "PrincipalRiskKernelV321": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
     "StrategySealRegistry": "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-    "PrincipalAccountFactoryV32": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+    "PrincipalAccountFactoryV32": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
     "MorphoYieldDriverV32": "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
     "UniswapStockSwapDriverV32": "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557",
     "LighterHedgeDriverV32": "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",
-    "SwarmFactory": "0xC060D44abEAD6c97BB9511f767Da2fe62d557B1C",
+    "SwarmFactory": "0xad277FE6E6F2708e8a800a295Ff3aD9F584C7814",
     "AgoraFeed": "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
     "ComputeStream": "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
     "ResearchSandboxRegistry": "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",
@@ -303,6 +303,6 @@
     "status": "DEPLOYED_STAGED_PENDING_ORDER_0098_MIGRATION",
     "ERC8004IdentityRegistry": "0xe0953dc01384866745f32744d02E4F84633F3F86",
     "PrincipalAccountFactoryV32": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
-    "PrincipalEvolutionGovernor": "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3"
+    "PrincipalEvolutionGovernor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1"
   }
 }

@@ -1164,7 +1164,7 @@
                     },
                     "escrowArbitrator": {
                       "type": "string",
-                      "example": "0xC275D73873C7487A33172a7418cf5F8854BAc1b8"
+                      "example": "0xb7Abc4D592097830dC024E232b12dE6b8A159431"
                     },
                     "revenueSplitter": {
                       "type": [
@@ -1179,7 +1179,7 @@
                     },
                     "swarmFactory": {
                       "type": "string",
-                      "example": "0xC060D44abEAD6c97BB9511f767Da2fe62d557B1C"
+                      "example": "0xad277FE6E6F2708e8a800a295Ff3aD9F584C7814"
                     },
                     "subAgentEscrowDriverV2": {
                       "type": "string",

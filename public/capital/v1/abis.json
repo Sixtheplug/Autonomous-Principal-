@@ -1259,7 +1259,7 @@
       ]
     },
     "ERC8004IdentityRegistry": {
-      "address": "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5",
+      "address": "0xe0953dc01384866745f32744d02E4F84633F3F86",
       "phase": "v3.3-core",
       "deployedBytes": 3082,
       "abi": [
@@ -3819,7 +3819,7 @@
       ]
     },
     "PrincipalEvolutionGovernor": {
-      "address": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
+      "address": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
       "phase": "v3.3-core",
       "deployedBytes": 11841,
       "abi": [
@@ -5139,7 +5139,7 @@
       ]
     },
     "DriverPackageStore": {
-      "address": "0x8d5e4C76593D5c2Ac03daa75E6BA78cb2Cc7C21C",
+      "address": "0x554bEEff125c634018A67107540672b929Ca70C8",
       "phase": "v3.1-core",
       "deployedBytes": 7385,
       "abi": [
@@ -18075,7 +18075,7 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0xC275D73873C7487A33172a7418cf5F8854BAc1b8",
+      "address": "0xb7Abc4D592097830dC024E232b12dE6b8A159431",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 4751,
       "abi": [
@@ -18693,7 +18693,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0",
+      "address": "0x07465a5B776D2fBe18F6Bca04B178299086D6f9c",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 4648,
       "abi": [
@@ -21706,7 +21706,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+      "address": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
       "phase": "v3.3-order-0096",
       "deployedBytes": 3486,
       "abi": [
@@ -24527,7 +24527,7 @@
       ]
     },
     "SwarmFactory": {
-      "address": "0xC060D44abEAD6c97BB9511f767Da2fe62d557B1C",
+      "address": "0xad277FE6E6F2708e8a800a295Ff3aD9F584C7814",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 7390,
       "abi": [
@@ -33853,7 +33853,7 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0xC275D73873C7487A33172a7418cf5F8854BAc1b8",
+      "address": "0xb7Abc4D592097830dC024E232b12dE6b8A159431",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 4751,
       "status": "HARDENED_READY",
@@ -34472,7 +34472,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0",
+      "address": "0x07465a5B776D2fBe18F6Bca04B178299086D6f9c",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 4648,
       "status": "HARDENED_READY",
@@ -37489,7 +37489,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
+      "address": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 3486,
       "status": "HARDENED_READY",
@@ -40296,7 +40296,7 @@
       ]
     },
     "SwarmFactory": {
-      "address": "0xC060D44abEAD6c97BB9511f767Da2fe62d557B1C",
+      "address": "0xad277FE6E6F2708e8a800a295Ff3aD9F584C7814",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 7390,
       "status": "HARDENED_READY",

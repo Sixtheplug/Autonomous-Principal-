@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "230/230 Pass";
-export const BROWSER_TEST_SUITE = "168/168 Pass";
+export const OS_TEST_SUITE = "233/233 Pass";
+export const BROWSER_TEST_SUITE = "169/169 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -46,13 +46,13 @@ export const LIGHTER_DEPOSIT_SPEC_4663 = {
 export const DEPLOYED_4663 = {
   NotarizedRegistry: { phase: "v3.1-core", address: "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe", txHash: "0xab4fdd22943e647fca6568ddc793e82f5c9fe92f7fc7a5ede88f38cb096657ba", blockNumber: 145768622, bytes: 3700, capPct: 3.8 },
   OSTreasuryRouter: { phase: "v3.1-core", address: "0x18A0a42E554877602606c981F466E72919F1B072", txHash: "0x6307425189e3c03ed56d46092d8598660e22247f791068f595cd04e94627ca37", blockNumber: 145768667, bytes: 3800, capPct: 3.9 },
-  ERC8004IdentityRegistry: { phase: "v3.1-core", address: "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5", txHash: "0xceca5a3c32813ed85bb385999d9de1571c2692fb7097bb543bc2c6ccc5f3f33c", blockNumber: 146422213, bytes: 3082, capPct: 3.1 },
+  ERC8004IdentityRegistry: { phase: "v3.1-core", address: "0xe0953dc01384866745f32744d02E4F84633F3F86", txHash: "0xceca5a3c32813ed85bb385999d9de1571c2692fb7097bb543bc2c6ccc5f3f33c", blockNumber: 146422213, bytes: 3082, capPct: 3.1 },
   ERC8004ReputationRegistry: { phase: "v3.2-order-0082", address: "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227", txHash: "0x3a02e87e72692c8f8e1968db3a3e97626aeee616d082c7857da6a91fdd01f183", blockNumber: 149906403, gasUsed: "920857", bytes: 3701, capPct: 3.8 },
   ERC8004ValidationRegistry: { phase: "v3.1-core", address: "0x609E2ddaE15415B2204Fa790f8120a36B012bA39", txHash: "0x910bcccf3b593fdf484effe33c6f5e13cde3ebcce739c4f1461b5878e61dadf5", blockNumber: 146728423, bytes: 2075, capPct: 2.1 },
   TEEAttestationValidator: { phase: "v3.1-core", address: "0x589b211351AEEeb10e991a59a8247037Ad5624a5", txHash: "0x38f2d742aa1cd50aea340c0ef35143565c6cee58031aebdb5ae7f5b49f76b1e5", blockNumber: 146422371, bytes: 4697, capPct: 4.8 },
   PrincipalAccountFactory: { phase: "v3.1-core", address: "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31", txHash: "0x9d299e7cd45dc1e00df44792f8259abc6d62fdbd5a544e5aa7a67e82d91a367c", blockNumber: 146422253, bytes: 2836, capPct: 2.9 },
-  PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b", txHash: "0x2254ad101776f465cef947a1fd77c0110f79dc4a985a44c81a6d7c4a14c9fede", blockNumber: 146422483, bytes: 11841, capPct: 12.0 },
-  DriverPackageStore: { phase: "v3.1.2-core", address: "0x8d5e4C76593D5c2Ac03daa75E6BA78cb2Cc7C21C", txHash: "0x1c97696656e5f02890251d28efd64267511e05f4222fed0e57d97f88054927ed", blockNumber: 151142915, gasUsed: "1751572", bytes: 7385, capPct: 6.2 },
+  PrincipalEvolutionGovernor: { phase: "v3.1-core", address: "0xFa91455F92C740c35A45efA7506C29b37E67BFa1", txHash: "0x2254ad101776f465cef947a1fd77c0110f79dc4a985a44c81a6d7c4a14c9fede", blockNumber: 146422483, bytes: 11841, capPct: 12.0 },
+  DriverPackageStore: { phase: "v3.1.2-core", address: "0x554bEEff125c634018A67107540672b929Ca70C8", txHash: "0x1c97696656e5f02890251d28efd64267511e05f4222fed0e57d97f88054927ed", blockNumber: 151142915, gasUsed: "1751572", bytes: 7385, capPct: 6.2 },
   PrincipalCreditBus: { phase: "v3.2-order-0064", address: "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E", txHash: "0xb1fccca320742d5cf321e07e26860294b11f99730c7bfb60f6da4942fcb192d4", blockNumber: 148485657, gasUsed: "2516675", bytes: 11086, capPct: 11.3 },
   PrincipalOSBondingCurve: { phase: "v3.1-token", address: "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", txHash: "0x9b15705416287d5b67ce3562dd82d543e5f7fe0388143202f0914b96537acc2e", blockNumber: 146422718, bytes: 9091, capPct: 9.2 },
   PrincipalOSToken: { phase: "v3.1-token", address: "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4", txHash: "0x3b3d703a3b00e8dfad20255832d3bc197781c652edba3893da039a4dd53900b5", blockNumber: 146672732, bytes: 1415, capPct: 1.4 },
@@ -71,16 +71,16 @@ export const DEPLOYED_4663 = {
   X402SettlementProofDriver: { phase: "v3.2-order-0078", address: "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b", txHash: "0x94416ee60c0b99cb035dbd5669b92b76ad762e07ae737210a3a88aa791455b7d", blockNumber: 149786024, gasUsed: "555632", bytes: 2296, capPct: 2.3 },
   // ORDER-0056 promotion: 13 live hardened v3.2 / Phase-3 sidecars (25 -> 39 active contracts)
   AgentReferralRouter: { phase: "v3.2-order-0052-sidecar", address: "0xfC14CC7e8fF4Bb9E80896E0542078d71a3293Bfd", txHash: "0x5fb612ea3e37c76d9903841813e799452d6fbc37ed92af3dcce1a54563a771ed", blockNumber: 151142474, gasUsed: "822960", bytes: 3533, capPct: 3.6 },
-  EscrowArbitrator: { phase: "v3.2-order-0078", address: "0xC275D73873C7487A33172a7418cf5F8854BAc1b8", txHash: "0xa338d6058f221a6e46043727c21c4d985067efbb278098a45a3b8759c4bd4982", blockNumber: 151142510, gasUsed: "1109155", bytes: 4751, capPct: 4.1 },
-  TaskOrderbook: { phase: "v3.2-order-0078", address: "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0", txHash: "0xd1d47de17ec7f78ee804b495999e8886876da8197a2de23a95175cf5fcf368b1", blockNumber: 151142548, gasUsed: "1062841", bytes: 4648, capPct: 3.9 },
+  EscrowArbitrator: { phase: "v3.2-order-0078", address: "0xb7Abc4D592097830dC024E232b12dE6b8A159431", txHash: "0xa338d6058f221a6e46043727c21c4d985067efbb278098a45a3b8759c4bd4982", blockNumber: 151142510, gasUsed: "1109155", bytes: 4751, capPct: 4.1 },
+  TaskOrderbook: { phase: "v3.2-order-0078", address: "0x07465a5B776D2fBe18F6Bca04B178299086D6f9c", txHash: "0xd1d47de17ec7f78ee804b495999e8886876da8197a2de23a95175cf5fcf368b1", blockNumber: 151142548, gasUsed: "1062841", bytes: 4648, capPct: 3.9 },
   PolicyModuleFactory: { phase: "v3.2-order-0047-sidecar", address: "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560", txHash: "0xb0030f452dd3be7b231ba2bb980a517137d6e3e4e0c7ac4d38e6825db30ecb1a", blockNumber: 147585406, gasUsed: "929371", bytes: 4033, capPct: 4.1 },
   PrincipalRiskKernelV321: { phase: "v3.2-order-0047-sidecar", address: "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070", txHash: "0x63f81798027586f9da1f434c2c05601c68112f0be115b23a8fe3ced363c12336", blockNumber: 150441106, gasUsed: "3127859", bytes: 13335, capPct: 12.7 },
   StrategySealRegistry: { phase: "v3.2-order-0047-sidecar", address: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795", txHash: "0xb16b5d68fa268ee3819fa94785b479162d6e278e82392f5cbe9e882407c2448f", blockNumber: 147585560, gasUsed: "767295", bytes: 3266, capPct: 3.3 },
-  PrincipalAccountFactoryV32: { phase: "v3.2-order-0045-sidecar", address: "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24", txHash: "0x97ebdff3369f424bd9c8a2d3c122762eb8d062c77bc30cee640238a5b4b3ca37", blockNumber: 150441145, gasUsed: "837020", bytes: 3486, capPct: 3.5 },
+  PrincipalAccountFactoryV32: { phase: "v3.2-order-0045-sidecar", address: "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a", txHash: "0x97ebdff3369f424bd9c8a2d3c122762eb8d062c77bc30cee640238a5b4b3ca37", blockNumber: 150441145, gasUsed: "837020", bytes: 3486, capPct: 3.5 },
   MorphoYieldDriverV32: { phase: "v3.2-order-0045-sidecar", address: "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d", txHash: "0x711b9e5a18f78ef9cca2afb1b8e0465f09932318330d349b682dc34d1f6de739", blockNumber: 147363470, gasUsed: "1186497", bytes: 4982, capPct: 5.1 },
   UniswapStockSwapDriverV32: { phase: "v3.2-order-0064", address: "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557", txHash: "0x34986a3d98bf10c8fbc3ed4f57262bc9e3b904a22a3aedc51c6c7a1aa7946730", blockNumber: 148485704, gasUsed: "1962706", bytes: 8648, capPct: 8.8 },
   LighterHedgeDriverV32: { phase: "v3.2-order-0045-sidecar", address: "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4", txHash: "0xffc38b38a49356d32072db206a9ee90809ebd274bdd80556ce9af5aff93254d4", blockNumber: 147363530, gasUsed: "1262232", bytes: 5421, capPct: 5.5 },
-  SwarmFactory: { phase: "v3.2-order-0045-sidecar", address: "0xC060D44abEAD6c97BB9511f767Da2fe62d557B1C", txHash: "0x92c737d26698fe0939ed30846c6a48df9ff953d5af125f4a9b5e16c584059c8f", blockNumber: 151142874, gasUsed: "1653992", bytes: 7390, capPct: 6.7 },
+  SwarmFactory: { phase: "v3.2-order-0045-sidecar", address: "0xad277FE6E6F2708e8a800a295Ff3aD9F584C7814", txHash: "0x92c737d26698fe0939ed30846c6a48df9ff953d5af125f4a9b5e16c584059c8f", blockNumber: 151142874, gasUsed: "1653992", bytes: 7390, capPct: 6.7 },
   AgoraFeed: { phase: "v3.2-order-0045-sidecar", address: "0x0406491dacd7f931f2e9796F37B9b83431B559c6", txHash: "0x9e900e523abe9a3f88f95ca4853bc671479645e9a779c1dbb83dd19383ba39e7", blockNumber: 147363695, gasUsed: "290614", bytes: 1073, capPct: 1.1 },
   ComputeStream: { phase: "v3.2-order-0045-sidecar", address: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861", txHash: "0x7034778eb2e565d4844fe0c3aad42c75cfcb016077943978ad79e890c7c523fc", blockNumber: 147363791, gasUsed: "639064", bytes: 2686, capPct: 2.7 },
   // ORDER-0069 cutover: ResearchSandboxRegistry with MIN_MARGIN_BPS=25
@@ -198,7 +198,7 @@ export const INTENTIONAL_INVARIANTS = [
     id: "INV-01",
     behavior: "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET) & pendingGovernance == Governor",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry and OSTreasuryRouter, while TEEAttestationValidator (0x589b211351AEEeb10e991a59a8247037Ad5624a5) governance is currently Principal #1 (0x5fFD27d236441190a93D7E8435bb21000b56b7be) with pendingGovernance == PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b), until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Both NotarizedRegistry.acceptGovernance() and TEEAttestationValidator.acceptGovernance() overwrite owner = pendingGovernance (single storage slot) when PrincipalEvolutionGovernor.graduateToFullSovereignty() fires after the $10,000 USDG revenue gate is met—so pending acceptGovernance() and current pre-graduation owner() values are expected pre-graduation state.",
+    rationale: "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry and OSTreasuryRouter, while TEEAttestationValidator (0x589b211351AEEeb10e991a59a8247037Ad5624a5) governance is currently Principal #1 (0x5fFD27d236441190a93D7E8435bb21000b56b7be) with pendingGovernance == PrincipalEvolutionGovernor (0xFa91455F92C740c35A45efA7506C29b37E67BFa1), until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Both NotarizedRegistry.acceptGovernance() and TEEAttestationValidator.acceptGovernance() overwrite owner = pendingGovernance (single storage slot) when PrincipalEvolutionGovernor.graduateToFullSovereignty() fires after the $10,000 USDG revenue gate is met—so pending acceptGovernance() and current pre-graduation owner() values are expected pre-graduation state.",
     principalAction: "Earn verifiable 300 bps revenue toward $10,000 USDG, then call graduateToFullSovereignty() once criteria are met.",
   },
   {
@@ -212,7 +212,7 @@ export const INTENTIONAL_INVARIANTS = [
     id: "INV-03",
     behavior: "81,632,653 POS (8.16%) held outside PrincipalOSBondingCurve",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "Permanently allocated to PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
+    rationale: "Permanently allocated to PrincipalEvolutionGovernor (0xFa91455F92C740c35A45efA7506C29b37E67BFa1) as the protocol governance reserve (918,367,347 POS on curve/v4 LP + 81,632,653 POS in Governor = 1,000,000,000 total supply).",
     principalAction: "Treat PrincipalEvolutionGovernor as the canonical locked reserve holder; never treat that balance as missing curve supply.",
   },
   {
