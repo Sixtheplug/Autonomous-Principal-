@@ -23,14 +23,15 @@ const ANCHORS = [
   ["steakhouseUsdgVaultV2", "Steakhouse USDG Vault V2 (steakUSDGv2)", EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2],
   ["ethUsdFeed", "Chainlink ETH/USD Feed", EXTERNAL_ANCHORS_4663.ethUsdFeed],
   ["osTreasuryRouter", "OSTreasuryRouter (3% Gate)", DEPLOYED_4663.OSTreasuryRouter.address],
-  ["principalRiskKernel", "PrincipalRiskKernel", DEPLOYED_4663.PrincipalRiskKernel.address],
+  ["principalRiskKernel", "PrincipalRiskKernelV321 (ORDER-0090)", DEPLOYED_4663.PrincipalRiskKernelV321.address],
   ["browserPolicyModule", "PrincipalBrowserPolicyModule", DEPLOYED_4663.PrincipalBrowserPolicyModule.address],
   ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", DEPLOYED_4663.MorphoYieldDriver.address],
   ["notarizedRegistry", "Principal OS Gatekeeper (NotarizedRegistry)", DEPLOYED_4663.NotarizedRegistry.address],
   ["evolutionGovernor", "PrincipalEvolutionGovernor", DEPLOYED_4663.PrincipalEvolutionGovernor.address],
-  ["accountFactory", "PrincipalAccountFactory", DEPLOYED_4663.PrincipalAccountFactory.address],
+  ["accountFactory", "PrincipalAccountFactoryV32 (ORDER-0090)", DEPLOYED_4663.PrincipalAccountFactoryV32.address],
   ["driverPackageStore", "DriverPackageStore", DEPLOYED_4663.DriverPackageStore.address],
   ["identityRegistry", "ERC8004IdentityRegistry", DEPLOYED_4663.ERC8004IdentityRegistry.address],
+  ["reputationRegistry", "ERC8004ReputationRegistry", DEPLOYED_4663.ERC8004ReputationRegistry.address],
   ["validationRegistry", "ERC8004ValidationRegistry", DEPLOYED_4663.ERC8004ValidationRegistry.address],
   ["creditBus", "PrincipalCreditBus", DEPLOYED_4663.PrincipalCreditBus.address],
   ["posBondingCurve", "PrincipalOSBondingCurve (3% Fee)", DEPLOYED_4663.PrincipalOSBondingCurve.address],
@@ -55,16 +56,22 @@ function isPrimaryLiquidityOpen(date = new Date()) {
 }
 
 async function rpcCall(method, params, id) {
-  const res = await fetch(RPC_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
-    signal: AbortSignal.timeout(4500),
-  });
-  if (!res.ok) throw new Error(`RPC_HTTP_${res.status}:${method}`);
-  const body = await res.json();
-  if (body.error) throw new Error(`RPC_ERROR:${method}:${body.error.message}`);
-  return body.result;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await fetch(RPC_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+      signal: AbortSignal.timeout(4500),
+    });
+    if (res.status === 429 && attempt < 2) {
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+      continue;
+    }
+    if (!res.ok) throw new Error(`RPC_HTTP_${res.status}:${method}`);
+    const body = await res.json();
+    if (body.error) throw new Error(`RPC_ERROR:${method}:${body.error.message}`);
+    return body.result;
+  }
 }
 rpcCall.batch = async function rpcBatchCall(items) {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -109,6 +116,10 @@ function canonicalStringify(value) {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalStringify(value[k])}`).join(",")}}`;
 }
 
+const TELEMETRY_CACHE_TTL_MS = 20_000;
+let cachedTelemetryPayload = null;
+let cachedTelemetryAtMs = 0;
+
 export default async function handler(req, res) {
   if (req?.method === "OPTIONS") {
     res.setHeader("Allow", "GET, HEAD, OPTIONS");
@@ -119,7 +130,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "METHOD_NOT_ALLOWED", allowed: ["GET", "HEAD", "OPTIONS"] });
   }
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
+  res.setHeader("Cache-Control", "public, s-maxage=20, stale-while-revalidate=60");
+
+  if (cachedTelemetryPayload && Date.now() - cachedTelemetryAtMs < TELEMETRY_CACHE_TTL_MS) {
+    return res.status(200).json(cachedTelemetryPayload);
+  }
 
   try {
     const now = new Date();
@@ -640,8 +655,18 @@ export default async function handler(req, res) {
       decisionStream: onchainLogs,
     };
 
+    cachedTelemetryPayload = payload;
+    cachedTelemetryAtMs = Date.now();
     res.status(200).json(payload);
   } catch (err) {
+    if (cachedTelemetryPayload) {
+      return res.status(200).json({
+        ...cachedTelemetryPayload,
+        staleFallback: true,
+        cacheAgeMs: Date.now() - cachedTelemetryAtMs,
+        rpcWarning: String(err?.message || err),
+      });
+    }
     res.status(502).json({
       error: "ROBINHOOD_CHAIN_PROBE_FAILED",
       message: String(err?.message || err),

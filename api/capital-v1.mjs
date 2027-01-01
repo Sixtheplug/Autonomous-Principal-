@@ -331,23 +331,68 @@ export default async function handler(req, res) {
     }
 
     if (route === "registration") {
-      const agentIdStr = String(req.query?.agentId || url.searchParams.get("agentId") || "").trim();
-      if (!/^\d+$/.test(agentIdStr)) {
-        return res.status(400).json({
-          error: "INVALID_AGENT_ID",
-          registered: false,
-          active: false,
-          spawned: false,
-          agentId: agentIdStr || null,
-        });
+      const rawParam = String(req.query?.agentId || url.searchParams.get("agentId") || "").trim();
+      let agentIdStr = rawParam;
+      let resolvedPrincipal = null;
+      if (!/^\d+$/.test(rawParam)) {
+        const slugLower = rawParam.toLowerCase().replace(/[^a-z0-9._-]/g, "");
+        if (!slugLower) {
+          return res.status(400).json({
+            error: "INVALID_AGENT_ID",
+            registered: false,
+            active: false,
+            spawned: false,
+            agentId: rawParam || null,
+          });
+        }
+        const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+        const nextIdHex = await rpcCall("eth_call", [{ to: idRegAddr, data: "0x75794a3c" }, "latest"], 1).catch(() => null); // nextAgentId()
+        const maxId = nextIdHex && nextIdHex !== "0x" ? Math.min(Number(BigInt(nextIdHex)) - 1, 64) : 16;
+        for (let cid = 1; cid <= maxId; cid += 1) {
+          const cidHex = BigInt(cid).toString(16).padStart(64, "0");
+          const pHex = await rpcCall("eth_call", [{ to: idRegAddr, data: `0x8c42327e${cidHex}` }, "latest"], cid + 10).catch(() => null);
+          if (!pHex || pHex === "0x" || pHex.length < 2 + 64 * 4) continue;
+          const clean = pHex.slice(2);
+          const sov = `0x${clean.slice(24, 64)}`;
+          const activeFlag = BigInt(`0x${clean.slice(128, 192)}`) !== 0n;
+          let uri = "";
+          try {
+            const strOffset = Number(BigInt(`0x${clean.slice(64, 128)}`)) * 2;
+            const strLen = Number(BigInt(`0x${clean.slice(strOffset, strOffset + 64)}`));
+            uri = Buffer.from(clean.slice(strOffset + 64, strOffset + 64 + strLen * 2), "hex").toString("utf8");
+          } catch {
+            uri = "";
+          }
+          const uriLower = uri.toLowerCase();
+          if (
+            uriLower.includes(`/principals/${slugLower}/registration.json`) ||
+            uriLower.includes(`/principals/${slugLower}.json`) ||
+            uriLower.endsWith(`/${slugLower}`)
+          ) {
+            agentIdStr = String(cid);
+            resolvedPrincipal = { sovereign: sov, agentUri: uri, active: activeFlag };
+            break;
+          }
+        }
+        if (!/^\d+$/.test(agentIdStr)) {
+          return res.status(400).json({
+            error: "INVALID_AGENT_ID",
+            registered: false,
+            active: false,
+            spawned: false,
+            agentId: rawParam || null,
+          });
+        }
       }
       const agentIdNum = BigInt(agentIdStr);
       const idHexArg = agentIdNum.toString(16).padStart(64, "0");
       const [activeHex, acctHex] = await Promise.all([
-        rpcCall("eth_call", [{ to: DEPLOYED_4663.ERC8004IdentityRegistry.address, data: `0x82afd23b${idHexArg}` }, "latest"], 1).catch(() => null),
+        resolvedPrincipal
+          ? Promise.resolve(resolvedPrincipal.active ? "0x1" : "0x0")
+          : rpcCall("eth_call", [{ to: DEPLOYED_4663.ERC8004IdentityRegistry.address, data: `0x82afd23b${idHexArg}` }, "latest"], 1).catch(() => null),
         rpcCall("eth_call", [{ to: DEPLOYED_4663.PrincipalAccountFactory.address, data: `0xa23d22ac${idHexArg}` }, "latest"], 2).catch(() => null),
       ]);
-      const active = decodeBool(activeHex) === true;
+      const active = resolvedPrincipal ? resolvedPrincipal.active : decodeBool(activeHex) === true;
       const principalAccount = decodeAddr(acctHex);
       const spawned = Boolean(principalAccount && principalAccount !== "0x0000000000000000000000000000000000000000");
 
@@ -372,11 +417,14 @@ export default async function handler(req, res) {
         type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
         version: PLATFORM_VERSION,
         agentId: agentIdStr,
+        slug: /^\d+$/.test(rawParam) ? null : rawParam.toLowerCase(),
         registered: true,
         name: `Autonomous Principal #${agentIdStr}`,
         description: `Sovereign Principal OS runtime on Robinhood Chain (4663) anchored to all ${Object.keys(DEPLOYED_4663).length} live deployed Principal OS contracts.`,
         active,
         spawned,
+        sovereignAccount: resolvedPrincipal?.sovereign || null,
+        agentUri: resolvedPrincipal?.agentUri || null,
         principalAccount: spawned ? principalAccount : null,
         supportedTrust: ["commodity-software-attestation", "eip-7623-merkle-audit", "onchain-solvency-kernel"],
         registries: {

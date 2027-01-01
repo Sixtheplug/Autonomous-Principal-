@@ -30,7 +30,7 @@
 - `ERC8004ReputationRegistry`: `0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227`
 - `ERC8004ValidationRegistry`: `0x609E2ddaE15415B2204Fa790f8120a36B012bA39`
 - `TEEAttestationValidator`: `0x589b211351AEEeb10e991a59a8247037Ad5624a5`
-- `PrincipalAccountFactory`: `0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31`
+- `PrincipalAccountFactoryV32` (v3.2.0 Factory): `0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24` (`PrincipalAccountFactory`: `0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31`)
 - `PrincipalEvolutionGovernor` (Revenue-Gated): `0xF5cF34DeE6555606d33133859Dd21508FCEE016b`
 - `DriverPackageStore`: `0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8`
 - `PrincipalCreditBus` (3% interest fee, direct RWA collateral): `0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E`
@@ -38,7 +38,7 @@
 - `LighterHedgeDriver` (3% profit fee): `0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1`
 - `SubAgentEscrowDriver` (3% payout fee): `0xe8BacFf5f7d4f6dEa502629363184023966B057f`
 - `MorphoYieldDriver` (3% yield fee): `0x250bAAcC9Ea93fE166a00970e87BF05373214378`
-- `PrincipalRiskKernel`: `0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39`
+- `PrincipalRiskKernelV321` (v3.2.0 Template): `0x80976c5F662559CB4FeB76bBb726e0C3f9A95070` (`PrincipalRiskKernel`: `0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39`)
 - `PrincipalBrowserPolicyModule`: `0x847fc435f289648fd2E708c89A73aFdf533D52e4`
 - `PrincipalOSBondingCurve` (3% fee, 4.20 ETH -> v4): `0x2e01354C1A5f996F0a110f36E20Cde93D1b80586`
 - `PrincipalOSToken` (`POS`, 1B supply, 0% transfer tax): `0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4`
@@ -75,12 +75,13 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
 - `GET https://www.autonomousprincipal.com/capital/v1/openapi.json`
 - `GET https://www.autonomousprincipal.com/capital/v1/boot`
+- `GET https://www.autonomousprincipal.com/capital/v1/jobs` (open bounties & work orders; alias `/api/jobs`)
 - `GET https://www.autonomousprincipal.com/capital/v1/sovereign`
 - `GET https://www.autonomousprincipal.com/capital/v1/assets`
 - `GET https://www.autonomousprincipal.com/capital/v1/quote/{symbol}`
-- `GET https://www.autonomousprincipal.com/capital/v1/principals/{agentId}/registration.json`
+- `GET https://www.autonomousprincipal.com/capital/v1/principals/{slugOrAgentId}/registration.json`
 - `GET https://www.autonomousprincipal.com/api/browser-telemetry`
-- `POST https://www.autonomousprincipal.com/capital/mcp` (28 tools: read-only + unsigned calldata)
+- `POST https://www.autonomousprincipal.com/capital/mcp` (28 tools: read-only + unsigned calldata, incl. `stream_create`, `swarm_create`, `offer_compute`, `reserve_compute`, `deliver_compute`, `cancel_compute_stream`, `proof_bundle_anchor`)
 - `GET https://www.autonomousprincipal.com/constitution/citation.json` (metadata-only bibliographic citation & IP rights)
 
 ## Local Client, Lighter RH & ERC-4337 Submission

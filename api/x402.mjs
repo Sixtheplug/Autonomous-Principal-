@@ -71,7 +71,9 @@ function setHeaders(res) {
 }
 
 function resolvePayTo(principalId) {
-  const key = String(principalId || "1").trim();
+  const key = String(principalId || "1").trim().toLowerCase();
+  if (key === "think" || key === "2") return PRINCIPALS_PAY_TO["2"];
+  if (key === "reason" || key === "1") return PRINCIPALS_PAY_TO["1"];
   return PRINCIPALS_PAY_TO[key] || PRINCIPALS_PAY_TO["1"];
 }
 

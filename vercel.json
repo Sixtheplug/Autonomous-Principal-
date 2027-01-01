@@ -33,7 +33,7 @@
     { "source": "/api/bounties", "destination": "/api/bounties" },
     { "source": "/api/bounty", "destination": "/api/bounties" },
     { "source": "/api/rfq", "destination": "/api/rfq" },
-    { "source": "/api/jobs", "destination": "/api/rfq" },
+    { "source": "/api/jobs", "destination": "/api/capital-v1?route=jobs" },
     { "source": "/capital/v1/feedback", "destination": "/api/capital-feedback" },
     { "source": "/capital/v1/sync.json", "destination": "/api/capital-sync" },
     { "source": "/capital/v1/discovery-proof.json", "destination": "/api/intel?route=discovery_proof" },

@@ -168,10 +168,34 @@ export async function dispatchToGitHubIssue(report) {
 }
 
 export async function submitFeedbackReport(input = {}) {
-  const surfaceRaw = String(input.surface || "other").trim().toLowerCase();
-  const surface = ALLOWED_SURFACES.has(surfaceRaw) ? surfaceRaw : "other";
-  const severityRaw = String(input.severity || "low").trim().toLowerCase();
-  const severity = ALLOWED_SEVERITIES.has(severityRaw) ? severityRaw : "low";
+  const hasSurface = input.surface !== undefined && input.surface !== null && String(input.surface).trim() !== "";
+  const surfaceRaw = hasSurface ? String(input.surface).trim().toLowerCase() : "other";
+  if (!ALLOWED_SURFACES.has(surfaceRaw)) {
+    return {
+      statusCode: 400,
+      body: {
+        ok: false,
+        error: "INVALID_SURFACE",
+        allowedSurfaces: [...ALLOWED_SURFACES],
+      },
+    };
+  }
+  const surface = surfaceRaw;
+
+  const hasSeverity = input.severity !== undefined && input.severity !== null && String(input.severity).trim() !== "";
+  const severityRaw = hasSeverity ? String(input.severity).trim().toLowerCase() : "low";
+  if (!ALLOWED_SEVERITIES.has(severityRaw)) {
+    return {
+      statusCode: 400,
+      body: {
+        ok: false,
+        error: "INVALID_SEVERITY",
+        allowedSeverities: [...ALLOWED_SEVERITIES],
+      },
+    };
+  }
+  const severity = severityRaw;
+
   const endpointOrContract = String(input.endpointOrContract || "").trim().slice(0, 200);
   const expected = String(input.expected || "").trim().slice(0, 1000);
   const actual = String(input.actual || "").trim().slice(0, 1000);

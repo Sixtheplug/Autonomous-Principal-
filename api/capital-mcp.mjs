@@ -630,8 +630,11 @@ const TOOL_DEFS = [
             "arb_unstake",
             "arb_vote",
             "arb_resolve",
+            "stream_create",
             "stream_withdraw",
             "stream_cancel",
+            "swarm_create",
+            "create_swarm",
             "strategy_commit",
             "strategy_reveal",
             "research_manifest_commit",
@@ -642,8 +645,10 @@ const TOOL_DEFS = [
             "artifact_dvp_settle",
             "proof_bundle_anchor",
             "cloudlab_milestone_settle",
+            "offer_compute",
             "reserve_compute",
             "deliver_compute",
+            "cancel_compute_stream",
             "expire_compute",
           ],
         },
@@ -671,6 +676,15 @@ const TOOL_DEFS = [
         dailySpentUsdg6: { type: ["integer", "string"] },
         experimentsToday: { type: ["integer", "string"] },
         sandboxBalanceUsdg6: { type: ["integer", "string"] },
+        proofId: { type: "string", description: "proof_bundle_anchor: 32-byte verified ProofCarryingArtifactRegistry proofId (0x + 64 hex)" },
+        providerSig: { type: "string", description: "reserve_compute: 65-byte EIP-712 provider signature (0x + 130 hex)" },
+        nonce: { type: ["integer", "string"], description: "reserve_compute: provider monotonic nonce" },
+        memberAgentIds: { type: "array", items: { type: ["integer", "string"] }, description: "swarm_create: member agent IDs" },
+        quorum: { type: ["integer", "string"], description: "swarm_create: threshold quorum" },
+        recipients: { type: "array", items: { type: "string" }, description: "swarm_create: split recipient addresses" },
+        sharesBps: { type: "array", items: { type: ["integer", "string"] }, description: "swarm_create: split basis points summing to 10000" },
+        startTime: { type: ["integer", "string"], description: "stream_create: unix start timestamp" },
+        stopTime: { type: ["integer", "string"], description: "stream_create: unix stop timestamp" },
         disputeId: { type: ["integer", "string"], description: "arbitrator_vote: TaskOrderbook dispute/task id (>= 1)" },
         awardWorker: { type: "boolean", description: "arbitrator_vote: true awards the worker, false the employer" },
         vote: { type: ["boolean", "string"], description: "arbitrator_vote: alternative to awardWorker (boolean, \"worker\" or \"employer\")" },
@@ -1105,7 +1119,8 @@ function decodeFundedRepoSummary(hex, repoId) {
 }
 
 async function queryCreditProfile(args = {}) {
-  const agentId = Number(args.agentId);
+  const rawId = args.agentId;
+  const agentId = rawId === undefined || rawId === null || rawId === "" ? 1 : Number(rawId);
   if (!Number.isInteger(agentId) || agentId < 1) {
     throw new Error(`INVALID_AGENT_ID: expected positive integer for "agentId" (received ${JSON.stringify(args.agentId)})`);
   }
@@ -2249,16 +2264,31 @@ async function queryPrincipalAndOsState(args = {}) {
       posWei: posHex && posHex !== "0x" ? BigInt(posHex).toString() : "0",
     };
   }
+  let resolvedAgentId =
+    args.agentId !== undefined && Number.isInteger(Number(args.agentId)) && Number(args.agentId) >= 1
+      ? Number(args.agentId)
+      : null;
+  if (resolvedAgentId === null && addr) {
+    const idOfHex = await rpcCall(
+      "eth_call",
+      [{ to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry, data: `${selectorOf("agentIdOf(address)")}${padAddrHex(addr)}` }, "latest"],
+      319
+    ).catch(() => null);
+    if (idOfHex && idOfHex !== "0x") {
+      const parsedId = Number(BigInt(idOfHex));
+      if (Number.isInteger(parsedId) && parsedId >= 1) resolvedAgentId = parsedId;
+    }
+  }
   let identity = null;
-  if (args.agentId !== undefined && Number.isInteger(Number(args.agentId)) && Number(args.agentId) >= 1) {
-    const idArg = pad32Hex(Number(args.agentId));
+  if (resolvedAgentId !== null) {
+    const idArg = pad32Hex(resolvedAgentId);
     const [activeHex, attHex, wtHex] = await Promise.all([
       rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry, data: `0x82afd23b${idArg}` }, "latest"], 320).catch(() => null),
       rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.TEEAttestationValidator, data: `${selectorOf("isAttested(uint256)")}${idArg}` }, "latest"], 321).catch(() => null),
       rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: `${selectorOf("evolutionWeight(uint256)")}${idArg}` }, "latest"], 322).catch(() => null),
     ]);
     identity = {
-      agentId: Number(args.agentId),
+      agentId: resolvedAgentId,
       active: activeHex ? BigInt(activeHex) !== 0n : false,
       attested: attHex ? BigInt(attHex) !== 0n : false,
       evolutionWeight: wtHex && wtHex !== "0x" ? BigInt(wtHex).toString() : "0",
@@ -2587,6 +2617,21 @@ async function runTool(name, args = {}) {
           to = V32_TARGETS.EscrowArbitrator;
           data = "0xc2b7b868" + reqUint(args.id, "TASK_ID");
           break;
+        case "stream_create": {
+          const recip = reqAddr(args.recipient ?? args.address, "RECIPIENT");
+          const revoked = await loadRevokedSet();
+          if (revoked.has(`0x${recip.slice(24)}`.toLowerCase())) {
+            throw new Error(`REVOKED_TARGET: recipient ${args.recipient ?? args.address} is denylisted`);
+          }
+          const dep = reqUint(args.deposit ?? args.amount, "DEPOSIT_USDG6");
+          const nowS = BigInt(Math.floor(Date.now() / 1000));
+          const startS = BigInt(String(args.startTime ?? nowS));
+          const stopS = BigInt(String(args.stopTime ?? args.deadline ?? startS + 3600n));
+          if (stopS <= startS) throw new Error("INVALID_SCHEDULE: stopTime must be > startTime");
+          to = V32_TARGETS.ComputeStream;
+          data = "0xf0ca465a" + recip + dep + pad32Hex(startS) + pad32Hex(stopS);
+          break;
+        }
         case "stream_withdraw":
           to = V32_TARGETS.ComputeStream;
           data = "0x2e1a7d4d" + reqUint(args.id, "STREAM_ID");
@@ -2595,6 +2640,43 @@ async function runTool(name, args = {}) {
           to = V32_TARGETS.ComputeStream;
           data = "0x40e58ee5" + reqUint(args.id, "STREAM_ID");
           break;
+        case "swarm_create":
+        case "create_swarm": {
+          const members = Array.isArray(args.memberAgentIds) ? args.memberAgentIds.map((x) => BigInt(x)) : [];
+          const recipients = Array.isArray(args.recipients) ? args.recipients : [];
+          const shares = Array.isArray(args.sharesBps) ? args.sharesBps.map((x) => BigInt(x)) : [];
+          if (members.length === 0 || members.some((m) => m < 1n)) {
+            throw new Error("INVALID_MEMBER_AGENT_IDS: non-empty positive integer array required");
+          }
+          const quorum = BigInt(String(args.quorum ?? "1"));
+          if (quorum < 1n || quorum > BigInt(members.length)) {
+            throw new Error("INVALID_QUORUM: quorum must be between 1 and memberAgentIds.length");
+          }
+          if (recipients.length === 0 || recipients.length !== shares.length) {
+            throw new Error("INVALID_RECIPIENTS_OR_SHARES: recipients and sharesBps must be non-empty equal-length arrays");
+          }
+          const totalBps = shares.reduce((a, b) => a + b, 0n);
+          if (totalBps !== 10000n || shares.some((s) => s <= 0n)) {
+            throw new Error("INVALID_SHARES_BPS: sharesBps must be positive and sum to 10000");
+          }
+          const revoked = await loadRevokedSet();
+          const recipWords = recipients.map((r) => {
+            if (revoked.has(String(r || "").trim().toLowerCase())) {
+              throw new Error(`REVOKED_TARGET: recipient ${r} is denylisted`);
+            }
+            return reqAddr(r, "RECIPIENT");
+          });
+          const encArr = (words) => pad32Hex(words.length) + words.join("");
+          const part0 = encArr(members.map((m) => pad32Hex(m)));
+          const part2 = encArr(recipWords);
+          const part3 = encArr(shares.map((s) => pad32Hex(s)));
+          const off0 = 128n;
+          const off2 = off0 + BigInt(part0.length / 2);
+          const off3 = off2 + BigInt(part2.length / 2);
+          to = V32_TARGETS.SwarmFactory;
+          data = "0xf4500675" + pad32Hex(off0) + pad32Hex(quorum) + pad32Hex(off2) + pad32Hex(off3) + part0 + part2 + part3;
+          break;
+        }
         case "strategy_commit":
           to = V32_TARGETS.StrategySealRegistry;
           data = "0xd2fe8e31" + reqAddr(args.address, "ASSET") + reqBytes32(args.hash, "COMMITMENT_HASH");
@@ -2938,6 +3020,16 @@ async function runTool(name, args = {}) {
           if (Buffer.byteLength(proofUri, "utf8") > 128) {
             throw new Error("AGORA_URI_TOO_LONG: proofUri exceeds 128 UTF-8 bytes");
           }
+          const proofId = norm32(args.proofId, "PROOF_ID");
+          const proofRegistryAddr = LIVE_DEPLOYED_4663.ProofCarryingArtifactRegistry || "0xc6f8C5d1786bC035B5976a147b66eFc754476428";
+          const isVerifiedHex = await rpcCall(
+            "eth_call",
+            [{ to: proofRegistryAddr, data: `${selectorOf("isVerified(bytes32)")}${proofId.slice(2)}` }, "latest"],
+            345
+          ).catch(() => "0x0");
+          if (!isVerifiedHex || isVerifiedHex === "0x" || BigInt(isVerifiedHex) === 0n) {
+            throw new Error(`PROOF_NOT_VERIFIED_ON_CHAIN: ProofCarryingArtifactRegistry(${proofRegistryAddr}).isVerified(${proofId}) is false`);
+          }
           const encStr = (s) => {
             const b = Buffer.from(String(s), "utf8");
             const len = BigInt(b.length).toString(16).padStart(64, "0");
@@ -3014,18 +3106,71 @@ async function runTool(name, args = {}) {
             },
           };
         }
+        case "offer_compute": {
+          const revoked = await loadRevokedSet();
+          const buyerRaw = String(args.buyer || args.address || "").trim();
+          const buyerWord = reqAddr(buyerRaw, "BUYER");
+          if (revoked.has(buyerRaw.toLowerCase())) {
+            throw new Error(`REVOKED_TARGET: buyer ${buyerRaw} is denylisted`);
+          }
+          const gpuHoursStr = String(args.gpuHours ?? "").trim();
+          if (!/^\d+$/.test(gpuHoursStr) || BigInt(gpuHoursStr) < 1n) {
+            throw new Error("INVALID_GPU_HOURS: gpuHours must be a positive integer");
+          }
+          const gpuHours = BigInt(gpuHoursStr);
+          const depStr = String(args.depositUsdg6 ?? args.amount ?? "").trim();
+          if (!/^\d+$/.test(depStr) || BigInt(depStr) < 1n) {
+            throw new Error("INVALID_DEPOSIT_USDG6: depositUsdg6 must be a positive integer");
+          }
+          const depositUsdg6 = BigInt(depStr);
+          const premStr = String(args.premiumBps ?? "250").trim();
+          if (!/^\d+$/.test(premStr) || BigInt(premStr) < 1n || BigInt(premStr) > 5000n) {
+            throw new Error("INVALID_PREMIUM_BPS: premiumBps must be between 1 and 5000");
+          }
+          const premiumBps = BigInt(premStr);
+          const nowSec = BigInt(Math.floor(Date.now() / 1000));
+          const stopRaw = args.deliveryStop ?? args.deliveryTs ?? args.deadline;
+          if (stopRaw === undefined || stopRaw === null || !/^\d+$/.test(String(stopRaw))) {
+            throw new Error("INVALID_DELIVERY_STOP: deliveryStop / deliveryTs must be a future unix timestamp");
+          }
+          const deliveryStop = BigInt(String(stopRaw));
+          if (deliveryStop <= nowSec) throw new Error("INVALID_DELIVERY_STOP: deliveryStop must be in the future");
+          const startRaw = args.deliveryStart ?? nowSec.toString();
+          if (!/^\d+$/.test(String(startRaw))) throw new Error("INVALID_DELIVERY_START: deliveryStart must be a unix timestamp");
+          const deliveryStart = BigInt(String(startRaw));
+          if (deliveryStop <= deliveryStart) throw new Error("INVALID_SCHEDULE: deliveryStop must be > deliveryStart");
+          const nonceStr = String(args.nonce ?? "0").trim();
+          if (!/^\d+$/.test(nonceStr)) throw new Error("INVALID_NONCE: non-negative integer required");
+          const nonce = BigInt(nonceStr);
+          to = V32_TARGETS.UnderwritingSlashingVault;
+          const sel = "0xff7d3e20";
+          data = sel + buyerWord + pad32Hex(gpuHours) + pad32Hex(depositUsdg6) + pad32Hex(premiumBps) + pad32Hex(deliveryStart) + pad32Hex(deliveryStop) + pad32Hex(nonce);
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            issue: 576,
+            to,
+            value: "0",
+            data,
+            selector: sel,
+            method: "UnderwritingSlashingVault.offerCompute(address,uint256,uint256,uint256,uint64,uint64,uint256)",
+            unsignedOnly: true,
+            order: "ORDER-0091",
+            preflight: { buyer: buyerRaw, gpuHours: gpuHours.toString(), depositUsdg6: depositUsdg6.toString(), premiumBps: Number(premiumBps), nonce: nonce.toString(), requiredApprovals: [] },
+          };
+        }
         case "reserve_compute": {
           const revoked = await loadRevokedSet();
           const providerRaw = String(args.provider || args.address || "").trim();
           const providerWord = reqAddr(providerRaw, "PROVIDER");
           if (revoked.has(providerRaw.toLowerCase())) {
-            throw new Error(`REVOKED_TARGET: provider ${providerRaw} is in the 105-address denylist`);
+            throw new Error(`REVOKED_TARGET: provider ${providerRaw} is in the denylist`);
           }
           if (args.buyer !== undefined && args.buyer !== null) {
             const buyerRaw = String(args.buyer).trim();
             reqAddr(buyerRaw, "BUYER");
             if (revoked.has(buyerRaw.toLowerCase())) {
-              throw new Error(`REVOKED_TARGET: buyer ${buyerRaw} is in the 105-address denylist`);
+              throw new Error(`REVOKED_TARGET: buyer ${buyerRaw} is in the denylist`);
             }
           }
           const gpuHoursStr = String(args.gpuHours ?? "").trim();
@@ -3060,8 +3205,17 @@ async function runTool(name, args = {}) {
           if (deliveryStop <= deliveryStart) {
             throw new Error("INVALID_SCHEDULE: deliveryStop must be > deliveryStart");
           }
+          const nonceStr = String(args.nonce ?? "0").trim();
+          if (!/^\d+$/.test(nonceStr)) throw new Error("INVALID_NONCE: non-negative integer required");
+          const nonce = BigInt(nonceStr);
+          const sigClean = String(args.providerSig || "").trim().replace(/^0x/i, "").toLowerCase();
+          if (!/^[0-9a-f]+$/.test(sigClean) || sigClean.length < 130 || sigClean.length % 2 !== 0) {
+            throw new Error("INVALID_PROVIDER_SIG: 65-byte ECDSA providerSig hex required (#532)");
+          }
+          const sigBytes = sigClean.length / 2;
+          const sigEnc = pad32Hex(sigBytes) + sigClean.padEnd(Math.ceil(sigBytes / 32) * 64, "0");
           to = V32_TARGETS.UnderwritingSlashingVault;
-          const sel = selectorOf("reserveCompute(address,uint256,uint256,uint256,uint64,uint64)");
+          const sel = "0x9e46bc0d";
           data =
             sel +
             providerWord +
@@ -3069,20 +3223,23 @@ async function runTool(name, args = {}) {
             pad32Hex(depositUsdg6) +
             pad32Hex(premiumBps) +
             pad32Hex(deliveryStart) +
-            pad32Hex(deliveryStop);
+            pad32Hex(deliveryStop) +
+            pad32Hex(nonce) +
+            pad32Hex(256n) +
+            sigEnc;
           const premiumUsdg6 = (depositUsdg6 * premiumBps + 9999n) / 10000n;
           const totalApprovalUsdg6 = depositUsdg6 + premiumUsdg6;
           return {
             chainId: EXPECTED_CHAIN_ID,
             action,
-            issue: 449,
+            issue: 576,
             to,
             value: "0",
             data,
             selector: sel,
-            method: "UnderwritingSlashingVault.reserveCompute(address,uint256,uint256,uint256,uint64,uint64)",
+            method: "UnderwritingSlashingVault.reserveCompute(address,uint256,uint256,uint256,uint64,uint64,uint256,bytes)",
             unsignedOnly: true,
-            order: "ORDER-0074",
+            order: "ORDER-0091",
             preflight: {
               provider: providerRaw,
               gpuHours: gpuHours.toString(),
@@ -3091,6 +3248,7 @@ async function runTool(name, args = {}) {
               premiumUsdg6: premiumUsdg6.toString(),
               deliveryStart: deliveryStart.toString(),
               deliveryStop: deliveryStop.toString(),
+              nonce: nonce.toString(),
               requiredApprovals: [
                 {
                   token: EXTERNAL_ANCHORS_4663.usdg,
@@ -3110,24 +3268,47 @@ async function runTool(name, args = {}) {
           const reservationId = BigInt(String(ridRaw));
           const proofHash = reqBytes32(args.deliveryProofHash ?? args.attestationHash ?? args.hash, "DELIVERY_PROOF_HASH");
           to = V32_TARGETS.UnderwritingSlashingVault;
-          const sel = selectorOf("deliverCompute(uint256)");
-          data = sel + pad32Hex(reservationId);
+          const sel = "0xa7414d0f";
+          data = sel + pad32Hex(reservationId) + proofHash.replace(/^0x/i, "");
           return {
             chainId: EXPECTED_CHAIN_ID,
             action,
-            issue: 449,
+            issue: 576,
             to,
             value: "0",
             data,
             selector: sel,
-            method: "UnderwritingSlashingVault.deliverCompute(uint256)",
+            method: "UnderwritingSlashingVault.deliverCompute(uint256,bytes32)",
             unsignedOnly: true,
-            order: "ORDER-0074",
+            order: "ORDER-0091",
             preflight: {
               reservationId: reservationId.toString(),
               deliveryProofHash: proofHash,
               requiredApprovals: [],
             },
+          };
+        }
+        case "cancel_compute_stream": {
+          const ridRaw = args.reservationId ?? args.id;
+          if (ridRaw === undefined || ridRaw === null || !/^\d+$/.test(String(ridRaw)) || BigInt(ridRaw) < 1n) {
+            throw new Error("INVALID_RESERVATION_ID: reservationId >= 1 required");
+          }
+          const reservationId = BigInt(String(ridRaw));
+          to = V32_TARGETS.UnderwritingSlashingVault;
+          const sel = "0x73c7b5b2";
+          data = sel + pad32Hex(reservationId);
+          return {
+            chainId: EXPECTED_CHAIN_ID,
+            action,
+            issue: 576,
+            to,
+            value: "0",
+            data,
+            selector: sel,
+            method: "UnderwritingSlashingVault.cancelComputeStream(uint256)",
+            unsignedOnly: true,
+            order: "ORDER-0091",
+            preflight: { reservationId: reservationId.toString(), requiredApprovals: [] },
           };
         }
         case "expire_compute": {

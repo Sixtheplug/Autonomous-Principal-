@@ -908,6 +908,64 @@
           "200": {
             "description": "OK"
           }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "surface",
+                  "severity",
+                  "endpointOrContract",
+                  "expected",
+                  "actual"
+                ],
+                "properties": {
+                  "surface": {
+                    "type": "string",
+                    "enum": [
+                      "contracts",
+                      "mcp",
+                      "rest",
+                      "x402",
+                      "browser",
+                      "docs",
+                      "other"
+                    ]
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "critical"
+                    ]
+                  },
+                  "endpointOrContract": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "expected": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "actual": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "txHashOrPayload": {
+                    "type": "string"
+                  },
+                  "reporter": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },

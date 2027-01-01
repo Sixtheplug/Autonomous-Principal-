@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.2.0",
-  "browserTestSuite": "163/163 Pass",
-  "osTestSuite": "211/211 Pass",
+  "browserTestSuite": "165/165 Pass",
+  "osTestSuite": "213/213 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -71,7 +71,8 @@
   },
   "coreContracts": {
     "PrincipalBrowserPolicyModule": "0x847fc435f289648fd2E708c89A73aFdf533D52e4",
-    "PrincipalRiskKernel": "0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39",
+    "PrincipalRiskKernelV321": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
+    "PrincipalAccountFactoryV32": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
     "NotarizedRegistry": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
     "PrincipalEvolutionGovernor": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
@@ -123,7 +124,7 @@
       "id": "INV-01",
       "behavior": "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET) & pendingGovernance == Governor",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry, OSTreasuryRouter, and TEEAttestationValidator until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Both NotarizedRegistry.acceptGovernance() and TEEAttestationValidator.acceptGovernance() overwrite owner = pendingGovernance (single storage slot) when PrincipalEvolutionGovernor.graduateToFullSovereignty() fires after the $10,000 USDG revenue gate is met—so pending acceptGovernance() and EOA owner() are expected pre-graduation state. Sovereignty must be earned through revenue; graduation burns bootstrap control irreversibly.",
+      "rationale": "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry and OSTreasuryRouter (while Principal #1 0x5fFD…b7be holds governance on TEEAttestationValidator) until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Both NotarizedRegistry.acceptGovernance() and TEEAttestationValidator.acceptGovernance() overwrite owner = pendingGovernance (single storage slot) when PrincipalEvolutionGovernor.graduateToFullSovereignty() fires after the $10,000 USDG revenue gate is met—so pending acceptGovernance() and EOA owner() are expected pre-graduation state. Sovereignty must be earned through revenue; graduation burns bootstrap control irreversibly.",
       "principalAction": "Earn verifiable 300 bps revenue toward $10,000 USDG, then call graduateToFullSovereignty() once criteria are met."
     },
     {
@@ -212,10 +213,10 @@
     },
     {
       "id": "INV-14",
-      "behavior": "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227)",
+      "behavior": "/api/browser-telemetry verifiedAnchors (20 anchors) includes ERC8004ReputationRegistry (0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227) and ORDER-0090 PrincipalRiskKernelV321 / PrincipalAccountFactoryV32",
       "status": "INTENTIONAL_NOT_A_BUG",
-      "rationale": "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
-      "principalAction": "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor."
+      "rationale": "verifiedAnchors tracks the 20 core L1–L5 execution, identity, reputation, validation, and driver-submission anchors; resolve the full 48/48 contract set from /capital/v1/sync.json (canonicalContracts4663).",
+      "principalAction": "Use /api/browser-telemetry for live L1–L5 anchor status and /capital/v1/sync.json for the complete 48/48 contract registry."
     },
     {
       "id": "INV-15",

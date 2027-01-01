@@ -82,13 +82,21 @@ async function rpcBatch(items) {
 export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
   const anchorAddr = DEPLOYED_4663.StateAnchor.address;
   const agentIds = [1, 2, 3];
-  const calls = agentIds.flatMap((id) => {
-    const idHex = BigInt(id).toString(16).padStart(64, "0");
-    return [
-      { method: "eth_call", params: [{ to: anchorAddr, data: "0xd84b2361" + idHex }, "latest"] },
-      { method: "eth_call", params: [{ to: anchorAddr, data: "0xd5de8695" + idHex }, "latest"] },
-    ];
-  });
+  const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+  const teeAddr = DEPLOYED_4663.TEEAttestationValidator.address;
+  const calls = [
+    ...agentIds.flatMap((id) => {
+      const idHex = BigInt(id).toString(16).padStart(64, "0");
+      return [
+        { method: "eth_call", params: [{ to: anchorAddr, data: "0xd84b2361" + idHex }, "latest"] },
+        { method: "eth_call", params: [{ to: anchorAddr, data: "0xd5de8695" + idHex }, "latest"] },
+        { method: "eth_call", params: [{ to: idRegAddr, data: "0x8c42327e" + idHex }, "latest"] }, // principals(uint256)
+        { method: "eth_call", params: [{ to: teeAddr, data: "0x7ca4e3d6" + idHex }, "latest"] }, // isAttested(uint256)
+        { method: "eth_call", params: [{ to: teeAddr, data: "0xbb4fd630" + idHex }, "latest"] }, // latestAttestation(uint256)
+      ];
+    }),
+    { method: "eth_call", params: [{ to: teeAddr, data: "0x154d11c0" }, "latest"] }, // attestationTtlSec()
+  ];
 
   let rawResults = calls.map(() => ({ ok: false, result: "0x" }));
   let batchSucceeded = false;
@@ -110,14 +118,27 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
     };
   };
 
+  const ttlEntry = normalizeEntry(rawResults[agentIds.length * 5]);
+  const ttlSec = ttlEntry.ok ? Number(BigInt(ttlEntry.result)) : 2592000;
+  const nowMs = Date.now();
+
   const principals = agentIds.map((agentId, idx) => {
-    const aliveEntry = normalizeEntry(rawResults[idx * 2]);
-    const latestEntry = normalizeEntry(rawResults[idx * 2 + 1]);
+    const base = idx * 5;
+    const aliveEntry = normalizeEntry(rawResults[base]);
+    const latestEntry = normalizeEntry(rawResults[base + 1]);
+    const regEntry = normalizeEntry(rawResults[base + 2]);
+    const isAttEntry = normalizeEntry(rawResults[base + 3]);
+    const attEntry = normalizeEntry(rawResults[base + 4]);
     const readOk = batchSucceeded && aliveEntry.ok && latestEntry.ok;
     if (!readOk) {
       return {
         agentId,
         readStatus: "unknown",
+        registeredAccount: null,
+        isAttested: null,
+        attestationExpiresAt: null,
+        attestationExpiresIso: null,
+        attestationDaysRemaining: null,
         epoch: null,
         anchoredAt: null,
         isAlive: null,
@@ -131,9 +152,24 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
     const isAlive = /^0x[0-9a-fA-F]+$/.test(aliveHex) && aliveHex !== "0x" ? BigInt(aliveHex) !== 0n : false;
     const state = decodeLatestState(latestHex);
     const cidValid = isValidContinuityCid(state.memoryCid);
+    const regClean = regEntry.ok ? regEntry.result.replace(/^0x/, "") : "";
+    const registeredAccount = regClean.length >= 64 ? `0x${regClean.slice(24, 64)}` : null;
+    const isAttested = isAttEntry.ok ? BigInt(isAttEntry.result) !== 0n : null;
+    const attClean = attEntry.ok ? attEntry.result.replace(/^0x/, "") : "";
+    const attestedAt = attClean.length >= 256 ? Number(BigInt(`0x${attClean.slice(192, 256)}`)) : 0;
+    const attestationExpiresAt = attestedAt > 0 ? attestedAt + ttlSec : null;
+    const attestationExpiresIso = attestationExpiresAt ? new Date(attestationExpiresAt * 1000).toISOString() : null;
+    const attestationDaysRemaining = attestationExpiresAt
+      ? Math.round(((attestationExpiresAt * 1000 - nowMs) / 86400000) * 10) / 10
+      : null;
     return {
       agentId,
       readStatus: "ok",
+      registeredAccount,
+      isAttested,
+      attestationExpiresAt,
+      attestationExpiresIso,
+      attestationDaysRemaining,
       epoch: state.epoch,
       anchoredAt: state.anchoredAt,
       isAlive,
@@ -174,7 +210,7 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
       singlePointsOfFailure: [
         "Single Vercel production alias (www.autonomousprincipal.com) for hosted discovery; mitigate via static hash-pinned substrate.json export (#447).",
         "Single canonical Chain 4663 RPC (rpc.mainnet.chain.robinhood.com) unless secondary read-RPC endpoints are configured in browser failover (#445).",
-        "PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) quorum currently blocked until additional voting weight is delegated (#390, #395).",
+        "PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) quorum currently blocked until additional voting weight is delegated (#395).",
       ],
     },
     contracts,

@@ -171,13 +171,13 @@ export async function readCapitalMarketsTelemetry(rpc) {
 }
 
 export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
-  status: "TRACK_A_AND_B_DEPLOYED_TRACK_C_DEFERRED",
-  oversightBatch: "ORDER-0086",
+  status: "TRACK_A_B_C_TEMPLATES_DEPLOYED_CLONE_MIGRATION_OPEN",
+  oversightBatch: "ORDER-0090",
   liveStateExposure: "TRACK_C_CLONE_MIGRATION_PENDING",
   liveStateNote:
-    "All 11 Track A & Track B hardened contracts are live on Chain 4663 via ORDER-0086 (#524-#527, #529-#535, #537-#540, #542, #544, #549, #550 resolved). Track C (PrincipalRiskKernel #528) remains open pending immutable Clone #1/#2 migration.",
+    "Track A & Track B hardened contracts are live via ORDER-0086, and Track C PrincipalRiskKernelV321 (0x80976c5F662559CB4FeB76bBb726e0C3f9A95070) + PrincipalAccountFactoryV32 (0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24) are live via ORDER-0090 (#528 and #390 resolved). Immutable Clones #1/#2/#3 await future clone migration (#563, #398).",
   revokedPointerCutovers: [],
-  pendingSecurityIssues: [528],
+  pendingSecurityIssues: [563, 398],
 });
 
 export default async function handler(req, res) {

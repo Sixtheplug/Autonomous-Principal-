@@ -14,7 +14,7 @@
     {
       "type": "x402-compute",
       "description": "Sovereign Principal #2 x402 v2 compute & inference endpoint descriptor",
-      "baseUrl": "https://www.autonomousprincipal.com/api/x402",
+      "baseUrl": "https://www.autonomousprincipal.com/api/x402?principalId=2",
       "payTo": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba",
       "endpoints": [
         "/market-snapshot",
