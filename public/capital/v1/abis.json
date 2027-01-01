@@ -4696,9 +4696,9 @@
       ]
     },
     "DriverPackageStore": {
-      "address": "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8",
+      "address": "0x8d5e4C76593D5c2Ac03daa75E6BA78cb2Cc7C21C",
       "phase": "v3.1-core",
-      "deployedBytes": 6136,
+      "deployedBytes": 7385,
       "abi": [
         {
           "inputs": [
@@ -4780,6 +4780,11 @@
           "type": "error"
         },
         {
+          "inputs": [],
+          "name": "EmptyOrUnverifiableFaultProof",
+          "type": "error"
+        },
+        {
           "inputs": [
             {
               "internalType": "enum DriverPackageStore.PackageStage",
@@ -4828,8 +4833,50 @@
           "type": "error"
         },
         {
+          "inputs": [
+            {
+              "internalType": "uint64",
+              "name": "unlockAt",
+              "type": "uint64"
+            }
+          ],
+          "name": "SlashChallengeWindowActive",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "SlashChallengeWindowElapsed",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "SlashClaimAlreadyExists",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "SlashClaimNotFound",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "pkgId",
+              "type": "uint256"
+            }
+          ],
+          "name": "SlashClaimPending",
+          "type": "error"
+        },
+        {
           "inputs": [],
           "name": "TransferFailed",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "Unauthorized",
           "type": "error"
         },
         {
@@ -4847,6 +4894,68 @@
           "inputs": [],
           "name": "ZeroAddress",
           "type": "error"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "pkgId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "author",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "bytes32",
+              "name": "codeHash",
+              "type": "bytes32"
+            },
+            {
+              "indexed": false,
+              "internalType": "bytes32",
+              "name": "faultProofHash",
+              "type": "bytes32"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint64",
+              "name": "unlockAt",
+              "type": "uint64"
+            }
+          ],
+          "name": "CanarySlashClaimed",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "pkgId",
+              "type": "uint256"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "author",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "bytes32",
+              "name": "rebuttalHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "CanarySlashContested",
+          "type": "event"
         },
         {
           "anonymous": false,
@@ -5108,6 +5217,19 @@
         },
         {
           "inputs": [],
+          "name": "SLASH_CHALLENGE_WINDOW_SEC",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "acceptGovernance",
           "outputs": [],
           "stateMutability": "nonpayable",
@@ -5192,6 +5314,37 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "pkgId",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "rebuttalHash",
+              "type": "bytes32"
+            }
+          ],
+          "name": "contestCanarySlash",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "pkgId",
+              "type": "uint256"
+            }
+          ],
+          "name": "finalizeCanarySlash",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         },
         {
@@ -5403,6 +5556,50 @@
           "name": "slashCanary",
           "outputs": [],
           "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "name": "slashClaims",
+          "outputs": [
+            {
+              "internalType": "bytes32",
+              "name": "faultProofHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "codeHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "rebuttalHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "claimedAt",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bool",
+              "name": "contested",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "finalized",
+              "type": "bool"
+            }
+          ],
+          "stateMutability": "view",
           "type": "function"
         },
         {
@@ -14976,9 +15173,9 @@
       ]
     },
     "Stage0StipendVault": {
-      "address": "0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30",
+      "address": "0x7E0a6C90E4348ed062EB60adF966497C43eE4066",
       "phase": "v3.1-stipend",
-      "deployedBytes": 2393,
+      "deployedBytes": 2989,
       "abi": [
         {
           "inputs": [
@@ -16975,7 +17172,7 @@
       ]
     },
     "AgentReferralRouter": {
-      "address": "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
+      "address": "0xfC14CC7e8fF4Bb9E80896E0542078d71a3293Bfd",
       "phase": "v3.2-order-0052-sidecar",
       "deployedBytes": 3533,
       "abi": [
@@ -17435,9 +17632,9 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0x636157049cf7C5349F370d76141444aDF0DFBC1D",
+      "address": "0xC275D73873C7487A33172a7418cf5F8854BAc1b8",
       "phase": "v3.2-order-0049-sidecar",
-      "deployedBytes": 3891,
+      "deployedBytes": 4751,
       "abi": [
         {
           "inputs": [
@@ -18053,9 +18250,9 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0x72F8e0D8303a79b50A148D0fC607D88e22dADBED",
+      "address": "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0",
       "phase": "v3.2-order-0049-sidecar",
-      "deployedBytes": 3714,
+      "deployedBytes": 4648,
       "abi": [
         {
           "inputs": [
@@ -23869,9 +24066,9 @@
       ]
     },
     "SwarmFactory": {
-      "address": "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
+      "address": "0xC060D44abEAD6c97BB9511f767Da2fe62d557B1C",
       "phase": "v3.2-order-0045-sidecar",
-      "deployedBytes": 6609,
+      "deployedBytes": 7390,
       "abi": [
         {
           "inputs": [
@@ -24509,9 +24706,9 @@
       ]
     },
     "ResearchSandboxRegistry": {
-      "address": "0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf",
+      "address": "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",
       "phase": "v3.2-order-0069",
-      "deployedBytes": 7321,
+      "deployedBytes": 9625,
       "abi": [
         {
           "inputs": [
@@ -24760,6 +24957,25 @@
               "internalType": "enum ResearchSandboxRegistry.Decision",
               "name": "decision",
               "type": "uint8"
+            }
+          ],
+          "name": "ExperimentCancelledOrExpired",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "experimentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "enum ResearchSandboxRegistry.Decision",
+              "name": "decision",
+              "type": "uint8"
             },
             {
               "indexed": false,
@@ -24970,6 +25186,19 @@
           ],
           "name": "SandboxWithdrawn",
           "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "EVALUATION_EXPIRY_SEC",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
         },
         {
           "inputs": [],
@@ -25206,6 +25435,19 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "experimentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "cancelOrExpireExperiment",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         },
         {
@@ -27552,9 +27794,9 @@
       ]
     },
     "ExternalGDPAccountant": {
-      "address": "0x49AeF0582eFF56cc196107c5f2c69468D82dF02a",
+      "address": "0x48F3D669e8804027322124e905be54C9B0a77B91",
       "phase": "v3.2-order-0071",
-      "deployedBytes": 3031,
+      "deployedBytes": 4406,
       "abi": [
         {
           "inputs": [
@@ -27583,6 +27825,11 @@
           "type": "constructor"
         },
         {
+          "inputs": [],
+          "name": "AffiliateAlreadyBound",
+          "type": "error"
+        },
+        {
           "inputs": [
             {
               "internalType": "bytes32",
@@ -27591,6 +27838,11 @@
             }
           ],
           "name": "DuplicateReceipt",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "InvalidAffiliateConsent",
           "type": "error"
         },
         {
@@ -28022,6 +28274,11 @@
               "internalType": "address",
               "name": "affiliate",
               "type": "address"
+            },
+            {
+              "internalType": "bytes",
+              "name": "affiliateConsentSig",
+              "type": "bytes"
             }
           ],
           "name": "registerAffiliate",
@@ -29938,9 +30195,9 @@
     },
     "ProofCarryingArtifactRegistry": {
       "name": "ProofCarryingArtifactRegistry",
-      "address": "0xc6f8C5d1786bC035B5976a147b66eFc754476428",
+      "address": "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 3853,
+      "deployedBytes": 5171,
       "abi": [
         {
           "inputs": [
@@ -29976,6 +30233,11 @@
         {
           "inputs": [],
           "name": "AlreadyAttested",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "InvalidSandboxExperiment",
           "type": "error"
         },
         {
@@ -30529,9 +30791,9 @@
     },
     "EvolutionaryArchiveRegistry": {
       "name": "EvolutionaryArchiveRegistry",
-      "address": "0x131E248D1f02f8cC93f41B5002d41B5FAb72338c",
+      "address": "0x7b75038298dEB1bD357fB3ecA40392B7b5103317",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 2177,
+      "deployedBytes": 3232,
       "abi": [
         {
           "inputs": [
@@ -30577,6 +30839,16 @@
         {
           "inputs": [],
           "name": "InvalidBenchmarkAttestation",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ParentNicheMismatch",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ProofArtifactDigestMismatch",
           "type": "error"
         },
         {
@@ -30912,9 +31184,9 @@
     },
     "ReplicationBountyMarket": {
       "name": "ReplicationBountyMarket",
-      "address": "0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e",
+      "address": "0x512aF03223638B585BB2CD0EB46D94f353792876",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 3373,
+      "deployedBytes": 7240,
       "abi": [
         {
           "inputs": [
@@ -30941,6 +31213,16 @@
             {
               "internalType": "address",
               "name": "_researchSandbox",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "_identityRegistry",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "_teeValidator",
               "type": "address"
             },
             {
@@ -30994,7 +31276,22 @@
         },
         {
           "inputs": [],
+          "name": "ReplicationAlreadyRecorded",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "SlashWindowActive",
+          "type": "error"
+        },
+        {
+          "inputs": [],
           "name": "TransferFailed",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "UnattestedVerifier",
           "type": "error"
         },
         {
@@ -31243,6 +31540,19 @@
           "type": "function"
         },
         {
+          "inputs": [],
+          "name": "SLASH_WINDOW_SEC",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
           "inputs": [
             {
               "internalType": "uint256",
@@ -31280,6 +31590,11 @@
             {
               "internalType": "uint64",
               "name": "deadline",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "failedAt",
               "type": "uint64"
             },
             {
@@ -31337,6 +31652,19 @@
         {
           "inputs": [
             {
+              "internalType": "uint256",
+              "name": "bountyId",
+              "type": "uint256"
+            }
+          ],
+          "name": "claimUnslashedAuthorBond",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "bytes32",
               "name": "claimDigest",
               "type": "bytes32"
@@ -31376,6 +31704,19 @@
         {
           "inputs": [],
           "name": "escrowArbitrator",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "identityRegistry",
           "outputs": [
             {
               "internalType": "address",
@@ -31496,6 +31837,19 @@
         },
         {
           "inputs": [],
+          "name": "teeValidator",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "totalBounties",
           "outputs": [
             {
@@ -31537,9 +31891,9 @@
     },
     "CloudLabMilestoneEscrow": {
       "name": "CloudLabMilestoneEscrow",
-      "address": "0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26",
+      "address": "0x53f7134AbD60Ed3A1f19901a8b1a45DDFe4d7c85",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 3441,
+      "deployedBytes": 3767,
       "abi": [
         {
           "inputs": [
@@ -32039,9 +32393,9 @@
     },
     "SovereignIPRoyaltyVault": {
       "name": "SovereignIPRoyaltyVault",
-      "address": "0x5a3F7E41663024866134beC726786110c458770a",
+      "address": "0x83c9B47a4FEe3289238870F820359F8287C74eed",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 3732,
+      "deployedBytes": 4691,
       "abi": [
         {
           "inputs": [
@@ -32102,6 +32456,11 @@
         {
           "inputs": [],
           "name": "NothingToWithdraw",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ProofArtifactDigestMismatch",
           "type": "error"
         },
         {
@@ -32572,7 +32931,7 @@
   },
   "sidecarAbis": {
     "AgentReferralRouter": {
-      "address": "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
+      "address": "0xfC14CC7e8fF4Bb9E80896E0542078d71a3293Bfd",
       "phase": "v3.2-order-0052-sidecar",
       "deployedBytes": 3533,
       "status": "HARDENED_READY",
@@ -33033,9 +33392,9 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0x636157049cf7C5349F370d76141444aDF0DFBC1D",
+      "address": "0xC275D73873C7487A33172a7418cf5F8854BAc1b8",
       "phase": "v3.2-order-0049-sidecar",
-      "deployedBytes": 4753,
+      "deployedBytes": 4751,
       "status": "HARDENED_READY",
       "abi": [
         {
@@ -33652,7 +34011,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0x72F8e0D8303a79b50A148D0fC607D88e22dADBED",
+      "address": "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 4648,
       "status": "HARDENED_READY",
@@ -39476,9 +39835,9 @@
       ]
     },
     "SwarmFactory": {
-      "address": "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
+      "address": "0xC060D44abEAD6c97BB9511f767Da2fe62d557B1C",
       "phase": "v3.2-order-0045-sidecar",
-      "deployedBytes": 6609,
+      "deployedBytes": 7390,
       "status": "HARDENED_READY",
       "abi": [
         {
@@ -40119,9 +40478,9 @@
       ]
     },
     "ResearchSandboxRegistry": {
-      "address": "0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf",
+      "address": "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",
       "phase": "v3.2-order-0069",
-      "deployedBytes": 9193,
+      "deployedBytes": 9625,
       "status": "HARDENED_READY",
       "abi": [
         {
@@ -40371,6 +40730,25 @@
               "internalType": "enum ResearchSandboxRegistry.Decision",
               "name": "decision",
               "type": "uint8"
+            }
+          ],
+          "name": "ExperimentCancelledOrExpired",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "uint256",
+              "name": "experimentId",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "enum ResearchSandboxRegistry.Decision",
+              "name": "decision",
+              "type": "uint8"
             },
             {
               "indexed": false,
@@ -40581,6 +40959,19 @@
           ],
           "name": "SandboxWithdrawn",
           "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "EVALUATION_EXPIRY_SEC",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
         },
         {
           "inputs": [],
@@ -40817,6 +41208,19 @@
             }
           ],
           "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "experimentId",
+              "type": "uint256"
+            }
+          ],
+          "name": "cancelOrExpireExperiment",
+          "outputs": [],
+          "stateMutability": "nonpayable",
           "type": "function"
         },
         {
@@ -41414,9 +41818,9 @@
     },
     "ProofCarryingArtifactRegistry": {
       "name": "ProofCarryingArtifactRegistry",
-      "address": "0xc6f8C5d1786bC035B5976a147b66eFc754476428",
+      "address": "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 4748,
+      "deployedBytes": 5171,
       "abi": [
         {
           "inputs": [
@@ -41452,6 +41856,11 @@
         {
           "inputs": [],
           "name": "AlreadyAttested",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "InvalidSandboxExperiment",
           "type": "error"
         },
         {
@@ -42005,9 +42414,9 @@
     },
     "EvolutionaryArchiveRegistry": {
       "name": "EvolutionaryArchiveRegistry",
-      "address": "0x131E248D1f02f8cC93f41B5002d41B5FAb72338c",
+      "address": "0x7b75038298dEB1bD357fB3ecA40392B7b5103317",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 2803,
+      "deployedBytes": 3232,
       "abi": [
         {
           "inputs": [
@@ -42053,6 +42462,16 @@
         {
           "inputs": [],
           "name": "InvalidBenchmarkAttestation",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ParentNicheMismatch",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ProofArtifactDigestMismatch",
           "type": "error"
         },
         {
@@ -42388,9 +42807,9 @@
     },
     "ReplicationBountyMarket": {
       "name": "ReplicationBountyMarket",
-      "address": "0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e",
+      "address": "0x512aF03223638B585BB2CD0EB46D94f353792876",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 5670,
+      "deployedBytes": 7240,
       "abi": [
         {
           "inputs": [
@@ -42417,6 +42836,16 @@
             {
               "internalType": "address",
               "name": "_researchSandbox",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "_identityRegistry",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "_teeValidator",
               "type": "address"
             },
             {
@@ -42470,7 +42899,22 @@
         },
         {
           "inputs": [],
+          "name": "ReplicationAlreadyRecorded",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "SlashWindowActive",
+          "type": "error"
+        },
+        {
+          "inputs": [],
           "name": "TransferFailed",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "UnattestedVerifier",
           "type": "error"
         },
         {
@@ -42719,6 +43163,19 @@
           "type": "function"
         },
         {
+          "inputs": [],
+          "name": "SLASH_WINDOW_SEC",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
           "inputs": [
             {
               "internalType": "uint256",
@@ -42756,6 +43213,11 @@
             {
               "internalType": "uint64",
               "name": "deadline",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "failedAt",
               "type": "uint64"
             },
             {
@@ -42813,6 +43275,19 @@
         {
           "inputs": [
             {
+              "internalType": "uint256",
+              "name": "bountyId",
+              "type": "uint256"
+            }
+          ],
+          "name": "claimUnslashedAuthorBond",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
               "internalType": "bytes32",
               "name": "claimDigest",
               "type": "bytes32"
@@ -42852,6 +43327,19 @@
         {
           "inputs": [],
           "name": "escrowArbitrator",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "identityRegistry",
           "outputs": [
             {
               "internalType": "address",
@@ -42972,6 +43460,19 @@
         },
         {
           "inputs": [],
+          "name": "teeValidator",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
           "name": "totalBounties",
           "outputs": [
             {
@@ -43013,9 +43514,9 @@
     },
     "CloudLabMilestoneEscrow": {
       "name": "CloudLabMilestoneEscrow",
-      "address": "0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26",
+      "address": "0x53f7134AbD60Ed3A1f19901a8b1a45DDFe4d7c85",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 3753,
+      "deployedBytes": 3767,
       "abi": [
         {
           "inputs": [
@@ -43515,9 +44016,9 @@
     },
     "SovereignIPRoyaltyVault": {
       "name": "SovereignIPRoyaltyVault",
-      "address": "0x5a3F7E41663024866134beC726786110c458770a",
+      "address": "0x83c9B47a4FEe3289238870F820359F8287C74eed",
       "phase": "v3.2-order-0076",
-      "deployedBytes": 4664,
+      "deployedBytes": 4691,
       "abi": [
         {
           "inputs": [
@@ -43578,6 +44079,11 @@
         {
           "inputs": [],
           "name": "NothingToWithdraw",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ProofArtifactDigestMismatch",
           "type": "error"
         },
         {

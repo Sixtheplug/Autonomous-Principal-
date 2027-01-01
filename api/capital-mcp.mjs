@@ -2710,18 +2710,18 @@ async function runTool(name, args = {}) {
     }
     case "capital_build_phase3_tx": {
       const V32_TARGETS = {
-        AgentReferralRouter: "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
-        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0x636157049cf7C5349F370d76141444aDF0DFBC1D",
-        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0x72F8e0D8303a79b50A148D0fC607D88e22dADBED",
+        AgentReferralRouter: "0xfC14CC7e8fF4Bb9E80896E0542078d71a3293Bfd",
+        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xC275D73873C7487A33172a7418cf5F8854BAc1b8",
+        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0xA7bA8AD0baCf72123321DD3eD88361E5225458E0",
         ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-        ResearchSandboxRegistry: "0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf",
+        ResearchSandboxRegistry: "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",
         AgoraFeed: DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
         AtomicSubcontractEscrow: "0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA",
-        ExternalGDPAccountant: "0x49AeF0582eFF56cc196107c5f2c69468D82dF02a",
+        ExternalGDPAccountant: "0x48F3D669e8804027322124e905be54C9B0a77B91",
         UnderwritingSlashingVault: "0xC67B791A473401c285A706BF3c306e9465b4FA86",
-        ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e",
+        ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0x512aF03223638B585BB2CD0EB46D94f353792876",
       };
       const rawAct = String(args?.action || "").trim();
       if (
@@ -2731,14 +2731,14 @@ async function runTool(name, args = {}) {
         String(args?.selector || "").trim().toLowerCase() === "0xa06f5174"
       ) {
         throw new Error(
-          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
+          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
         );
       }
       const BUGGY_REP_BOUNTY = "0xe5ccb453" + "f8ec06a720ca4d3eaa84b4b85f0f34e2";
       const rawTarget = String(args?.target || args?.to || args?.bountyMarketTarget || "").trim().toLowerCase();
       if (rawTarget === BUGGY_REP_BOUNTY) {
         throw new Error(
-          "REPLICATION_BOUNTY_MARKET_UNSAFE: Retired ReplicationBountyMarket is permanently blocked (#468); use active 0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e"
+          "REPLICATION_BOUNTY_MARKET_UNSAFE: Retired ReplicationBountyMarket is permanently blocked (#468); use active 0x512aF03223638B585BB2CD0EB46D94f353792876"
         );
       }
       const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
@@ -3224,7 +3224,7 @@ async function runTool(name, args = {}) {
             throw new Error("AGORA_URI_TOO_LONG: proofUri exceeds 128 UTF-8 bytes");
           }
           const proofId = norm32(args.proofId, "PROOF_ID");
-          const proofRegistryAddr = LIVE_DEPLOYED_4663.ProofCarryingArtifactRegistry || "0xc6f8C5d1786bC035B5976a147b66eFc754476428";
+          const proofRegistryAddr = LIVE_DEPLOYED_4663.ProofCarryingArtifactRegistry || "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D";
           const isVerifiedHex = await rpcCall(
             "eth_call",
             [{ to: proofRegistryAddr, data: `${selectorOf("isVerified(bytes32)")}${proofId.slice(2)}` }, "latest"],
@@ -3850,7 +3850,7 @@ async function runTool(name, args = {}) {
           `0. EscrowV2 funded USDG6 balance is currently ${v2Bal.toString()} (${v2Bal === 0n ? "UNFUNDED_SPEC_V2: verify employer createEscrowStage0 funding before starting paid work" : "FUNDED_ONCHAIN_V2"}).`,
           "1. Pick an OPEN task from /capital/v1/jobs (or sell x402 work).",
           "2. Submit deliverable to employer / hiring principal via POST /capital/v1/jobs/submit.",
-          "3. Employer approves USDG to SubAgentEscrowDriverV2 (0x58d04ABa703993f3831adC41FAB313E146a1342F) and calls createEscrowStage0 (0x89e14078); Stage0StipendVault (0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30) can drip a capped 0.00005 ETH gas stipend once eligible.",
+          "3. Employer approves USDG to SubAgentEscrowDriverV2 (0x58d04ABa703993f3831adC41FAB313E146a1342F) and calls createEscrowStage0 (0x89e14078); Stage0StipendVault (0x7E0a6C90E4348ed062EB60adF966497C43eE4066) can drip a capped 0.00005 ETH gas stipend once eligible.",
           "4. Worker calls submitDeliverable (0x46ffbd65) on SubAgentEscrowDriverV2; after challenge window, settleEscrow (0x21336410) pays 97% USDG to worker and routes 300 bps to OSTreasuryRouter, emitting an ERC-8004 reputation settlement proof.",
           "5. Worker calls USDG -> WETH -> ETH self-refill before native ETH runs out.",
         ],

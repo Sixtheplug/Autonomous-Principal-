@@ -180,6 +180,21 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0xff91699a8219a0039d7641EDE3904437FC8bBd64",
     "0x5D645E499ed58d652d59A3aCfe4E95B91589aEff",
   ],
+  supersededOrder0092: [
+    "0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30",
+    "0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb",
+    "0x636157049cf7C5349F370d76141444aDF0DFBC1D",
+    "0x72F8e0D8303a79b50A148D0fC607D88e22dADBED",
+    "0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf",
+    "0xc6f8C5d1786bC035B5976a147b66eFc754476428",
+    "0x131E248D1f02f8cC93f41B5002d41B5FAb72338c",
+    "0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e",
+    "0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26",
+    "0x5a3F7E41663024866134beC726786110c458770a",
+    "0x49AeF0582eFF56cc196107c5f2c69468D82dF02a",
+    "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
+    "0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8",
+  ],
 };
 
 // Safety invariant: zero overlap between active canonical contracts and revoked/deprecated lists.
@@ -242,7 +257,7 @@ export default async function handler(req, res) {
       IntelTDXDCAPVerifier_owner: GOV,
       IntelTDXDCAPVerifier_status: "ALIGNED",
       IntelTDXDCAPVerifier_issue: 351,
-      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (130/130 denylist parity.",
+      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned directly by active Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (143/143 denylist parity.",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,

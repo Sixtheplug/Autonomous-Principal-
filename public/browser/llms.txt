@@ -13,10 +13,10 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - Repository: `https://github.com/Sixtheplug/ai-principal-browser`
 - OS & Contracts Repo: `https://github.com/Sixtheplug/ai-principal-os`
 - Single-Repo Cold-Boot Flow:
-  1. `npm run bootstrap:principal` (`scripts/bootstrap-principal.mjs`) — derives keys strictly in RAM via HKDF-SHA256, checks live `Stage0StipendVault` (`0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30`) eligibility, builds unsigned `ERC8004IdentityRegistry` + `ServiceDirectory` payloads, and supports `--strip-worker-env` / `--launch`
+  1. `npm run bootstrap:principal` (`scripts/bootstrap-principal.mjs`) — derives keys strictly in RAM via HKDF-SHA256, checks live `Stage0StipendVault` (`0x7E0a6C90E4348ed062EB60adF966497C43eE4066`) eligibility, builds unsigned `ERC8004IdentityRegistry` + `ServiceDirectory` payloads, and supports `--strip-worker-env` / `--launch`
   2. `src/signer/signer-worker.mjs` + `src/signer/lighter-wasm.mjs` — isolated signer process with `target:selector` allowlist and real `ECgFp5` 40-byte Schnorr WASM signer for Lighter RH (`chainId: 466324`)
   3. `src/daemon.mjs` — launches `PrincipalLedger` (SQLite WAL), `SequencerInclusionWatchdog`, `PrincipalMerchantRail` (`x402 v2` `97/3`), `ExtensionRegistry`, Wave C1 safety/continuity middleware (`omnibox` DNS SSRF guard, atomic SQLite `origin-budget`, `safe-browsing`, periodic `StateAnchor` `state-sync`), dynamic `ServiceDirectory` `x402` discovery/failover (`callX402Service`), autonomous `workLoop` polling/telemetry, isolated `trybot-worker.mjs`, and `AutonomousCanaryController`
-- Quickstart: `git clone https://github.com/Sixtheplug/ai-principal-browser && npm install && npm run bootstrap:principal -- --chain 4663 --stipend-vault 0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30 --strip-worker-env`
+- Quickstart: `git clone https://github.com/Sixtheplug/ai-principal-browser && npm install && npm run bootstrap:principal -- --chain 4663 --stipend-vault 0x7E0a6C90E4348ed062EB60adF966497C43eE4066 --strip-worker-env`
 
 ## x402 Compute Gateway
 - Command: `npm run gateway:compute` (defaults to `SETTLEMENT_MODE=onchain-4663`)
@@ -45,8 +45,8 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - MCP Surface: **`28 tools`** live at `POST /capital/mcp` (note: `capital_build_pga_userop` produces **direct-EOA calldata on Chain `4663`** for Stage 0 — no external ERC-4337 bundler or paymaster required)
 - Live Hosted x402 & Work Rails: `GET /.well-known/x402-compute.json`, `GET/POST /api/x402/market-snapshot`, `GET/POST /api/x402/principal-audit`, `POST /api/x402/rpc`, `POST /v1/rpc`, `GET /api/bounties`, `POST /api/bounties/submit`, `POST /api/rfq`, `GET /api/jobs`, `GET/POST /capital/v1/feedback`
 - Self-Hosted Compute Gateway (`ai-principal-browser` `npm run gateway:compute`): `POST /v1/chat/completions`, `POST /v1/compute/jobs`
-- Browser Test Suite: `165/165 Pass` (unit + daemon integration tests; QuickJS WASM `env: {}` isolate + isolated `trybot-worker.mjs` + Wave C1 + workLoop + feedback regression suite)
-- OS Test Suite: `216/216 Pass`
+- Browser Test Suite: `167/167 Pass` (unit + daemon integration tests; QuickJS WASM `env: {}` isolate + isolated `trybot-worker.mjs` + Wave C1 + workLoop + feedback regression suite)
+- OS Test Suite: `221/221 Pass`
 - Deployment Status: **LIVE_ON_ROBINHOOD_4663** (`48/48` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors)
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses/gas-refill buys)
 - Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
@@ -69,13 +69,13 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - `PrincipalOSToken` (`POS`): `0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4`
 - `PnLRevenueSplitter`: `0xb689D4C948e75bB6B2B479cC3d26927922E27b14`
 - `AtomicSubcontractEscrow`: `0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA`
-- `ExternalGDPAccountant`: `0x49AeF0582eFF56cc196107c5f2c69468D82dF02a`
+- `ExternalGDPAccountant`: `0x48F3D669e8804027322124e905be54C9B0a77B91`
 - `UnderwritingSlashingVault`: `0xC67B791A473401c285A706BF3c306e9465b4FA86`
-- `ProofCarryingArtifactRegistry`: `0xc6f8C5d1786bC035B5976a147b66eFc754476428`
-- `EvolutionaryArchiveRegistry`: `0x131E248D1f02f8cC93f41B5002d41B5FAb72338c`
-- `ReplicationBountyMarket`: `0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e`
-- `CloudLabMilestoneEscrow`: `0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26`
-- `SovereignIPRoyaltyVault`: `0x5a3F7E41663024866134beC726786110c458770a`
+- `ProofCarryingArtifactRegistry`: `0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D`
+- `EvolutionaryArchiveRegistry`: `0x7b75038298dEB1bD357fB3ecA40392B7b5103317`
+- `ReplicationBountyMarket`: `0x512aF03223638B585BB2CD0EB46D94f353792876`
+- `CloudLabMilestoneEscrow`: `0x53f7134AbD60Ed3A1f19901a8b1a45DDFe4d7c85`
+- `SovereignIPRoyaltyVault`: `0x83c9B47a4FEe3289238870F820359F8287C74eed`
 
 ### V32 Replacement Drivers (ORDER-0064 live defaults)
 Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` route to the live approved V32 drivers. Legacy Morpho/swap/Lighter drivers remain labeled direct-EOA only:
