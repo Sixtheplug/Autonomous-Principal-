@@ -175,7 +175,7 @@ export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
   oversightBatch: "ORDER-0098",
   liveStateExposure: "TRACK_C_CLONE_MIGRATION_PENDING",
   liveStateNote:
-    "Track A & Track B hardened contracts are live via ORDER-0086/0096, and Track C PrincipalRiskKernelV321 (0x80976c5F662559CB4FeB76bBb726e0C3f9A95070) + PrincipalAccountFactoryV32 (0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24) are live via ORDER-0090 (#528 and #390 resolved). Pending ORDER-0098: #696 (ExternalGDPAccountant 0x8A39...B47A & UnderwritingSlashingVault 0x6014...2C7E point identityRegistry() at staged v3.3 0xe095...3F86 until Principals #1-#10 migrate), #666 (EscrowArbitrator single-juror quorum), #669/#667 (DriverPackageStore constructor payment config & contested canary slash lock), #668 (SwarmTreasury active-member quorum), #670 (Stage0StipendVault currently holds 0 ETH), and #563/#398 (immutable Clones #1-#3 migration).",
+    "Track A & Track B hardened contracts are live via ORDER-0086/0096, and Track C PrincipalRiskKernelV321 (0x80976c5F662559CB4FeB76bBb726e0C3f9A95070) + PrincipalAccountFactoryV32 (0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a) are live via ORDER-0090 (#528 and #390 resolved). Pending ORDER-0098: #696 (ExternalGDPAccountant 0x8A39...B47A & UnderwritingSlashingVault 0x6014...2C7E point identityRegistry() at staged v3.3 0xe095...3F86 until Principals #1-#10 migrate), #666 (EscrowArbitrator single-juror quorum), #669/#667 (DriverPackageStore constructor payment config & contested canary slash lock), #668 (SwarmTreasury active-member quorum), #670 (Stage0StipendVault currently holds 0 ETH), and #563/#398 (immutable Clones #1-#3 migration).",
   revokedPointerCutovers: [],
   pendingSecurityIssues: [563, 398, 696, 666, 669, 667, 668, 670],
 });

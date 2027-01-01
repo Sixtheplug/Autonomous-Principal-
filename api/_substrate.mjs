@@ -229,7 +229,7 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
       singlePointsOfFailure: [
         "Single Vercel production alias (www.autonomousprincipal.com) for hosted discovery; mitigate via static hash-pinned substrate.json export (#447).",
         "Single canonical Chain 4663 RPC (rpc.mainnet.chain.robinhood.com) unless secondary read-RPC endpoints are configured in browser failover (#445).",
-        "PrincipalEvolutionGovernor (0xF5cF34DeE6555606d33133859Dd21508FCEE016b) v3.3 Milestone 1 live (quorumWeight=1, #395/#620/#628/#662).",
+        "PrincipalEvolutionGovernor (0xFa91455F92C740c35A45efA7506C29b37E67BFa1) v3.3 Milestone 1 live (quorumWeight=1, #395/#620/#628/#662).",
       ],
     },
     contracts,
