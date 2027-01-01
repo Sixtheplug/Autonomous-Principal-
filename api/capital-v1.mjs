@@ -401,7 +401,7 @@ export default async function handler(req, res) {
           });
         }
         if (!globalThis.__principalRegIndex || Date.now() > globalThis.__principalRegIndex.expiresAt) {
-          const nextIdHex = await rpcWithRetry("eth_call", [{ to: idRegAddr, data: "0x75794a3c" }, "latest"], 1);
+          const nextIdHex = await rpcWithRetry("eth_call", [{ to: idRegAddr, data: "0x30efc498" }, "latest"], 1);
           const maxId = nextIdHex && nextIdHex !== "0x" ? Math.min(Number(BigInt(nextIdHex)) - 1, 128) : 16;
           const records = (await Promise.all(Array.from({ length: Math.max(0, maxId) }, (_, i) => fetchPrincipalRecord(i + 1)))).filter(Boolean);
           if (records.length > 0) {

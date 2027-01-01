@@ -92,7 +92,7 @@ export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
   const teeAddr = DEPLOYED_4663.TEEAttestationValidator.address;
   let agentIds = [1, 2, 3];
   try {
-    const [nextRes] = await batchRpc([{ method: "eth_call", params: [{ to: idRegAddr, data: "0x75794a3c" }, "latest"] }]);
+    const [nextRes] = await batchRpc([{ method: "eth_call", params: [{ to: idRegAddr, data: "0x30efc498" }, "latest"] }]);
     const okNext = nextRes && (typeof nextRes === "string" ? nextRes : nextRes.ok ? nextRes.result : null);
     if (okNext && /^0x[0-9a-fA-F]+$/.test(okNext) && okNext !== "0x") {
       const maxId = Math.min(Number(BigInt(okNext)) - 1, 128);

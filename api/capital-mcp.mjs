@@ -3649,7 +3649,7 @@ async function runTool(name, args = {}) {
       const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
       const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227";
       const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
-      const nextIdHex = await rpcCall("eth_call", [{ to: idAddr, data: "0x75794a3c" }, "latest"], 699).catch(() => "0x");
+      const nextIdHex = await rpcCall("eth_call", [{ to: idAddr, data: "0x30efc498" }, "latest"], 699).catch(() => "0x");
       const totalCount = nextIdHex && nextIdHex !== "0x" ? Math.max(0, Number(BigInt(nextIdHex)) - 1) : 10;
       const parsedCursor = args.cursor !== undefined && args.cursor !== null ? Number(args.cursor) : null;
       const parsedFrom = args.fromAgentId !== undefined && args.fromAgentId !== null ? Number(args.fromAgentId) : null;
