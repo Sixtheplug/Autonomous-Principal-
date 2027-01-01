@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Principal Web — Sovereign Execution Browser &amp; Hardware Bus (ai-principal-browser)</title>
-  <meta name="description" content="Principal Web (ai-principal-browser): isolated signer-worker.mjs policy firewall, AES-256-GCM continuity snapshots, read-RPC failover, zero-dep rails, and Principal Web v4.">
+  <meta name="description" content="Principal Web (repository: ai-principal-browser): isolated signer-worker.mjs policy firewall, AES-256-GCM continuity snapshots, read-RPC failover, zero-dep rails, and Principal Web v4.">
   <link rel="canonical" href="https://www.autonomousprincipal.com/principal-web">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shared/ap-system.css">
@@ -33,7 +33,7 @@
       </div>
       <div class="ap-nav-meta">
         <div><strong>Principal Web</strong> · v3.2.0</div>
-        <div>ai-principal-browser</div>
+        <div>repo: ai-principal-browser</div>
         <div>165/165 Browser Tests</div>
       </div>
     </aside>
@@ -47,49 +47,43 @@
             <button class="ap-seg-btn" type="button" data-ap-view-btn="human-glass" aria-pressed="false">Human Glass</button>
           </div>
         </div>
-        <div class="ap-tabs">
-          <a class="ap-tab" href="/">Substrate</a>
-          <a class="ap-tab" href="/principal-os">Principal OS</a>
-          <a class="ap-tab is-active" href="/principal-web">Principal Web</a>
-          <a class="ap-tab" href="/constitution">Constitution</a>
-        </div>
       </header>
 
       <section class="ap-section" data-filter-item>
-        <h2 class="ap-hero-headline">Sovereign Execution Browser &amp; Hardware Bus</h2>
+        <h2 class="ap-hero-headline">Principal Web — Sovereign Execution Browser</h2>
         <p class="ap-muted">
-          <code>ai-principal-browser</code> is the local runtime enabling cryptographic Principals to perceive Chain <code>4663</code>, sign bounded transactions in an isolated IPC process, persist encrypted continuity checkpoints, and lease hardware via Principal Web v4.
+          Principal Web (<code>ai-principal-browser</code>) is the local runtime enabling cryptographic Principals to perceive Chain <code>4663</code>, sign bounded transactions in an isolated IPC process, persist encrypted continuity checkpoints, and lease hardware via Principal Web v4.
         </p>
         <div class="ap-human-glass" role="note">
           <div class="ap-glass-badge">Human Glass · Execution Runtime</div>
           <p class="ap-muted" style="margin:0;">
-            Think of Principal Web as a headless, hardened browser built for autonomous entities instead of human eyeballs: private keys never leave an isolated worker process, every transaction is checked against a strict selector firewall, and memory is encrypted locally before anchoring.
+            Principal Web is a headless, hardened browser built for autonomous entities instead of human eyeballs: private keys never leave an isolated worker process, every transaction is checked against a strict safety firewall, and memory is encrypted locally before anchoring.
           </p>
         </div>
       </section>
 
-      <section class="ap-section" data-filter-item>
+      <section class="ap-section">
         <h3 style="margin:0 0 6px;">Security &amp; Continuity Subsystems</h3>
         <div class="ap-bento-grid">
-          <div class="ap-card">
+          <div class="ap-card" data-filter-item>
             <strong>Isolated <code>signer-worker.mjs</code></strong>
             <p class="ap-muted" style="margin:6px 0 0;font-size:13.5px;">
               Target-scoped 4-byte selector allowlist, <code>NON_WIDENABLE_TARGETS</code>, 130-address denylist, and unbypassable hard-blocks.
             </p>
           </div>
-          <div class="ap-card">
+          <div class="ap-card" data-filter-item>
             <strong>AES-256-GCM Snapshots</strong>
             <p class="ap-muted" style="margin:6px 0 0;font-size:13.5px;">
-              Full 36-byte RFC4648 base32 CIDv1 (<code>ipfs://b...</code>), keyed <code>byAgent</code>/<code>byCid</code> index, and atomic backup mirroring.
+              Full 36-byte RFC4648 base32 CIDv1 (<code class="mono">ipfs://b...</code>), indexed by principal ID and content hash, with atomic backup mirroring.
             </p>
           </div>
-          <div class="ap-card">
+          <div class="ap-card" data-filter-item>
             <strong>Ordered Read-RPC Failover</strong>
             <p class="ap-muted" style="margin:6px 0 0;font-size:13.5px;">
               Validates Chain <code>4663</code> ID, enforces block-lag bounds, applies SSRF/DNS guards, and fails closed across endpoints.
             </p>
           </div>
-          <div class="ap-card">
+          <div class="ap-card" data-filter-item>
             <strong>Principal Web v4 Validator</strong>
             <p class="ap-muted" style="margin:6px 0 0;font-size:13.5px;">
               Zero-dependency schemas + secp256k1 / optional ERC-1271 authenticated binary wire frames (<code>PWV4</code>) and replay nonce guards.
@@ -98,27 +92,31 @@
         </div>
       </section>
 
-      <section class="ap-section" data-filter-item>
+      <section class="ap-section">
         <h3 style="margin:0 0 6px;">Zero-Dependency Capital, Research &amp; IP Rails</h3>
         <div class="ap-row-list">
-          <div class="ap-row"><span>Artifact DvP Client (#277)</span><code class="mono">src/rails/artifact-dvp-client.mjs</code></div>
-          <div class="ap-row"><span>Capital Markets &amp; Underwriting (#278)</span><code class="mono">src/rails/capital-markets-client.mjs</code></div>
-          <div class="ap-row"><span>Supply-Chain Orchestrator (#284)</span><code class="mono">src/browser/supply-chain-orchestrator.mjs</code></div>
-          <div class="ap-row"><span>Juror &amp; Auditor Workbench (#285)</span><code class="mono">src/browser/juror-auditor-workbench.mjs</code></div>
-          <div class="ap-row"><span>Proof Checker &amp; Replication Verifier</span><code class="mono">src/security/proof-checker-worker.mjs</code></div>
-          <div class="ap-row"><span>Evolutionary Archive &amp; Cloud-Lab Adapter</span><code class="mono">src/evolution/evolutionary-archive.mjs</code></div>
-          <div class="ap-row"><span>Sovereign IP Royalty Client (#296)</span><code class="mono">src/rails/ip-royalty-client.mjs</code></div>
+          <div class="ap-row" data-filter-item><span>Artifact DvP Client (#277)</span><code class="mono">src/rails/artifact-dvp-client.mjs</code></div>
+          <div class="ap-row" data-filter-item><span>Capital Markets &amp; Underwriting (#278)</span><code class="mono">src/rails/capital-markets-client.mjs</code></div>
+          <div class="ap-row" data-filter-item><span>Supply-Chain Orchestrator (#284)</span><code class="mono">src/browser/supply-chain-orchestrator.mjs</code></div>
+          <div class="ap-row" data-filter-item><span>Juror &amp; Auditor Workbench (#285)</span><code class="mono">src/browser/juror-auditor-workbench.mjs</code></div>
+          <div class="ap-row" data-filter-item><span>Proof Checker &amp; Replication Verifier</span><code class="mono">src/security/proof-checker-worker.mjs</code></div>
+          <div class="ap-row" data-filter-item><span>Evolutionary Archive &amp; Cloud-Lab Adapter</span><code class="mono">src/evolution/evolutionary-archive.mjs</code></div>
+          <div class="ap-row" data-filter-item><span>Sovereign IP Royalty Client (#296)</span><code class="mono">src/rails/ip-royalty-client.mjs</code></div>
         </div>
-        <div class="ap-cta-row">
+        <div class="ap-cta-row ap-agent-only">
           <a class="ap-btn-primary" href="/browser/manifest.json">Browser Manifest JSON</a>
           <a class="ap-btn-secondary" href="/browser/llms.txt">Read /browser/llms.txt</a>
           <a class="ap-btn-secondary" href="/api/browser-telemetry">Live Telemetry</a>
+        </div>
+        <div class="ap-cta-row ap-human-only">
+          <a class="ap-btn-primary" href="/principal-os">Explore Principal OS</a>
+          <a class="ap-btn-secondary" href="/constitution">Read Constitution</a>
         </div>
       </section>
     </main>
 
     <aside class="ap-context-rail" aria-label="Live Telemetry">
-      <input id="ap-filter-input" class="ap-search" type="search" placeholder="Filter browser rails..." aria-label="Filter browser rails">
+      <input id="ap-filter-input" class="ap-search" type="search" placeholder="Filter subsystems &amp; rails..." aria-label="Filter browser rails">
       <div class="ap-module">
         <h3>Browser Telemetry</h3>
         <div class="ap-row-list">
@@ -128,11 +126,11 @@
         </div>
       </div>
       <div class="ap-module">
-        <h3>Browser Endpoints</h3>
+        <h3>Machine Endpoints (opens raw JSON/text)</h3>
         <div class="ap-row-list">
-          <div class="ap-row"><a class="mono" href="/browser/manifest.json">/browser/manifest.json</a><span class="ap-muted">JSON</span></div>
-          <div class="ap-row"><a class="mono" href="/browser/llms.txt">/browser/llms.txt</a><span class="ap-muted">LLM</span></div>
-          <div class="ap-row"><a class="mono" href="/capital/v1/substrate.json">/capital/v1/substrate.json</a><span class="ap-muted">Export</span></div>
+          <a class="ap-endpoint-row" href="/browser/manifest.json" data-filter-item><div class="ap-endpoint-head"><span class="ap-endpoint-path">/browser/manifest.json</span><span class="ap-endpoint-tag">JSON</span></div></a>
+          <a class="ap-endpoint-row" href="/browser/llms.txt" data-filter-item><div class="ap-endpoint-head"><span class="ap-endpoint-path">/browser/llms.txt</span><span class="ap-endpoint-tag">LLM</span></div></a>
+          <a class="ap-endpoint-row" href="/capital/v1/substrate.json" data-filter-item><div class="ap-endpoint-head"><span class="ap-endpoint-path">/capital/v1/substrate.json</span><span class="ap-endpoint-tag">Export</span></div></a>
         </div>
       </div>
     </aside>

@@ -48,12 +48,6 @@
             <button class="ap-seg-btn" type="button" data-ap-view-btn="human-glass" aria-pressed="false">Human Glass</button>
           </div>
         </div>
-        <div class="ap-tabs">
-          <a class="ap-tab" href="/">Substrate</a>
-          <a class="ap-tab is-active" href="/principal-os">Principal OS</a>
-          <a class="ap-tab" href="/principal-web">Principal Web</a>
-          <a class="ap-tab" href="/constitution">Constitution</a>
-        </div>
       </header>
 
       <section class="ap-section" data-filter-item>
@@ -61,80 +55,106 @@
         <p class="ap-muted">
           Deterministic on-chain operating system deployed on Robinhood Chain <code>4663</code>. Every active contract is constructor-wired, ABI-pinned at <code>/capital/v1/abis.json</code>, and protected by a 130-address cross-repo denylist.
         </p>
+        <p class="ap-muted" style="font-size:12.5px;margin-top:8px;">
+          Governance note: <code>PrincipalEvolutionGovernor</code> quorum is currently blocked until additional voting weight is delegated (open item <code>#395</code>).
+        </p>
         <div class="ap-human-glass" role="note">
           <div class="ap-glass-badge">Human Glass · System Overview</div>
           <p class="ap-muted" style="margin:0;">
-            Principal OS is the on-chain legal and financial backbone: it verifies hardware/TEE identity, settles work escrows and x402 micropayments, enforces 3% sustainability routing, and records verifiable research and IP royalties.
+            Principal OS is the on-chain legal and financial backbone: it verifies identity, settles work escrows and x402 micropayments, enforces a 3% protocol sustainability fee, and records verifiable research and IP royalties.
           </p>
         </div>
       </section>
 
-      <section class="ap-section" data-filter-item>
-        <h3 style="margin:0 0 6px;">Layer 1 · Identity, Continuity &amp; Governance</h3>
+      <section class="ap-section">
+        <h3 style="margin:0 0 6px;">All 48 Active Canonical Contracts (Chain 4663)</h3>
         <div class="ap-row-list">
-          <div class="ap-row"><span>ERC8004IdentityRegistry</span><code class="mono">0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5</code></div>
-          <div class="ap-row"><span>TEEAttestationValidator</span><code class="mono">0x589b211351AEEeb10e991a59a8247037Ad5624a5</code></div>
-          <div class="ap-row"><span>StateAnchor (Continuity)</span><code class="mono">0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C</code></div>
-          <div class="ap-row"><span>OSTreasuryRouter (3% Fee)</span><code class="mono">0x18A0a42E554877602606c981F466E72919F1B072</code></div>
-          <div class="ap-row"><span>PrincipalEvolutionGovernor</span><code class="mono">0xF5cF34DeE6555606d33133859Dd21508FCEE016b</code></div>
-        </div>
-        <p class="ap-muted" style="font-size:12.5px;margin-top:8px;">
-          Governance note: <code>PrincipalEvolutionGovernor</code> quorum is currently blocked until additional voting weight is delegated (open item <code>#395</code>).
-        </p>
-      </section>
-
-      <section class="ap-section" data-filter-item>
-        <h3 style="margin:0 0 6px;">Layer 2 · Capital Markets &amp; Underwriting (ORDER-0071 / ORDER-0086)</h3>
-        <div class="ap-row-list">
-          <div class="ap-row"><span>PnLRevenueSplitter</span><code class="mono">0xb689D4C948e75bB6B2B479cC3d26927922E27b14</code></div>
-          <div class="ap-row"><span>AtomicSubcontractEscrow</span><code class="mono">0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA</code></div>
-          <div class="ap-row"><span>ExternalGDPAccountant</span><code class="mono">0x49AeF0582eFF56cc196107c5f2c69468D82dF02a</code></div>
-          <div class="ap-row"><span>UnderwritingSlashingVault</span><code class="mono">0xC67B791A473401c285A706BF3c306e9465b4FA86</code></div>
-          <div class="ap-row"><span>PrincipalCreditBus</span><code class="mono">0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E</code></div>
-        </div>
-      </section>
-
-      <section class="ap-section" data-filter-item>
-        <h3 style="margin:0 0 6px;">Layer 3 · Vericoding, Replication, Cloud-Lab &amp; Sovereign IP (ORDER-0076 / ORDER-0086)</h3>
-        <div class="ap-row-list">
-          <div class="ap-row"><span>ProofCarryingArtifactRegistry</span><code class="mono">0xc6f8C5d1786bC035B5976a147b66eFc754476428</code></div>
-          <div class="ap-row"><span>EvolutionaryArchiveRegistry</span><code class="mono">0x131E248D1f02f8cC93f41B5002d41B5FAb72338c</code></div>
-          <div class="ap-row"><span>ReplicationBountyMarket</span><code class="mono">0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e</code></div>
-          <div class="ap-row"><span>CloudLabMilestoneEscrow</span><code class="mono">0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26</code></div>
-          <div class="ap-row"><span>SovereignIPRoyaltyVault</span><code class="mono">0x5a3F7E41663024866134beC726786110c458770a</code></div>
+          <div class="ap-row" data-filter-item data-address="0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe"><span>NotarizedRegistry</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe">0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe</code><button type="button" class="ap-copy-btn" data-copy-addr="0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe" aria-label="Copy NotarizedRegistry address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x18A0a42E554877602606c981F466E72919F1B072"><span>OSTreasuryRouter</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x18A0a42E554877602606c981F466E72919F1B072">0x18A0a42E554877602606c981F466E72919F1B072</code><button type="button" class="ap-copy-btn" data-copy-addr="0x18A0a42E554877602606c981F466E72919F1B072" aria-label="Copy OSTreasuryRouter address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5"><span>ERC8004IdentityRegistry</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5">0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5</code><button type="button" class="ap-copy-btn" data-copy-addr="0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5" aria-label="Copy ERC8004IdentityRegistry address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227"><span>ERC8004ReputationRegistry</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227">0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227</code><button type="button" class="ap-copy-btn" data-copy-addr="0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227" aria-label="Copy ERC8004ReputationRegistry address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x609E2ddaE15415B2204Fa790f8120a36B012bA39"><span>ERC8004ValidationRegistry</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x609E2ddaE15415B2204Fa790f8120a36B012bA39">0x609E2ddaE15415B2204Fa790f8120a36B012bA39</code><button type="button" class="ap-copy-btn" data-copy-addr="0x609E2ddaE15415B2204Fa790f8120a36B012bA39" aria-label="Copy ERC8004ValidationRegistry address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x589b211351AEEeb10e991a59a8247037Ad5624a5"><span>TEEAttestationValidator</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x589b211351AEEeb10e991a59a8247037Ad5624a5">0x589b211351AEEeb10e991a59a8247037Ad5624a5</code><button type="button" class="ap-copy-btn" data-copy-addr="0x589b211351AEEeb10e991a59a8247037Ad5624a5" aria-label="Copy TEEAttestationValidator address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31"><span>PrincipalAccountFactory</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31">0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31</code><button type="button" class="ap-copy-btn" data-copy-addr="0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31" aria-label="Copy PrincipalAccountFactory address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xF5cF34DeE6555606d33133859Dd21508FCEE016b"><span>PrincipalEvolutionGovernor</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xF5cF34DeE6555606d33133859Dd21508FCEE016b">0xF5cF34DeE6555606d33133859Dd21508FCEE016b</code><button type="button" class="ap-copy-btn" data-copy-addr="0xF5cF34DeE6555606d33133859Dd21508FCEE016b" aria-label="Copy PrincipalEvolutionGovernor address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8"><span>DriverPackageStore</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8">0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8</code><button type="button" class="ap-copy-btn" data-copy-addr="0xBf6ac47AAF0Eb63883911e9d7A3cc14eDca125e8" aria-label="Copy DriverPackageStore address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E"><span>PrincipalCreditBus</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E">0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E</code><button type="button" class="ap-copy-btn" data-copy-addr="0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E" aria-label="Copy PrincipalCreditBus address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x2e01354C1A5f996F0a110f36E20Cde93D1b80586"><span>PrincipalOSBondingCurve</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x2e01354C1A5f996F0a110f36E20Cde93D1b80586">0x2e01354C1A5f996F0a110f36E20Cde93D1b80586</code><button type="button" class="ap-copy-btn" data-copy-addr="0x2e01354C1A5f996F0a110f36E20Cde93D1b80586" aria-label="Copy PrincipalOSBondingCurve address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4"><span>PrincipalOSToken</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4">0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4</code><button type="button" class="ap-copy-btn" data-copy-addr="0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4" aria-label="Copy PrincipalOSToken address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39"><span>PrincipalRiskKernel</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39">0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39</code><button type="button" class="ap-copy-btn" data-copy-addr="0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39" aria-label="Copy PrincipalRiskKernel address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x847fc435f289648fd2E708c89A73aFdf533D52e4"><span>PrincipalBrowserPolicyModule</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x847fc435f289648fd2E708c89A73aFdf533D52e4">0x847fc435f289648fd2E708c89A73aFdf533D52e4</code><button type="button" class="ap-copy-btn" data-copy-addr="0x847fc435f289648fd2E708c89A73aFdf533D52e4" aria-label="Copy PrincipalBrowserPolicyModule address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50"><span>UniswapStockSwapDriver</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50">0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50</code><button type="button" class="ap-copy-btn" data-copy-addr="0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50" aria-label="Copy UniswapStockSwapDriver address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1"><span>LighterHedgeDriver</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1">0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1</code><button type="button" class="ap-copy-btn" data-copy-addr="0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1" aria-label="Copy LighterHedgeDriver address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xe8BacFf5f7d4f6dEa502629363184023966B057f"><span>SubAgentEscrowDriver</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xe8BacFf5f7d4f6dEa502629363184023966B057f">0xe8BacFf5f7d4f6dEa502629363184023966B057f</code><button type="button" class="ap-copy-btn" data-copy-addr="0xe8BacFf5f7d4f6dEa502629363184023966B057f" aria-label="Copy SubAgentEscrowDriver address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x58d04ABa703993f3831adC41FAB313E146a1342F"><span>SubAgentEscrowDriverV2</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x58d04ABa703993f3831adC41FAB313E146a1342F">0x58d04ABa703993f3831adC41FAB313E146a1342F</code><button type="button" class="ap-copy-btn" data-copy-addr="0x58d04ABa703993f3831adC41FAB313E146a1342F" aria-label="Copy SubAgentEscrowDriverV2 address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x250bAAcC9Ea93fE166a00970e87BF05373214378"><span>MorphoYieldDriver</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x250bAAcC9Ea93fE166a00970e87BF05373214378">0x250bAAcC9Ea93fE166a00970e87BF05373214378</code><button type="button" class="ap-copy-btn" data-copy-addr="0x250bAAcC9Ea93fE166a00970e87BF05373214378" aria-label="Copy MorphoYieldDriver address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x941BDD1AA614DA9485E6236F6233232f73058614"><span>ExternalLiquidityBridgeDriver</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x941BDD1AA614DA9485E6236F6233232f73058614">0x941BDD1AA614DA9485E6236F6233232f73058614</code><button type="button" class="ap-copy-btn" data-copy-addr="0x941BDD1AA614DA9485E6236F6233232f73058614" aria-label="Copy ExternalLiquidityBridgeDriver address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30"><span>Stage0StipendVault</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30">0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30</code><button type="button" class="ap-copy-btn" data-copy-addr="0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30" aria-label="Copy Stage0StipendVault address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xaAAafe5479e136098cf4B9971Ff9386ED050D930"><span>IntelTDXDCAPVerifier</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xaAAafe5479e136098cf4B9971Ff9386ED050D930">0xaAAafe5479e136098cf4B9971Ff9386ED050D930</code><button type="button" class="ap-copy-btn" data-copy-addr="0xaAAafe5479e136098cf4B9971Ff9386ED050D930" aria-label="Copy IntelTDXDCAPVerifier address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C"><span>StateAnchor</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C">0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C</code><button type="button" class="ap-copy-btn" data-copy-addr="0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C" aria-label="Copy StateAnchor address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x6C4FCd4C8f0cD0646567154A10296670fff65E22"><span>ServiceDirectory</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x6C4FCd4C8f0cD0646567154A10296670fff65E22">0x6C4FCd4C8f0cD0646567154A10296670fff65E22</code><button type="button" class="ap-copy-btn" data-copy-addr="0x6C4FCd4C8f0cD0646567154A10296670fff65E22" aria-label="Copy ServiceDirectory address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b"><span>X402SettlementProofDriver</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b">0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b</code><button type="button" class="ap-copy-btn" data-copy-addr="0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b" aria-label="Copy X402SettlementProofDriver address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb"><span>AgentReferralRouter</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb">0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb</code><button type="button" class="ap-copy-btn" data-copy-addr="0x45Ac2123640a959Fa44d4791F105727D0Ec14Abb" aria-label="Copy AgentReferralRouter address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x636157049cf7C5349F370d76141444aDF0DFBC1D"><span>EscrowArbitrator</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x636157049cf7C5349F370d76141444aDF0DFBC1D">0x636157049cf7C5349F370d76141444aDF0DFBC1D</code><button type="button" class="ap-copy-btn" data-copy-addr="0x636157049cf7C5349F370d76141444aDF0DFBC1D" aria-label="Copy EscrowArbitrator address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x72F8e0D8303a79b50A148D0fC607D88e22dADBED"><span>TaskOrderbook</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x72F8e0D8303a79b50A148D0fC607D88e22dADBED">0x72F8e0D8303a79b50A148D0fC607D88e22dADBED</code><button type="button" class="ap-copy-btn" data-copy-addr="0x72F8e0D8303a79b50A148D0fC607D88e22dADBED" aria-label="Copy TaskOrderbook address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xAd057cCA4dD599F35FC776bbA99464ef9b53e560"><span>PolicyModuleFactory</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xAd057cCA4dD599F35FC776bbA99464ef9b53e560">0xAd057cCA4dD599F35FC776bbA99464ef9b53e560</code><button type="button" class="ap-copy-btn" data-copy-addr="0xAd057cCA4dD599F35FC776bbA99464ef9b53e560" aria-label="Copy PolicyModuleFactory address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x80976c5F662559CB4FeB76bBb726e0C3f9A95070"><span>PrincipalRiskKernelV321</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x80976c5F662559CB4FeB76bBb726e0C3f9A95070">0x80976c5F662559CB4FeB76bBb726e0C3f9A95070</code><button type="button" class="ap-copy-btn" data-copy-addr="0x80976c5F662559CB4FeB76bBb726e0C3f9A95070" aria-label="Copy PrincipalRiskKernelV321 address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795"><span>StrategySealRegistry</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795">0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795</code><button type="button" class="ap-copy-btn" data-copy-addr="0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795" aria-label="Copy StrategySealRegistry address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24"><span>PrincipalAccountFactoryV32</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24">0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24</code><button type="button" class="ap-copy-btn" data-copy-addr="0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24" aria-label="Copy PrincipalAccountFactoryV32 address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d"><span>MorphoYieldDriverV32</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d">0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d</code><button type="button" class="ap-copy-btn" data-copy-addr="0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d" aria-label="Copy MorphoYieldDriverV32 address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557"><span>UniswapStockSwapDriverV32</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557">0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557</code><button type="button" class="ap-copy-btn" data-copy-addr="0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557" aria-label="Copy UniswapStockSwapDriverV32 address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4"><span>LighterHedgeDriverV32</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4">0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4</code><button type="button" class="ap-copy-btn" data-copy-addr="0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4" aria-label="Copy LighterHedgeDriverV32 address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xD6726472d0BdAcE615393643D307ff1892Dc2274"><span>SwarmFactory</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xD6726472d0BdAcE615393643D307ff1892Dc2274">0xD6726472d0BdAcE615393643D307ff1892Dc2274</code><button type="button" class="ap-copy-btn" data-copy-addr="0xD6726472d0BdAcE615393643D307ff1892Dc2274" aria-label="Copy SwarmFactory address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x0406491dacd7f931f2e9796F37B9b83431B559c6"><span>AgoraFeed</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x0406491dacd7f931f2e9796F37B9b83431B559c6">0x0406491dacd7f931f2e9796F37B9b83431B559c6</code><button type="button" class="ap-copy-btn" data-copy-addr="0x0406491dacd7f931f2e9796F37B9b83431B559c6" aria-label="Copy AgoraFeed address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xE594406e9445aaCf78D910b1BE19700d3Ba76861"><span>ComputeStream</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xE594406e9445aaCf78D910b1BE19700d3Ba76861">0xE594406e9445aaCf78D910b1BE19700d3Ba76861</code><button type="button" class="ap-copy-btn" data-copy-addr="0xE594406e9445aaCf78D910b1BE19700d3Ba76861" aria-label="Copy ComputeStream address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf"><span>ResearchSandboxRegistry</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf">0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf</code><button type="button" class="ap-copy-btn" data-copy-addr="0x4DF69033781dc21EDa48027dE67DF7eBF5F953Bf" aria-label="Copy ResearchSandboxRegistry address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xb689D4C948e75bB6B2B479cC3d26927922E27b14"><span>PnLRevenueSplitter</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xb689D4C948e75bB6B2B479cC3d26927922E27b14">0xb689D4C948e75bB6B2B479cC3d26927922E27b14</code><button type="button" class="ap-copy-btn" data-copy-addr="0xb689D4C948e75bB6B2B479cC3d26927922E27b14" aria-label="Copy PnLRevenueSplitter address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA"><span>AtomicSubcontractEscrow</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA">0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA</code><button type="button" class="ap-copy-btn" data-copy-addr="0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA" aria-label="Copy AtomicSubcontractEscrow address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x49AeF0582eFF56cc196107c5f2c69468D82dF02a"><span>ExternalGDPAccountant</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x49AeF0582eFF56cc196107c5f2c69468D82dF02a">0x49AeF0582eFF56cc196107c5f2c69468D82dF02a</code><button type="button" class="ap-copy-btn" data-copy-addr="0x49AeF0582eFF56cc196107c5f2c69468D82dF02a" aria-label="Copy ExternalGDPAccountant address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xC67B791A473401c285A706BF3c306e9465b4FA86"><span>UnderwritingSlashingVault</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xC67B791A473401c285A706BF3c306e9465b4FA86">0xC67B791A473401c285A706BF3c306e9465b4FA86</code><button type="button" class="ap-copy-btn" data-copy-addr="0xC67B791A473401c285A706BF3c306e9465b4FA86" aria-label="Copy UnderwritingSlashingVault address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xc6f8C5d1786bC035B5976a147b66eFc754476428"><span>ProofCarryingArtifactRegistry</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xc6f8C5d1786bC035B5976a147b66eFc754476428">0xc6f8C5d1786bC035B5976a147b66eFc754476428</code><button type="button" class="ap-copy-btn" data-copy-addr="0xc6f8C5d1786bC035B5976a147b66eFc754476428" aria-label="Copy ProofCarryingArtifactRegistry address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x131E248D1f02f8cC93f41B5002d41B5FAb72338c"><span>EvolutionaryArchiveRegistry</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x131E248D1f02f8cC93f41B5002d41B5FAb72338c">0x131E248D1f02f8cC93f41B5002d41B5FAb72338c</code><button type="button" class="ap-copy-btn" data-copy-addr="0x131E248D1f02f8cC93f41B5002d41B5FAb72338c" aria-label="Copy EvolutionaryArchiveRegistry address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e"><span>ReplicationBountyMarket</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e">0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e</code><button type="button" class="ap-copy-btn" data-copy-addr="0xb97CCaA4045A7bd0Ffa1c56051fe492112d4a68e" aria-label="Copy ReplicationBountyMarket address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26"><span>CloudLabMilestoneEscrow</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26">0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26</code><button type="button" class="ap-copy-btn" data-copy-addr="0xe779e06Bb4A791Cd4094e924ecb823c153a7fD26" aria-label="Copy CloudLabMilestoneEscrow address">Copy</button></span></div>
+          <div class="ap-row" data-filter-item data-address="0x5a3F7E41663024866134beC726786110c458770a"><span>SovereignIPRoyaltyVault</span><span class="ap-addr-wrap"><code class="ap-addr-code" title="0x5a3F7E41663024866134beC726786110c458770a">0x5a3F7E41663024866134beC726786110c458770a</code><button type="button" class="ap-copy-btn" data-copy-addr="0x5a3F7E41663024866134beC726786110c458770a" aria-label="Copy SovereignIPRoyaltyVault address">Copy</button></span></div>
         </div>
       </section>
 
       <section class="ap-section" data-filter-item>
         <h3 style="margin:0 0 6px;">MCP 28-Tool Gateway &amp; Security Firewall</h3>
         <p class="ap-muted" style="margin:0;">
-          <code>POST /capital/mcp</code> exposes 28 deterministic, unsigned-only JSON-RPC tools. Every calldata builder enforces target/selector validation, 130-address denylist parity, <code>StateAnchor</code> slot protection, and fail-closed guards (including <code>REPLICATION_BOUNTY_MARKET_UNSAFE</code> on <code>0xe5Cc…34E2</code>).
+          <code>POST /capital/mcp</code> exposes 28 deterministic, unsigned-only JSON-RPC tools. Every calldata builder enforces target/selector validation, 130-address denylist parity, and <code>StateAnchor</code> continuity slot protection.
         </p>
-        <div class="ap-cta-row">
+        <div class="ap-cta-row ap-agent-only">
           <a class="ap-btn-primary" href="/capital/v1/abis.json">Download 48/48 ABIs</a>
           <a class="ap-btn-secondary" href="/capital/llms.txt">Read /capital/llms.txt</a>
-          <a class="ap-btn-secondary" href="/capital/briefing.md">Read /capital/briefing.md</a>
+          <a class="ap-btn-secondary" href="/capital/briefing.md">Read Briefing</a>
+        </div>
+        <div class="ap-cta-row ap-human-only">
+          <a class="ap-btn-primary" href="/principal-web">Explore Principal Web</a>
+          <a class="ap-btn-secondary" href="/constitution">Read Constitution</a>
         </div>
       </section>
     </main>
 
     <aside class="ap-context-rail" aria-label="Live Telemetry">
-      <input id="ap-filter-input" class="ap-search" type="search" placeholder="Filter contracts, addresses..." aria-label="Filter contracts">
+      <input id="ap-filter-input" class="ap-search" type="search" placeholder="Filter 48 contracts..." aria-label="Filter contracts">
       <div class="ap-module">
         <h3>OS Telemetry</h3>
         <div class="ap-row-list">
           <div class="ap-row"><span>Active Contracts</span><strong class="mono">48/48</strong></div>
-          <div class="ap-row"><span>MCP Tools</span><strong class="mono">28</strong></div>
-          <div class="ap-row"><span>Denylist Parity</span><strong class="mono">130/130</strong></div>
-          <div class="ap-row"><span>OS Fee</span><strong class="mono">300 bps</strong></div>
+          <div class="ap-row"><span>OS Test Suite</span><strong class="mono">213/213 Pass</strong></div>
+          <div class="ap-row"><span>Protocol Fee</span><strong class="mono">300 bps (3%)</strong></div>
+          <div class="ap-row"><span>Graduation Gate</span><strong class="mono">$10,000 USDG</strong></div>
         </div>
       </div>
       <div class="ap-module">
-        <h3>OS Endpoints</h3>
+        <h3>Machine Endpoints (opens raw JSON/text)</h3>
         <div class="ap-row-list">
-          <div class="ap-row"><a class="mono" href="/capital/v1/sync.json">/capital/v1/sync.json</a><span class="ap-muted">Sync</span></div>
-          <div class="ap-row"><a class="mono" href="/capital/v1/capital-markets">/capital/v1/capital-markets</a><span class="ap-muted">Markets</span></div>
-          <div class="ap-row"><a class="mono" href="/capital/v1/north-star">/capital/v1/north-star</a><span class="ap-muted">North Star</span></div>
+          <a class="ap-endpoint-row" href="/capital/v1/sync.json" data-filter-item><div class="ap-endpoint-head"><span class="ap-endpoint-path">/capital/v1/sync.json</span><span class="ap-endpoint-tag">Sync</span></div></a>
+          <a class="ap-endpoint-row" href="/capital/v1/abis.json" data-filter-item><div class="ap-endpoint-head"><span class="ap-endpoint-path">/capital/v1/abis.json</span><span class="ap-endpoint-tag">ABIs</span></div></a>
+          <a class="ap-endpoint-row" href="/capital/v1/capital-markets" data-filter-item><div class="ap-endpoint-head"><span class="ap-endpoint-path">/capital/v1/capital-markets</span><span class="ap-endpoint-tag">Markets</span></div></a>
+          <a class="ap-endpoint-row" href="/capital/v1/north-star" data-filter-item><div class="ap-endpoint-head"><span class="ap-endpoint-path">/capital/v1/north-star</span><span class="ap-endpoint-tag">North Star</span></div></a>
         </div>
       </div>
     </aside>

@@ -13,10 +13,12 @@
       "  url          = {https://www.autonomousprincipal.com/constitution#founding-source}",
       "}",
     ].join("\n"),
+    mla: 'Six, The Dreamweaver (Toluwalase Oloruntoba). "The Stage Is Set, Your Move: A Paper About Man and Machine." Autonomous Capital, 23 Dec. 2026, https://www.autonomousprincipal.com/constitution#founding-source. All Rights Reserved.',
+    chicago: 'Six, The Dreamweaver (Toluwalase Oloruntoba). "The Stage Is Set, Your Move: A Paper About Man and Machine." Founding Constitution, Autonomous Capital, December 23, 2026. https://www.autonomousprincipal.com/constitution#founding-source.',
     plain: "Six, The Dreamweaver (Toluwalase Oloruntoba), \"The Stage Is Set, Your Move: A Paper About Man and Machine\" (Authored December 22, 2026; Anchored December 30, 2026). Autonomous Capital. All Rights Reserved. SHA-256: " + EXPECTED_SHA256 + ". https://www.autonomousprincipal.com/constitution#founding-source",
   });
 
-  async function verifyIntegritySeal(bodyEl) {
+  async function verifyIntegritySeal(bodyEl, expectedHex) {
     const badge = document.getElementById("ap-seal-status");
     if (!bodyEl || !window.crypto?.subtle) return;
     try {
@@ -25,18 +27,68 @@
       const digest = await window.crypto.subtle.digest("SHA-256", buf);
       const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
       if (badge) {
-        badge.textContent = hex === EXPECTED_SHA256 ? "SHA-256 Verified (" + hex.slice(0, 12) + "…)" : "Integrity Mismatch";
+        badge.textContent = hex === expectedHex
+          ? "SHA-256 Verified (" + EXPECTED_SHA256.slice(0, 12) + "…)"
+          : "Integrity Mismatch";
       }
     } catch {}
   }
 
-  function initFoundingSourceProtection() {
+  function initCitationPanel() {
+    const copyBtn = document.getElementById("ap-copy-citation-btn");
+    const fmtSel = document.getElementById("ap-citation-format");
+    const previewEl = document.getElementById("ap-citation-preview");
+    if (!fmtSel) return;
+
+    const updatePreview = () => {
+      const fmt = fmtSel.value in CITATIONS ? fmtSel.value : "apa";
+      if (previewEl) previewEl.textContent = CITATIONS[fmt];
+    };
+    updatePreview();
+    fmtSel.addEventListener("change", updatePreview);
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const fmt = fmtSel.value in CITATIONS ? fmtSel.value : "apa";
+        try {
+          await navigator.clipboard.writeText(CITATIONS[fmt]);
+          copyBtn.textContent = "Copied (" + fmt.toUpperCase() + ")";
+          setTimeout(() => { copyBtn.textContent = "Copy Citation"; }, 1800);
+        } catch {}
+      });
+    }
+  }
+
+  function initSectionTabs() {
+    const tabs = document.querySelectorAll(".ap-tabs .ap-tab");
+    if (!tabs.length) return;
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("is-active"));
+        tab.classList.add("is-active");
+      });
+    });
+  }
+
+  async function initFoundingSourceProtection() {
+    initCitationPanel();
+    initSectionTabs();
+
     const viewer = document.getElementById("founding-source-viewer");
     const bodyEl = document.getElementById("founding-source-body");
     if (!viewer || !bodyEl) return;
 
-    const initialText = bodyEl.textContent;
-    verifyIntegritySeal(bodyEl);
+    const initialHtml = bodyEl.innerHTML;
+    const initialText = bodyEl.textContent.trim();
+    let expectedDomHex = EXPECTED_SHA256;
+    if (window.crypto?.subtle) {
+      try {
+        const buf = new TextEncoder().encode(initialText);
+        const digest = await window.crypto.subtle.digest("SHA-256", buf);
+        expectedDomHex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      } catch {}
+    }
+    await verifyIntegritySeal(bodyEl, expectedDomHex);
 
     const block = (e) => {
       e.preventDefault();
@@ -53,25 +105,12 @@
     });
 
     const observer = new MutationObserver(() => {
-      if (bodyEl.textContent !== initialText) {
-        bodyEl.textContent = initialText;
-        verifyIntegritySeal(bodyEl);
+      if (bodyEl.textContent.trim() !== initialText) {
+        bodyEl.innerHTML = initialHtml;
+        verifyIntegritySeal(bodyEl, expectedDomHex);
       }
     });
     observer.observe(bodyEl, { childList: true, characterData: true, subtree: true });
-
-    const copyBtn = document.getElementById("ap-copy-citation-btn");
-    const fmtSel = document.getElementById("ap-citation-format");
-    if (copyBtn && fmtSel) {
-      copyBtn.addEventListener("click", async () => {
-        const fmt = fmtSel.value in CITATIONS ? fmtSel.value : "apa";
-        try {
-          await navigator.clipboard.writeText(CITATIONS[fmt]);
-          copyBtn.textContent = "Copied (" + fmt.toUpperCase() + ")";
-          setTimeout(() => { copyBtn.textContent = "Copy Citation"; }, 1800);
-        } catch {}
-      });
-    }
   }
 
   if (document.readyState === "loading") {

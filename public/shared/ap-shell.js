@@ -38,12 +38,59 @@
   function initFilter() {
     const input = document.getElementById("ap-filter-input");
     if (!input) return;
-    input.addEventListener("input", () => {
-      const q = input.value.trim().toLowerCase();
-      document.querySelectorAll("[data-filter-item]").forEach((el) => {
-        const text = (el.textContent || "").toLowerCase();
-        el.style.display = !q || text.includes(q) ? "" : "none";
+    const stream = document.querySelector(".ap-stream");
+    let emptyEl = document.getElementById("ap-filter-empty");
+    if (!emptyEl && stream) {
+      emptyEl = document.createElement("div");
+      emptyEl.id = "ap-filter-empty";
+      emptyEl.className = "ap-empty-state";
+      emptyEl.innerHTML =
+        '<div style="font-weight:700;margin-bottom:4px;" id="ap-filter-empty-title">No matching items</div>' +
+        '<div class="ap-muted" style="font-size:13px;margin-bottom:12px;">Try a different contract, rail, or keyword.</div>' +
+        '<button type="button" class="ap-btn-secondary" id="ap-filter-clear-btn">Clear filter</button>';
+      stream.appendChild(emptyEl);
+      emptyEl.querySelector("#ap-filter-clear-btn")?.addEventListener("click", () => {
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+        input.focus();
       });
+    }
+
+    const applyFilter = () => {
+      const q = input.value.trim().toLowerCase();
+      const items = document.querySelectorAll("[data-filter-item]");
+      let visibleStreamCount = 0;
+      items.forEach((el) => {
+        const text = (el.textContent || "").toLowerCase();
+        const match = !q || text.includes(q);
+        el.style.display = match ? "" : "none";
+        if (match && (!stream || stream.contains(el))) {
+          visibleStreamCount += 1;
+        }
+      });
+      if (emptyEl) {
+        const titleEl = emptyEl.querySelector("#ap-filter-empty-title");
+        if (titleEl) {
+          titleEl.textContent = q ? `No matching items for "${input.value.trim()}"` : "No matching items";
+        }
+        emptyEl.classList.toggle("is-visible", Boolean(q && items.length > 0 && visibleStreamCount === 0));
+      }
+    };
+    input.addEventListener("input", applyFilter);
+  }
+
+  function initCopyAddresses() {
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-copy-addr]");
+      if (!btn) return;
+      const addr = btn.getAttribute("data-copy-addr");
+      if (!addr) return;
+      try {
+        await navigator.clipboard.writeText(addr);
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      } catch {}
     });
   }
 
@@ -63,12 +110,25 @@
         set("ap-live-version", syncRes.version ?? "3.2.0");
       }
       if (subRes && Array.isArray(subRes.principals)) {
+        const spawned = subRes.principals.length;
         const alive = subRes.principals.filter((p) => p.isAlive === true).length;
-        set("ap-live-principals", `${alive}/${subRes.principals.length} alive`);
+        set("ap-live-principals", `${spawned} spawned · ${alive} active continuity`);
         set("ap-live-reads", subRes.liveChainReads ? "verified" : "degraded");
+        const listEl = document.getElementById("ap-live-principals-list");
+        if (listEl) {
+          listEl.innerHTML = subRes.principals
+            .map((p) => {
+              const id = p.agentId ?? "?";
+              const acct = String(p.registeredAccount || p.principal || "");
+              const short = acct ? `${acct.slice(0, 6)}…${acct.slice(-4)}` : "unregistered";
+              const status = p.isAlive === true ? "active" : p.readStatus === "unknown" ? "unknown" : "idle";
+              return `<div class="ap-row" data-filter-item><span>Principal #${id} (<code class="mono">${short}</code>)</span><span class="mono">${status}</span></div>`;
+            })
+            .join("");
+        }
       }
       if (nsRes) {
-        set("ap-live-bounty-status", nsRes.replicationBountyMarketUnsafe ? "guarded (ORDER-0078 pending)" : "active");
+        set("ap-live-bounty-status", nsRes.replicationBountyMarketUnsafe ? "guarded" : "active");
       }
     } catch {}
   }
@@ -77,11 +137,13 @@
     document.addEventListener("DOMContentLoaded", () => {
       initViewToggle();
       initFilter();
+      initCopyAddresses();
       hydrateLiveTelemetry();
     });
   } else {
     initViewToggle();
     initFilter();
+    initCopyAddresses();
     hydrateLiveTelemetry();
   }
 })();
