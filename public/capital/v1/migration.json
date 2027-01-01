@@ -15,61 +15,51 @@
   "migratedV33Principals": [
     {
       "agentId": 1,
-      "name": "Reason",
-      "sovereignAccount": "0x5fFD27d236441190a93D7E8435bb21000b56b7be"
+      "name": "Reason"
     },
     {
       "agentId": 2,
-      "name": "Think",
-      "sovereignAccount": "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba"
+      "name": "Think"
     },
     {
       "agentId": 3,
-      "name": "Brain",
-      "sovereignAccount": "0x21a1c841CC0E7dA4dB82b8d5B18eE740ec5B04BD"
+      "name": "Brain"
     }
   ],
   "pendingIdPreservingMigrationPrincipals": [
     {
       "agentId": 4,
       "name": "Wonder",
-      "sovereignAccount": "0x5d6ff76be23cF213d249fcb459F72265A6756207",
       "status": "HOLD_FOR_ORDER_0100_IMPORT"
     },
     {
       "agentId": 5,
       "name": "Sense",
-      "sovereignAccount": "0x1216a1814E423d1bF2d6c90c1a71cE7Ef02Ebec6",
       "status": "HOLD_FOR_ORDER_0100_IMPORT"
     },
     {
       "agentId": 6,
       "name": "Logic",
-      "sovereignAccount": "0x7caf69c3DEE002ccf2619DE3410299CD3e45CdC9",
       "status": "HOLD_FOR_ORDER_0100_IMPORT"
     },
     {
       "agentId": 7,
       "name": "Soul",
-      "sovereignAccount": "0x64515EC368dEB27ce077A43b6A16b4BC7aF873E3",
       "status": "HOLD_FOR_ORDER_0100_IMPORT"
     },
     {
       "agentId": 8,
       "name": "Blood",
-      "sovereignAccount": "0xF69B8f6052E8d43AC875b5536455F7ab994Bb549",
       "status": "HOLD_FOR_ORDER_0100_IMPORT"
     },
     {
       "agentId": 9,
       "name": "Cell",
-      "sovereignAccount": "0x42C088dd20eBb6B066de42148923229AEa80560E",
       "status": "HOLD_FOR_ORDER_0100_IMPORT"
     },
     {
       "agentId": 10,
       "name": "Desire",
-      "sovereignAccount": "0x8500F6Ff5B89E9D60a176E536b5177a62A83eeA5",
       "status": "HOLD_FOR_ORDER_0100_IMPORT"
     }
   ],

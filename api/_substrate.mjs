@@ -61,29 +61,37 @@ function decodeLatestState(hex) {
 }
 
 async function rpcBatch(items) {
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const res = await fetch(RPC_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(items.map((it, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: it.method, params: it.params }))),
-    });
-    if (res.status === 429 && attempt < 2) {
-      await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
-      continue;
+  const out = [];
+  for (let start = 0; start < items.length; start += 20) {
+    const chunk = items.slice(start, start + 20);
+    let chunkRes = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const res = await fetch(RPC_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(chunk.map((it, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: it.method, params: it.params }))),
+      });
+      if (res.status === 429 && attempt < 2) {
+        await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+        continue;
+      }
+      if (!res.ok) throw new Error(`RPC_HTTP_${res.status}`);
+      const arr = await res.json();
+      if (!Array.isArray(arr)) throw new Error("RPC_BATCH_INVALID");
+      const byId = new Map(arr.map((x) => [x.id, x]));
+      chunkRes = chunk.map((_, idx) => {
+        const entry = byId.get(idx + 1);
+        const valid = Boolean(entry && !entry.error && typeof entry.result === "string" && entry.result !== "0x");
+        return valid
+          ? { ok: true, result: entry.result }
+          : { ok: false, error: entry?.error?.message || "EMPTY_OR_MISSING_RESULT", result: "0x" };
+      });
+      break;
     }
-    if (!res.ok) throw new Error(`RPC_HTTP_${res.status}`);
-    const arr = await res.json();
-    if (!Array.isArray(arr)) throw new Error("RPC_BATCH_INVALID");
-    const byId = new Map(arr.map((x) => [x.id, x]));
-    return items.map((_, idx) => {
-      const entry = byId.get(idx + 1);
-      const valid = Boolean(entry && !entry.error && typeof entry.result === "string" && entry.result !== "0x");
-      return valid
-        ? { ok: true, result: entry.result }
-        : { ok: false, error: entry?.error?.message || "EMPTY_OR_MISSING_RESULT", result: "0x" };
-    });
+    if (!chunkRes) throw new Error("RPC_HTTP_429");
+    out.push(...chunkRes);
   }
-  throw new Error("RPC_HTTP_429");
+  return out;
 }
 
 function decodePrincipalTuple(hex) {
@@ -109,7 +117,7 @@ function decodePrincipalTuple(hex) {
       const parsed = JSON.parse(decodeURIComponent(agentUri.slice("data:application/json,".length)));
       if (typeof parsed?.name === "string" && parsed.name.trim()) name = parsed.name.trim();
     } else {
-      const m = agentUri.match(/\/principals\/([a-z0-9._-]+)\/registration\.json$/i);
+      const m = agentUri.match(/\/principals\/([a-z0-9._-]+?)(?:\/registration)?\.json$/i);
       if (m && !/^\d+$/.test(m[1])) {
         name = m[1].split(/[-_]+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
       }

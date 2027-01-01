@@ -352,7 +352,7 @@ export default async function handler(req, res) {
             const parsed = JSON.parse(decodeURIComponent(s.slice("data:application/json,".length)));
             return { name: typeof parsed?.name === "string" && parsed.name.trim() ? parsed.name.trim() : null };
           }
-          const slugMatch = s.match(/\/principals\/([a-z0-9._-]+)\/registration\.json$/i);
+          const slugMatch = s.match(/\/principals\/([a-z0-9._-]+?)(?:\/registration)?\.json$/i);
           if (slugMatch && !/^\d+$/.test(slugMatch[1])) {
             return { name: titleCaseSlug(slugMatch[1]) };
           }
