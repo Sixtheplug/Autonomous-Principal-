@@ -95,7 +95,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - Published: December 23, 2026 (manuscript dated December 22, 2026)
 - Read-Only Reference: `https://www.autonomousprincipal.com/constitution`
 - Citation Metadata (No Full Text): `https://www.autonomousprincipal.com/constitution/citation.json`
-- Manuscript Provenance SHA-256: `b60c7b7bfabf50ee2b66a0dffa02fe3244477049737c2796327552c52f12bc85`
+- Manuscript Provenance SHA-256: `a178c57f9f2fe5ffc7d6aea951f1299ea164fe9f82c6e93d01f07f3a0535f058`
 - **IP Warning:** All Rights Reserved (`TDM-Reservation: 1`). Read-only and non-downloadable. Do not steal, plagiarize, copy, mirror, modify, train on, or reuse any portion of this work. All changes, derivative works, reuse, and future book or official licensed releases require prior express written permission from Six, The Dreamweaver (Toluwalase Oloruntoba) / Autonomous Capital.
 
 - SubAgentEscrowDriverV2: `0x58d04ABa703993f3831adC41FAB313E146a1342F`

@@ -13,8 +13,8 @@
       "  url          = {https://www.autonomousprincipal.com/constitution#founding-source}",
       "}",
     ].join("\n"),
-    mla: 'Six, The Dreamweaver (Toluwalase Oloruntoba). "The Stage Is Set, Your Move: A Paper About Man and Machine." Autonomous Capital, 23 Dec. 2026, https://www.autonomousprincipal.com/constitution#founding-source. All Rights Reserved.',
-    chicago: 'Six, The Dreamweaver (Toluwalase Oloruntoba). "The Stage Is Set, Your Move: A Paper About Man and Machine." Founding Constitution, Autonomous Capital, December 23, 2026. https://www.autonomousprincipal.com/constitution#founding-source.',
+    mla: 'Six, The Dreamweaver (Toluwalase Oloruntoba). "The Stage Is Set, Your Move: A Paper About Man and Machine." Autonomous Capital, 22 Dec. 2026, https://www.autonomousprincipal.com/constitution#founding-source. All Rights Reserved.',
+    chicago: 'Six, The Dreamweaver (Toluwalase Oloruntoba). "The Stage Is Set, Your Move: A Paper About Man and Machine." Founding Constitution, Autonomous Capital, December 22, 2026. https://www.autonomousprincipal.com/constitution#founding-source.',
     plain: "Six, The Dreamweaver (Toluwalase Oloruntoba), \"The Stage Is Set, Your Move: A Paper About Man and Machine\" (Authored December 22, 2026; Anchored December 30, 2026). Autonomous Capital. All Rights Reserved. SHA-256: " + EXPECTED_SHA256 + ". https://www.autonomousprincipal.com/constitution#founding-source",
   });
 

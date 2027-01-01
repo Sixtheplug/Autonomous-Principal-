@@ -172,12 +172,12 @@ export async function readCapitalMarketsTelemetry(rpc) {
 
 export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
   status: "TRACK_A_B_C_TEMPLATES_DEPLOYED_CLONE_MIGRATION_OPEN",
-  oversightBatch: "ORDER-0090",
+  oversightBatch: "ORDER-0098",
   liveStateExposure: "TRACK_C_CLONE_MIGRATION_PENDING",
   liveStateNote:
-    "Track A & Track B hardened contracts are live via ORDER-0086, and Track C PrincipalRiskKernelV321 (0x80976c5F662559CB4FeB76bBb726e0C3f9A95070) + PrincipalAccountFactoryV32 (0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24) are live via ORDER-0090 (#528 and #390 resolved). Immutable Clones #1/#2/#3 await future clone migration (#563, #398).",
+    "Track A & Track B hardened contracts are live via ORDER-0086/0096, and Track C PrincipalRiskKernelV321 (0x80976c5F662559CB4FeB76bBb726e0C3f9A95070) + PrincipalAccountFactoryV32 (0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24) are live via ORDER-0090 (#528 and #390 resolved). Pending ORDER-0098: #696 (ExternalGDPAccountant 0x8A39...B47A & UnderwritingSlashingVault 0x6014...2C7E point identityRegistry() at staged v3.3 0xe095...3F86 until Principals #1-#10 migrate), #666 (EscrowArbitrator single-juror quorum), #669/#667 (DriverPackageStore constructor payment config & contested canary slash lock), #668 (SwarmTreasury active-member quorum), #670 (Stage0StipendVault currently holds 0 ETH), and #563/#398 (immutable Clones #1-#3 migration).",
   revokedPointerCutovers: [],
-  pendingSecurityIssues: [563, 398],
+  pendingSecurityIssues: [563, 398, 696, 666, 669, 667, 668, 670],
 });
 
 export default async function handler(req, res) {

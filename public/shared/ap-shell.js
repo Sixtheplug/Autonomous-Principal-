@@ -30,6 +30,12 @@
       btn.addEventListener("click", () => {
         const mode = btn.getAttribute("data-ap-view-btn");
         try { localStorage.setItem(STORAGE_KEY, mode); } catch {}
+        try {
+          const url = new URL(window.location.href);
+          if (mode === "human-glass") url.searchParams.set("view", "human-glass");
+          else url.searchParams.delete("view");
+          window.history.replaceState(null, "", url.toString());
+        } catch {}
         applyMode(mode);
       });
     });
@@ -68,6 +74,18 @@
           visibleStreamCount += 1;
         }
       });
+      if (stream) {
+        stream.querySelectorAll("section.ap-section").forEach((sec) => {
+          if (sec.hasAttribute("data-filter-item")) return;
+          const childItems = sec.querySelectorAll("[data-filter-item]");
+          if (childItems.length === 0) {
+            sec.style.display = q ? "none" : "";
+            return;
+          }
+          const anyVisible = Array.from(childItems).some((c) => c.style.display !== "none");
+          sec.style.display = !q || anyVisible ? "" : "none";
+        });
+      }
       if (emptyEl) {
         const titleEl = emptyEl.querySelector("#ap-filter-empty-title");
         if (titleEl) {
@@ -133,17 +151,49 @@
     } catch {}
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      initViewToggle();
-      initFilter();
-      initCopyAddresses();
-      hydrateLiveTelemetry();
-    });
-  } else {
+  function initTabsAndDrawer() {
+    const tabs = Array.from(document.querySelectorAll(".ap-tabs .ap-tab[href^='#']"));
+    const syncTabs = (targetHash) => {
+      if (!tabs.length) return;
+      const hash = targetHash || window.location.hash;
+      if (!hash) return;
+      const matched = tabs.find((t) => t.getAttribute("href") === hash);
+      if (matched) {
+        tabs.forEach((t) => t.classList.toggle("is-active", t === matched));
+      }
+    };
+    tabs.forEach((t) => t.addEventListener("click", () => syncTabs(t.getAttribute("href"))));
+    window.addEventListener("hashchange", () => syncTabs());
+    syncTabs();
+
+    const rail = document.querySelector(".ap-context-rail");
+    const headerTop = document.querySelector(".ap-header-top");
+    if (rail && headerTop && !document.getElementById("ap-drawer-toggle")) {
+      const btn = document.createElement("button");
+      btn.id = "ap-drawer-toggle";
+      btn.type = "button";
+      btn.className = "ap-drawer-toggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.textContent = "Filter & Telemetry";
+      btn.addEventListener("click", () => {
+        const open = rail.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(open));
+      });
+      headerTop.appendChild(btn);
+    }
+  }
+
+  function boot() {
     initViewToggle();
     initFilter();
     initCopyAddresses();
+    initTabsAndDrawer();
     hydrateLiveTelemetry();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();
