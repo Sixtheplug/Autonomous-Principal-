@@ -175,7 +175,7 @@ export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
   oversightBatch: "ORDER-0090",
   liveStateExposure: "TRACK_C_CLONE_MIGRATION_PENDING",
   liveStateNote:
-    "Track A & Track B hardened contracts are live via ORDER-0086, and Track C PrincipalRiskKernelV321 (0x80976c5F662559CB4FeB76bBb726e0C3f9A95070) + PrincipalAccountFactoryV32 (0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a) are live via ORDER-0090 (#528 and #390 resolved). Immutable Clones #1/#2/#3 await future clone migration (#563, #398).",
+    "Track A & Track B hardened contracts are live via ORDER-0086, and Track C PrincipalRiskKernelV321 (0x80976c5F662559CB4FeB76bBb726e0C3f9A95070) + PrincipalAccountFactoryV32 (0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24) are live via ORDER-0090 (#528 and #390 resolved). Immutable Clones #1/#2/#3 await future clone migration (#563, #398).",
   revokedPointerCutovers: [],
   pendingSecurityIssues: [563, 398],
 });

@@ -1259,9 +1259,9 @@
       ]
     },
     "ERC8004IdentityRegistry": {
-      "address": "0xe0953dc01384866745f32744d02E4F84633F3F86",
+      "address": "0xa9de6799ADDa97Bf948c598E98bbF69216eE1EA5",
       "phase": "v3.3-core",
-      "deployedBytes": 4032,
+      "deployedBytes": 3082,
       "abi": [
         {
           "inputs": [
@@ -3819,9 +3819,9 @@
       ]
     },
     "PrincipalEvolutionGovernor": {
-      "address": "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3",
+      "address": "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
       "phase": "v3.3-core",
-      "deployedBytes": 13553,
+      "deployedBytes": 11841,
       "abi": [
         {
           "inputs": [
@@ -21706,9 +21706,9 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+      "address": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
       "phase": "v3.3-order-0096",
-      "deployedBytes": 3796,
+      "deployedBytes": 3486,
       "abi": [
         {
           "inputs": [
@@ -37489,7 +37489,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+      "address": "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 3486,
       "status": "HARDENED_READY",
