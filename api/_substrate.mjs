@@ -61,29 +61,48 @@ function decodeLatestState(hex) {
 }
 
 async function rpcBatch(items) {
-  const res = await fetch(RPC_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(items.map((it, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: it.method, params: it.params }))),
-  });
-  if (!res.ok) throw new Error(`RPC_HTTP_${res.status}`);
-  const arr = await res.json();
-  if (!Array.isArray(arr)) throw new Error("RPC_BATCH_INVALID");
-  const byId = new Map(arr.map((x) => [x.id, x]));
-  return items.map((_, idx) => {
-    const entry = byId.get(idx + 1);
-    const valid = Boolean(entry && !entry.error && typeof entry.result === "string" && entry.result !== "0x");
-    return valid
-      ? { ok: true, result: entry.result }
-      : { ok: false, error: entry?.error?.message || "EMPTY_OR_MISSING_RESULT", result: "0x" };
-  });
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const res = await fetch(RPC_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(items.map((it, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: it.method, params: it.params }))),
+    });
+    if (res.status === 429 && attempt < 2) {
+      await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+      continue;
+    }
+    if (!res.ok) throw new Error(`RPC_HTTP_${res.status}`);
+    const arr = await res.json();
+    if (!Array.isArray(arr)) throw new Error("RPC_BATCH_INVALID");
+    const byId = new Map(arr.map((x) => [x.id, x]));
+    return items.map((_, idx) => {
+      const entry = byId.get(idx + 1);
+      const valid = Boolean(entry && !entry.error && typeof entry.result === "string" && entry.result !== "0x");
+      return valid
+        ? { ok: true, result: entry.result }
+        : { ok: false, error: entry?.error?.message || "EMPTY_OR_MISSING_RESULT", result: "0x" };
+    });
+  }
+  throw new Error("RPC_HTTP_429");
 }
 
 export async function buildSubstratePayload({ batchRpc = rpcBatch } = {}) {
   const anchorAddr = DEPLOYED_4663.StateAnchor.address;
-  const agentIds = [1, 2, 3];
   const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
   const teeAddr = DEPLOYED_4663.TEEAttestationValidator.address;
+  let agentIds = [1, 2, 3];
+  try {
+    const [nextRes] = await batchRpc([{ method: "eth_call", params: [{ to: idRegAddr, data: "0x75794a3c" }, "latest"] }]);
+    const okNext = nextRes && (typeof nextRes === "string" ? nextRes : nextRes.ok ? nextRes.result : null);
+    if (okNext && /^0x[0-9a-fA-F]+$/.test(okNext) && okNext !== "0x") {
+      const maxId = Math.min(Number(BigInt(okNext)) - 1, 128);
+      if (maxId >= 1) {
+        agentIds = Array.from({ length: maxId }, (_, i) => i + 1);
+      }
+    }
+  } catch {
+    agentIds = [1, 2, 3];
+  }
   const calls = [
     ...agentIds.flatMap((id) => {
       const idHex = BigInt(id).toString(16).padStart(64, "0");

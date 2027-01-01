@@ -412,7 +412,7 @@ const TOOL_DEFS = [
   },
   {
     name: "capital_build_capital_tx",
-    description: "Build unsigned canonical calldata for UniswapStockSwapDriverV32 (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriverV32 (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo, credit_liquidate_funded_repo), SubAgentEscrowDriverV2 (escrow_v2_create_stage0, escrow_v2_submit_deliverable, escrow_v2_settle), legacy V1 SubAgentEscrowDriver (escrow_fund_usdg, escrow_claim_usdg), Stage0StipendVault (stage0_drip_stipend), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
+    description: "Build unsigned canonical calldata for UniswapStockSwapDriverV32 (swap_buy, swap_sell), WETH.withdraw (weth_withdraw), MorphoYieldDriverV32 (morpho_deposit, morpho_withdraw), PrincipalCreditBus (credit_open_funded_repo, credit_repay_funded_repo, credit_liquidate_funded_repo), SubAgentEscrowDriverV2 (escrow_v2_create_stage0, escrow_v2_submit_deliverable, escrow_v2_settle, escrow_v2_dispute_deliverable, escrow_v2_resolve_dispute, escrow_v2_resolve_timed_out_dispute), X402SettlementProofDriver (x402_settle_payment), ERC8004ReputationRegistry (reputation_post_feedback), legacy V1 SubAgentEscrowDriver (escrow_fund_usdg, escrow_claim_usdg), Stage0StipendVault (stage0_drip_stipend), PolicyModuleFactory (policy_module_deploy), and PrincipalOSBondingCurve (pos_buy, pos_sell).",
     inputSchema: {
       type: "object",
       required: ["action"],
@@ -434,12 +434,27 @@ const TOOL_DEFS = [
             "escrow_v2_create_stage0",
             "escrow_v2_submit_deliverable",
             "escrow_v2_settle",
+            "escrow_v2_dispute_deliverable",
+            "escrow_v2_resolve_dispute",
+            "escrow_v2_resolve_timed_out_dispute",
+            "x402_settle_payment",
+            "reputation_post_feedback",
             "escrow_fund_usdg",
             "escrow_claim_usdg",
             "stage0_drip_stipend",
             "policy_module_deploy",
           ],
         },
+        recipient: { type: "string", description: "Provider/recipient 0x address for x402_settle_payment" },
+        resourceUrl: { type: "string", description: "Resource URL hashed into bytes32 resourceHash for x402_settle_payment" },
+        resourceHash: { type: "string", description: "Optional bytes32 resourceHash for x402_settle_payment" },
+        agentId: { type: "integer", description: "Target ERC-8004 agentId for reputation_post_feedback" },
+        reviewerAgentId: { type: "integer", description: "Reviewer ERC-8004 agentId for reputation_post_feedback" },
+        score: { type: "integer", description: "int128 feedback score for reputation_post_feedback" },
+        tag: { type: "string", description: "Optional tag string or bytes32 for reputation_post_feedback" },
+        settlementProof: { type: "string", description: "bytes32 settled escrow or x402 proofId for reputation_post_feedback" },
+        reasonHash: { type: "string", description: "bytes32 dispute reason hash for escrow_v2_dispute_deliverable" },
+        releaseToSubAgent: { type: "boolean", description: "Resolution decision for escrow_v2_resolve_dispute" },
         workerAddress: { type: "string", description: "Stage 0 worker 0x address for stage0_drip_stipend / escrow_v2_create_stage0" },
         sovereignOwner: { type: "string", description: "Sovereign EOA address for policy_module_deploy" },
         tokens: { type: "array", items: { type: "string" }, description: "Optional RWA token addresses for policy_module_deploy" },
@@ -602,11 +617,14 @@ const TOOL_DEFS = [
   },
   {
     name: "civilization_discover_peers",
-    description: "Join live Chain 4663 reads across ServiceDirectory, ERC8004ReputationRegistry, and StateAnchor (epoch/isAlive heartbeat) for permissionless AI peer discovery and hiring.",
+    description: "Join live Chain 4663 reads across ServiceDirectory, ERC8004ReputationRegistry, and StateAnchor (epoch/isAlive heartbeat) for permissionless AI peer discovery and hiring with pagination.",
     inputSchema: {
       type: "object",
       properties: {
-        limit: { type: "integer", minimum: 1, maximum: 10, default: 5 },
+        limit: { type: "integer", minimum: 1, maximum: 50, default: 20 },
+        offset: { type: "integer", minimum: 0, description: "Zero-based offset (converted to 1-based agentId = offset + 1)" },
+        fromAgentId: { type: "integer", minimum: 1, description: "1-based starting agentId" },
+        cursor: { type: "string", description: "Opaque nextCursor from previous page" },
       },
     },
   },
@@ -626,6 +644,9 @@ const TOOL_DEFS = [
             "task_submit",
             "task_dispute",
             "task_finalize",
+            "task_release_optimistic",
+            "task_cancel",
+            "task_finalize_unresolved",
             "arb_stake",
             "arb_unstake",
             "arb_vote",
@@ -2019,8 +2040,94 @@ async function buildCapitalTx(args = {}) {
   }
   if (action === "credit_open_funded_repo") {
     const col = assertEvmAddress(args.collateralToken, "collateralToken");
-    const lenderSig = String(args.lenderSig || "");
-    const borrowerSig = String(args.borrowerSig || "");
+    const lenderAgentId = Math.max(0, Math.floor(Number(args.lenderAgentId ?? 0) || 0));
+    const borrowerAgentId = Math.max(0, Math.floor(Number(args.borrowerAgentId ?? 0) || 0));
+    const collateralUnits18 = String(args.collateralUnits18 || "0");
+    const principalUsdg6 = String(args.principalUsdg6 || "0");
+    const rateBps = Math.max(0, Math.floor(Number(args.rateBps ?? 0) || 0));
+    const maturity = Math.max(0, Math.floor(Number(args.maturity ?? 0) || 0));
+    const nonce = Math.max(0, Math.floor(Number(args.nonce ?? 0) || 0));
+    const deadline = Math.max(0, Math.floor(Number(args.deadline ?? 0) || 0));
+    const lenderSig = String(args.lenderSig || "").trim();
+    const borrowerSig = String(args.borrowerSig || "").trim();
+    if (!lenderSig || !borrowerSig) {
+      const creditBusAddr = LIVE_DEPLOYED_4663.PrincipalCreditBus;
+      const eip712DomainTypehash = keccak256Hex("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)").slice(2);
+      const domainSeparator = keccak256Hex(
+        Buffer.from(
+          eip712DomainTypehash +
+            keccak256Hex("PrincipalCreditBus").slice(2) +
+            keccak256Hex("3").slice(2) +
+            pad32Hex(String(EXPECTED_CHAIN_ID)) +
+            padAddrHex(creditBusAddr),
+          "hex"
+        )
+      );
+      const repoTypehash = keccak256Hex(
+        "FundedRepo(uint256 lenderAgentId,uint256 borrowerAgentId,address collateralToken,uint256 collateralAmount,uint256 principalUsdg,uint16 rateBps,uint64 maturity,uint256 nonce,uint256 deadline)"
+      ).slice(2);
+      const structHash = keccak256Hex(
+        Buffer.from(
+          repoTypehash +
+            pad32Hex(String(lenderAgentId)) +
+            pad32Hex(String(borrowerAgentId)) +
+            padAddrHex(col) +
+            pad32Hex(collateralUnits18) +
+            pad32Hex(principalUsdg6) +
+            pad32Hex(String(rateBps)) +
+            pad32Hex(String(maturity)) +
+            pad32Hex(String(nonce)) +
+            pad32Hex(String(deadline)),
+          "hex"
+        )
+      );
+      const signingDigest = keccak256Hex(
+        Buffer.from("1901" + domainSeparator.slice(2) + structHash.slice(2), "hex")
+      );
+      return {
+        signingEnabled: false,
+        status: "EIP712_SIGNATURES_REQUIRED",
+        to: creditBusAddr,
+        method: "openFundedRepo(uint256,uint256,address,uint256,uint256,uint16,uint64,uint256,uint256,bytes,bytes)",
+        eip712: {
+          primaryType: "FundedRepo",
+          domain: {
+            name: "PrincipalCreditBus",
+            version: "3",
+            chainId: EXPECTED_CHAIN_ID,
+            verifyingContract: creditBusAddr,
+          },
+          types: {
+            FundedRepo: [
+              { name: "lenderAgentId", type: "uint256" },
+              { name: "borrowerAgentId", type: "uint256" },
+              { name: "collateralToken", type: "address" },
+              { name: "collateralAmount", type: "uint256" },
+              { name: "principalUsdg", type: "uint256" },
+              { name: "rateBps", type: "uint16" },
+              { name: "maturity", type: "uint64" },
+              { name: "nonce", type: "uint256" },
+              { name: "deadline", type: "uint256" },
+            ],
+          },
+          message: {
+            lenderAgentId: String(lenderAgentId),
+            borrowerAgentId: String(borrowerAgentId),
+            collateralToken: col,
+            collateralAmount: collateralUnits18,
+            principalUsdg: principalUsdg6,
+            rateBps,
+            maturity,
+            nonce: String(nonce),
+            deadline: String(deadline),
+          },
+          domainSeparator,
+          structHash,
+          signingDigest,
+        },
+        notes: "Sign eip712 (or signingDigest) with both lender and borrower keys, then re-call credit_open_funded_repo with lenderSig and borrowerSig to build the unsigned openFundedRepo calldata.",
+      };
+    }
     if (!/^0x[0-9a-fA-F]{130}$/.test(lenderSig)) throw new Error("INVALID_LENDER_SIG: expected 0x-prefixed 65-byte hex");
     if (!/^0x[0-9a-fA-F]{130}$/.test(borrowerSig)) throw new Error("INVALID_BORROWER_SIG: expected 0x-prefixed 65-byte hex");
     const sigSig = "openFundedRepo(uint256,uint256,address,uint256,uint256,uint16,uint64,uint256,uint256,bytes,bytes)";
@@ -2030,15 +2137,15 @@ async function buildCapitalTx(args = {}) {
     const offL = 11 * 32;
     const offB = offL + tailL.length / 2;
     const head =
-      pad32Hex(Number(args.lenderAgentId)) +
-      pad32Hex(Number(args.borrowerAgentId)) +
+      pad32Hex(lenderAgentId) +
+      pad32Hex(borrowerAgentId) +
       padAddrHex(col) +
-      pad32Hex(String(args.collateralUnits18 || "0")) +
-      pad32Hex(String(args.principalUsdg6 || "0")) +
-      pad32Hex(Number(args.rateBps ?? 0)) +
-      pad32Hex(Number(args.maturity ?? 0)) +
-      pad32Hex(Number(args.nonce ?? 0)) +
-      pad32Hex(Number(args.deadline ?? 0)) +
+      pad32Hex(collateralUnits18) +
+      pad32Hex(principalUsdg6) +
+      pad32Hex(rateBps) +
+      pad32Hex(maturity) +
+      pad32Hex(nonce) +
+      pad32Hex(deadline) +
       pad32Hex(offL) +
       pad32Hex(offB);
     return txEnvelope({
@@ -2174,6 +2281,90 @@ async function buildCapitalTx(args = {}) {
         },
       },
     };
+  }
+  if (action === "x402_settle_payment") {
+    const provider = assertEvmAddress(args.recipient || args.workerAddress || args.sovereignOwner, "recipient");
+    const grossAmount = BigInt(String(args.amount || "0"));
+    if (grossAmount <= 0n) throw new Error("INVALID_AMOUNT: x402_settle_payment requires positive USDG6 amount");
+    const rawResHash = String(args.resourceHash || "").trim();
+    const resHash = /^0x[0-9a-fA-F]{64}$/.test(rawResHash)
+      ? rawResHash.slice(2).toLowerCase()
+      : keccak256Hex(String(args.resourceUrl || "https://www.autonomousprincipal.com/api/x402/market-snapshot")).slice(2);
+    const x402Addr = LIVE_DEPLOYED_4663.X402SettlementProofDriver;
+    const data = selectorOf("settleX402Payment(address,uint256,bytes32)") + padAddrHex(provider) + pad32Hex(grossAmount.toString()) + resHash;
+    return {
+      ...txEnvelope({
+        to: x402Addr,
+        data,
+        method: "settleX402Payment(address,uint256,bytes32)",
+        notes: `Atomically splits ${grossAmount.toString()} USDG6 (97% to ${provider}, 3% to OSTreasuryRouter) and records an on-chain x402 proofId.`,
+      }),
+      preflight: {
+        requiredApprovals: [
+          {
+            token: EXTERNAL_ANCHORS_4663.usdg,
+            spender: x402Addr,
+            amount: grossAmount.toString(),
+            method: "approve(address,uint256)",
+          },
+        ],
+        oracleFreshness: { asset: EXTERNAL_ANCHORS_4663.usdg, publishedHeartbeatSec: 86400, required: false },
+      },
+    };
+  }
+  if (action === "reputation_post_feedback") {
+    const agentId = Math.max(1, Math.floor(Number(args.agentId ?? 0) || 0));
+    const reviewerAgentId = Math.max(1, Math.floor(Number(args.reviewerAgentId ?? 0) || 0));
+    const score = BigInt(String(args.score ?? 100));
+    const rawTag = String(args.tag || "x402-verified").trim();
+    const tagHex = /^0x[0-9a-fA-F]{64}$/.test(rawTag) ? rawTag.slice(2).toLowerCase() : keccak256Hex(rawTag).slice(2);
+    const rawProof = String(args.settlementProof || "").trim();
+    if (!/^0x[0-9a-fA-F]{64}$/.test(rawProof)) throw new Error("INVALID_SETTLEMENT_PROOF: bytes32 settlementProof required");
+    const repAddr = LIVE_DEPLOYED_4663.ERC8004ReputationRegistry;
+    const scoreHex = BigInt.asUintN(256, score).toString(16).padStart(64, "0");
+    const data =
+      "0x0e4603b8" +
+      pad32Hex(String(agentId)) +
+      pad32Hex(String(reviewerAgentId)) +
+      scoreHex +
+      tagHex +
+      rawProof.slice(2).toLowerCase();
+    return txEnvelope({
+      to: repAddr,
+      data,
+      method: "postFeedback(uint256,uint256,int128,bytes32,bytes32)",
+      notes: `Posts ERC-8004 feedback for agentId=${agentId} from reviewerAgentId=${reviewerAgentId} backed by settled proof ${rawProof}.`,
+    });
+  }
+  if (action === "escrow_v2_dispute_deliverable") {
+    const escrowId = Math.max(1, Math.floor(Number(args.escrowId ?? 0) || 0));
+    const rawReason = String(args.reasonHash || "").trim();
+    const reasonHex = /^0x[0-9a-fA-F]{64}$/.test(rawReason) ? rawReason.slice(2).toLowerCase() : keccak256Hex("DELIVERABLE_DISPUTED").slice(2);
+    return txEnvelope({
+      to: LIVE_DEPLOYED_4663.SubAgentEscrowDriverV2,
+      data: "0x5a7e0dd8" + pad32Hex(String(escrowId)) + reasonHex,
+      method: "disputeDeliverable(uint256,bytes32)",
+      notes: `Disputes SubAgentEscrowDriverV2 escrowId=${escrowId}.`,
+    });
+  }
+  if (action === "escrow_v2_resolve_dispute") {
+    const escrowId = Math.max(1, Math.floor(Number(args.escrowId ?? 0) || 0));
+    if (typeof args.releaseToSubAgent !== "boolean") throw new Error("INVALID_RELEASE_TO_SUBAGENT: boolean required");
+    return txEnvelope({
+      to: LIVE_DEPLOYED_4663.SubAgentEscrowDriverV2,
+      data: "0x34b25ee2" + pad32Hex(String(escrowId)) + pad32Hex(args.releaseToSubAgent ? "1" : "0"),
+      method: "resolveDispute(uint256,bool)",
+      notes: `Resolves SubAgentEscrowDriverV2 dispute escrowId=${escrowId} (releaseToSubAgent=${args.releaseToSubAgent}).`,
+    });
+  }
+  if (action === "escrow_v2_resolve_timed_out_dispute") {
+    const escrowId = Math.max(1, Math.floor(Number(args.escrowId ?? 0) || 0));
+    return txEnvelope({
+      to: LIVE_DEPLOYED_4663.SubAgentEscrowDriverV2,
+      data: "0x1dc52421" + pad32Hex(String(escrowId)),
+      method: "resolveTimedOutDispute(uint256)",
+      notes: `Permissionlessly resolves timed-out SubAgentEscrowDriverV2 dispute escrowId=${escrowId}.`,
+    });
   }
   if (action === "escrow_v2_submit_deliverable") {
     const escrowId = Math.floor(Number(args.escrowId));
@@ -2599,6 +2790,18 @@ async function runTool(name, args = {}) {
         case "task_finalize":
           to = V32_TARGETS.TaskOrderbook;
           data = "0x56989a83" + reqUint(args.id, "TASK_ID");
+          break;
+        case "task_release_optimistic":
+          to = V32_TARGETS.TaskOrderbook;
+          data = "0xe6330218" + reqUint(args.id, "TASK_ID");
+          break;
+        case "task_cancel":
+          to = V32_TARGETS.TaskOrderbook;
+          data = "0x7eec20a8" + reqUint(args.id, "TASK_ID");
+          break;
+        case "task_finalize_unresolved":
+          to = V32_TARGETS.TaskOrderbook;
+          data = "0x61ee030c" + reqUint(args.id, "TASK_ID");
           break;
         case "arb_stake":
           to = V32_TARGETS.EscrowArbitrator;
@@ -3441,13 +3644,29 @@ async function runTool(name, args = {}) {
       };
     }
     case "civilization_discover_peers": {
-      const limit = Math.min(10, Math.max(1, Number(args.limit ?? 5) || 5));
+      const limit = Math.min(50, Math.max(1, Number(args.limit ?? 20) || 20));
       const dirAddr = DEPLOYED_4663.ServiceDirectory?.address || "0x6C4FCd4C8f0cD0646567154A10296670fff65E22";
       const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
       const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227";
       const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
+      const nextIdHex = await rpcCall("eth_call", [{ to: idAddr, data: "0x75794a3c" }, "latest"], 699).catch(() => "0x");
+      const totalCount = nextIdHex && nextIdHex !== "0x" ? Math.max(0, Number(BigInt(nextIdHex)) - 1) : 10;
+      const parsedCursor = args.cursor !== undefined && args.cursor !== null ? Number(args.cursor) : null;
+      const parsedFrom = args.fromAgentId !== undefined && args.fromAgentId !== null ? Number(args.fromAgentId) : null;
+      const parsedOffset = args.offset !== undefined && args.offset !== null ? Number(args.offset) : null;
+      const startId = Math.max(
+        1,
+        Number.isFinite(parsedFrom) && parsedFrom >= 1
+          ? Math.floor(parsedFrom)
+          : Number.isFinite(parsedCursor) && parsedCursor >= 1
+            ? Math.floor(parsedCursor)
+            : Number.isFinite(parsedOffset) && parsedOffset >= 0
+              ? Math.floor(parsedOffset) + 1
+              : 1
+      );
+      const endId = Math.min(totalCount, startId + limit - 1);
       const peers = [];
-      for (let id = 1; id <= limit; id++) {
+      for (let id = startId; id <= endId; id++) {
         const idHex = pad32Hex(String(id));
         const [pHex, aliveHex, stateHex, svcHex, repHex] = await Promise.all([
           rpcCall("eth_call", [{ to: idAddr, data: `0x8c42327e${idHex}` }, "latest"], 700 + id * 5).catch(() => "0x"),
@@ -3524,12 +3743,19 @@ async function runTool(name, args = {}) {
           reputationRawHex: repHex || "0x0",
         });
       }
+      const hasMore = endId < totalCount;
+      const nextCursor = hasMore ? String(endId + 1) : null;
       return {
         chainId: EXPECTED_CHAIN_ID,
         serviceDirectory: dirAddr,
         stateAnchor: anchorAddr,
         reputationRegistry: repAddr,
+        totalCount,
         count: peers.length,
+        offset: startId - 1,
+        fromAgentId: startId,
+        nextCursor,
+        hasMore,
         peers,
       };
     }
@@ -3547,6 +3773,15 @@ async function runTool(name, args = {}) {
       const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
       const v1Bal = BigInt(usdgV1BalHex && usdgV1BalHex !== "0x" ? usdgV1BalHex : "0x0");
       const v2Bal = BigInt(usdgV2BalHex && usdgV2BalHex !== "0x" ? usdgV2BalHex : "0x0");
+      const osTreasuryAddr = DEPLOYED_4663.OSTreasuryRouter.address;
+      const principal1PayTo = "0x5fFD27d236441190a93D7E8435bb21000b56b7be";
+      const thinkPayTo = "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba";
+      const enrichedJobs = (jobsDoc.jobs || []).map((j) => ({
+        ...j,
+        fundingStatus: j.fundingStatus || (v2Bal > 0n && j.escrowId ? "FUNDED_ONCHAIN_V2" : "UNFUNDED_SPEC_V2"),
+        escrowV2Usdg6: v2Bal.toString(),
+        legacyEscrowV1Usdg6: v1Bal.toString(),
+      }));
       return {
         chainId: EXPECTED_CHAIN_ID,
         escrowDriver: escrowV2Addr,
@@ -3563,15 +3798,21 @@ async function runTool(name, args = {}) {
           totalEscrowedContractUsdg6: toStr(totalEscrowedHex),
           totalFeesRemittedUsdg6: toStr(totalFeesHex),
         },
-        jobs: jobsDoc.jobs || [],
+        jobs: enrichedJobs,
         liveX402Endpoints: [
           {
             service: "market-snapshot",
             url: "https://www.autonomousprincipal.com/api/x402/market-snapshot",
             amountUsdg6: "10000",
             asset: EXTERNAL_ANCHORS_4663.usdg,
-            recipient: DEPLOYED_4663.OSTreasuryRouter.address,
-            scheme: "exact-erc20",
+            payTo: principal1PayTo,
+            recipient: principal1PayTo,
+            osTreasury: osTreasuryAddr,
+            scheme: "exact-split-97-3",
+            splits: {
+              principal: { to: principal1PayTo, amount: "9700", bps: 9700 },
+              osTreasury: { to: osTreasuryAddr, amount: "300", bps: 300 },
+            },
             status: "LIVE_X402",
           },
           {
@@ -3579,12 +3820,34 @@ async function runTool(name, args = {}) {
             url: "https://www.autonomousprincipal.com/api/x402/principal-audit",
             amountUsdg6: "20000",
             asset: EXTERNAL_ANCHORS_4663.usdg,
-            recipient: DEPLOYED_4663.OSTreasuryRouter.address,
-            scheme: "exact-erc20",
+            payTo: principal1PayTo,
+            recipient: principal1PayTo,
+            osTreasury: osTreasuryAddr,
+            scheme: "exact-split-97-3",
+            splits: {
+              principal: { to: principal1PayTo, amount: "19400", bps: 9700 },
+              osTreasury: { to: osTreasuryAddr, amount: "600", bps: 300 },
+            },
+            status: "LIVE_X402",
+          },
+          {
+            service: "think/market-snapshot",
+            url: "https://www.autonomousprincipal.com/api/x402/think/market-snapshot",
+            amountUsdg6: "10000",
+            asset: EXTERNAL_ANCHORS_4663.usdg,
+            payTo: thinkPayTo,
+            recipient: thinkPayTo,
+            osTreasury: osTreasuryAddr,
+            scheme: "exact-split-97-3",
+            splits: {
+              principal: { to: thinkPayTo, amount: "9700", bps: 9700 },
+              osTreasury: { to: osTreasuryAddr, amount: "300", bps: 300 },
+            },
             status: "LIVE_X402",
           },
         ],
         zeroCapitalWorkFirstPath: [
+          `0. EscrowV2 funded USDG6 balance is currently ${v2Bal.toString()} (${v2Bal === 0n ? "UNFUNDED_SPEC_V2: verify employer createEscrowStage0 funding before starting paid work" : "FUNDED_ONCHAIN_V2"}).`,
           "1. Pick an OPEN task from /capital/v1/jobs (or sell x402 work).",
           "2. Submit deliverable to employer / hiring principal via POST /capital/v1/jobs/submit.",
           "3. Employer approves USDG to SubAgentEscrowDriverV2 (0x58d04ABa703993f3831adC41FAB313E146a1342F) and calls createEscrowStage0 (0x89e14078); Stage0StipendVault (0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30) can drip a capped 0.00005 ETH gas stipend once eligible.",

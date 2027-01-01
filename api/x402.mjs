@@ -8,7 +8,7 @@ import {
 } from "./_contracts.mjs";
 
 const ERC20_TRANSFER_TOPIC0 = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
-const MAX_RECEIPT_AGE_BLOCKS = 120n;
+const MAX_RECEIPT_AGE_SEC = 600n;
 const V30_OS_TREASURY = "0x18A0a42E554877602606c981F466E72919F1B072";
 const PRINCIPALS_PAY_TO = {
   "1": "0x5fFD27d236441190a93D7E8435bb21000b56b7be",
@@ -24,7 +24,7 @@ const ALLOWED_RPC_METHODS = new Set([
   "eth_gasPrice",
 ]);
 
-// In-instance replay protection (paired with 120-block receipt age cap to bound serverless cold starts)
+// In-instance replay protection (paired with 600s timestamp receipt age cap)
 const seenTxHashes = new Set();
 
 const SERVICES = {
@@ -85,7 +85,7 @@ function buildChallenge(cfg, memo, payTo, resourceUrl = null) {
   return {
     x402Version: 2,
     error: "PAYMENT_REQUIRED",
-    scheme: "exact-erc20",
+    scheme: "exact-split-97-3",
     network: `eip155:${EXPECTED_CHAIN_ID}`,
     asset: EXTERNAL_ANCHORS_4663.usdg,
     payTo,
@@ -93,20 +93,33 @@ function buildChallenge(cfg, memo, payTo, resourceUrl = null) {
     osTreasury: V30_OS_TREASURY,
     amountUsdg6: cfg.amountUsdg6,
     amount: cfg.amountUsdg6,
+    maxReceiptAgeSec: Number(MAX_RECEIPT_AGE_SEC),
     resource: { url: effectiveUrl },
     splits: {
-      principal: { to: payTo, amount: principalNet.toString() },
-      osTreasury: { to: V30_OS_TREASURY, amount: fee.toString() },
+      principal: { to: payTo, amount: principalNet.toString(), bps: 9700 },
+      osTreasury: { to: V30_OS_TREASURY, amount: fee.toString(), bps: 300 },
       principalNetUsdg6: principalNet.toString(),
       osTreasuryUsdg6: fee.toString(),
       payTo,
       feeBps: 300,
     },
+    atomicSettlement: {
+      contract: DEPLOYED_4663.X402SettlementProofDriver.address,
+      method: "settleX402Payment(address provider, uint256 grossAmountUsdg6, bytes32 resourceHash)",
+      selector: "0x4766f817",
+      args: {
+        provider: payTo,
+        grossAmountUsdg6: cfg.amountUsdg6,
+        resourceUrl: effectiveUrl,
+      },
+      mcpTool: "capital_build_capital_tx",
+      mcpAction: "x402_settle_payment",
+    },
     service: cfg.service,
     description: cfg.description,
     memo,
     instructions:
-      "Send 97% USDG to payTo and 3% USDG to osTreasury on Robinhood Chain (4663) in one atomic tx or paired { txHash, treasuryTxHash } (via PAYMENT-SIGNATURE base64 JSON or X-PAYMENT-TX / X-PAYMENT-TREASURY-TX headers). Receipts older than 120 blocks are rejected.",
+      "Send 97% USDG to payTo and 3% USDG to osTreasury on Robinhood Chain (4663) in one atomic X402SettlementProofDriver.settleX402Payment tx or paired { txHash, treasuryTxHash } (via PAYMENT-SIGNATURE base64 JSON or X-PAYMENT-TX / X-PAYMENT-TREASURY-TX headers). Receipts older than 600 seconds are rejected.",
   };
 }
 
@@ -172,10 +185,10 @@ async function verifySplitUsdgPayment({ txHash, treasuryTxHash, payTo, osTreasur
   const minNet = gross - minFee;
 
   const isSingleTx = cleanTx === cleanTreasuryTx;
-  const [receipt, treasuryReceipt, latestBlockHex] = await Promise.all([
+  const [receipt, treasuryReceipt, latestBlock] = await Promise.all([
     rpcCall("eth_getTransactionReceipt", [cleanTx], 10).catch(() => null),
     isSingleTx ? Promise.resolve(null) : rpcCall("eth_getTransactionReceipt", [cleanTreasuryTx], 12).catch(() => null),
-    rpcCall("eth_blockNumber", [], 11).catch(() => null),
+    rpcCall("eth_getBlockByNumber", ["latest", false], 11).catch(() => null),
   ]);
   const effectiveTreasuryReceipt = isSingleTx ? receipt : treasuryReceipt;
 
@@ -186,12 +199,19 @@ async function verifySplitUsdgPayment({ txHash, treasuryTxHash, payTo, osTreasur
     return { ok: false, reason: "TREASURY_RECEIPT_NOT_CONFIRMED" };
   }
 
-  if (latestBlockHex) {
-    const head = BigInt(latestBlockHex);
-    if (receipt.blockNumber && head - BigInt(receipt.blockNumber) > MAX_RECEIPT_AGE_BLOCKS) {
+  if (latestBlock?.timestamp) {
+    const headTs = BigInt(latestBlock.timestamp);
+    const [rBlock, tBlock] = await Promise.all([
+      receipt.blockNumber ? rpcCall("eth_getBlockByNumber", [receipt.blockNumber, false], 13).catch(() => null) : Promise.resolve(null),
+      !isSingleTx && effectiveTreasuryReceipt.blockNumber
+        ? rpcCall("eth_getBlockByNumber", [effectiveTreasuryReceipt.blockNumber, false], 14).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+    if (rBlock?.timestamp && headTs - BigInt(rBlock.timestamp) > MAX_RECEIPT_AGE_SEC) {
       return { ok: false, reason: "RECEIPT_TOO_OLD" };
     }
-    if (effectiveTreasuryReceipt.blockNumber && head - BigInt(effectiveTreasuryReceipt.blockNumber) > MAX_RECEIPT_AGE_BLOCKS) {
+    const effBlock = isSingleTx ? rBlock : tBlock;
+    if (effBlock?.timestamp && headTs - BigInt(effBlock.timestamp) > MAX_RECEIPT_AGE_SEC) {
       return { ok: false, reason: "RECEIPT_TOO_OLD" };
     }
   }

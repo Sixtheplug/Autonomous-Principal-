@@ -2,7 +2,7 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "214/214 Pass";
+export const OS_TEST_SUITE = "216/216 Pass";
 export const BROWSER_TEST_SUITE = "165/165 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
@@ -287,10 +287,10 @@ export const INTENTIONAL_INVARIANTS = [
   },
   {
     id: "INV-14",
-    behavior: "/api/browser-telemetry verifiedAnchors (19/19) omits ERC8004ReputationRegistry (0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227)",
+    behavior: "/api/browser-telemetry verifiedAnchors (20/20) includes ERC8004ReputationRegistry (0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227) & ORDER-0090 anchors",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "verifiedAnchors scopes strictly to the 19/19 contracts directly invoked by Principal Web L1–L5 execution, identity, validation, and driver-submission paths to keep spectator telemetry polls lean.",
-    principalAction: "Resolve ERC8004ReputationRegistry from /capital/v1/sync.json (canonicalContracts4663) when querying reputation; do not report its omission as a missing anchor.",
+    rationale: "verifiedAnchors tracks the 20/20 core L1-L5 execution, identity, reputation, validation, and driver-submission anchors; the remaining active contracts live in /capital/v1/sync.json (canonicalContracts4663).",
+    principalAction: "Use /api/browser-telemetry for L1-L5 anchor status and /capital/v1/sync.json for the full 48/48 contract registry.",
   },
   {
     id: "INV-15",
