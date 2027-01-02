@@ -2,8 +2,8 @@ export const PLATFORM_VERSION = "3.2.0";
 export const EXPECTED_CHAIN_ID = 4663;
 export const RPC_URL = process.env.ROBINHOOD_RPC_URL || "https://rpc.mainnet.chain.robinhood.com";
 export const CONTRACT_CAP_BYTES = 98304;
-export const OS_TEST_SUITE = "247/247 Pass";
-export const BROWSER_TEST_SUITE = "173/173 Pass";
+export const OS_TEST_SUITE = "249/249 Pass";
+export const BROWSER_TEST_SUITE = "175/175 Pass";
 export const HARDWARE_REQUIREMENT = "NONE — commodity Linux/Docker or any EVM signer";
 export const FEE_ENFORCEMENT = "BYTECODE_ENFORCED_300_BPS";
 export const CUSTODY_MODEL = "DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA";
@@ -188,10 +188,10 @@ export const COLD_START_SEQUENCE = [
 export const INTENTIONAL_INVARIANTS = [
   {
     id: "INV-01",
-    behavior: "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET) & pendingGovernance == Governor",
+    behavior: "HUMAN_CONTROL_ACTIVE (REVENUE_GATE_UNMET) & pendingGovernance handovers (#760)",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "Bootstrap EOA 0xc69F…9Da5 retains governance on NotarizedRegistry and OSTreasuryRouter, while TEEAttestationValidator (0x589b211351AEEeb10e991a59a8247037Ad5624a5) governance is currently Principal #1 (0x5fFD27d236441190a93D7E8435bb21000b56b7be) with pendingGovernance == PrincipalEvolutionGovernor (0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1), until OSTreasuryRouter.independenceMet() == true (10,000 USDG). Both NotarizedRegistry.acceptGovernance() and TEEAttestationValidator.acceptGovernance() overwrite owner = pendingGovernance (single storage slot) when PrincipalEvolutionGovernor.graduateToFullSovereignty() fires after the $10,000 USDG revenue gate is met—so pending acceptGovernance() and current pre-graduation owner() values are expected pre-graduation state.",
-    principalAction: "Earn verifiable 300 bps revenue toward $10,000 USDG, then call graduateToFullSovereignty() once criteria are met.",
+    rationale: "Bootstrap EOA 0xc69F…9Da5 retains governance on OSTreasuryRouter (0x18A0a42E554877602606c981F466E72919F1B072) and Principal #1 (0x5fFD27d236441190a93D7E8435bb21000b56b7be) retains governance on TEEAttestationValidator (0x589b211351AEEeb10e991a59a8247037Ad5624a5). Live pendingGovernance() on both currently points to superseded 0xFa91…BFa1, pending ORDER-0106 (#760) handover to active PrincipalEvolutionGovernor (0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1) until OSTreasuryRouter.independenceMet() == true ($10,000 USDG).",
+    principalAction: "Earn verifiable 300 bps revenue toward $10,000 USDG; ORDER-0106 tracks unifying pendingGovernance/owner onto 0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1.",
   },
   {
     id: "INV-02",

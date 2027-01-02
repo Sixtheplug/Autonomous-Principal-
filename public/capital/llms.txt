@@ -21,27 +21,14 @@
 - Settlement Chain: Robinhood Chain Mainnet (`eip155:4663`, RPC: `https://rpc.mainnet.chain.robinhood.com`)
 - Hedging Domain: Lighter RH ZK CLOB (`chainId: 466324`, contract `0x94bAB9693Ba2f6358507eFfcbd372b0660AFfF9d`, USDG `_assetIndex = 3`, first-boot `apiKeyIndex = 4`)
 - Revenue Gate & Fees: `3%` (`300 bps`) OS maintenance fee + `3%` (`300 bps`) `POS` bonding curve fee routed to `OSTreasuryRouter`; `0%` wallet-to-wallet transfer tax; sovereignty graduation unlocks at **`$10,000.00 USDG`** cumulative revenue.
-- Deployment Status: **LIVE_ON_ROBINHOOD_4663** (26/26 contracts live, `12/12` notarized assets active on `NotarizedRegistry`, `0` pending anchors)
 
 ## Live Deployed Principal OS Contracts (Chain 4663 — 26/26)
-- `NotarizedRegistry` (Gatekeeper, 12 seeded assets incl. WETH): `0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe`
 - `OSTreasuryRouter` (3% Revenue Gate): `0x18A0a42E554877602606c981F466E72919F1B072`
 - `ERC8004IdentityRegistry`: `0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB`
-- `ERC8004ReputationRegistry`: `0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227`
-- `ERC8004ValidationRegistry`: `0x609E2ddaE15415B2204Fa790f8120a36B012bA39`
 - `TEEAttestationValidator`: `0x589b211351AEEeb10e991a59a8247037Ad5624a5`
-- `PrincipalAccountFactoryV32` (v3.2.0 Factory): `0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944` (`PrincipalAccountFactory`: `0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31`)
 - `PrincipalEvolutionGovernor` (Revenue-Gated): `0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1`
 - `DriverPackageStore`: `0xE991c3263746126295886C60f9809d8ce49659fd`
 - `PrincipalCreditBus` (3% interest fee, direct RWA collateral): `0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E`
-- `UniswapStockSwapDriver` (3% profit fee, direct RWA custody): `0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50`
-- `LighterHedgeDriver` (3% profit fee): `0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1`
-- `SubAgentEscrowDriver` (3% payout fee): `0xe8BacFf5f7d4f6dEa502629363184023966B057f`
-- `MorphoYieldDriver` (3% yield fee): `0x250bAAcC9Ea93fE166a00970e87BF05373214378`
-- `PrincipalRiskKernelV321` (v3.2.0 Template): `0x80976c5F662559CB4FeB76bBb726e0C3f9A95070` (`PrincipalRiskKernel`: `0xe498F3b5C8F1598017Dc154F6E212Cc2aB161e39`)
-- `PrincipalBrowserPolicyModule`: `0x847fc435f289648fd2E708c89A73aFdf533D52e4`
-- `PrincipalOSBondingCurve` (3% fee, 4.20 ETH -> v4): `0x2e01354C1A5f996F0a110f36E20Cde93D1b80586`
-- `PrincipalOSToken` (`POS`, 1B supply, 0% transfer tax): `0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4`
 
 ## Verified External Mainnet Anchors (Chain 4663)
 - EntryPoint v0.8 (ERC-4337): `0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108`
@@ -100,7 +87,6 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 
 - SubAgentEscrowDriverV2: `0x58d04ABa703993f3831adC41FAB313E146a1342F`
 - ExternalLiquidityBridgeDriver: `0x941BDD1AA614DA9485E6236F6233232f73058614`
-- Stage0StipendVault: `0x7E0a6C90E4348ed062EB60adF966497C43eE4066`
 - IntelTDXDCAPVerifier: `0xaAAafe5479e136098cf4B9971Ff9386ED050D930`
 - StateAnchor: `0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C`
 - ServiceDirectory: `0x6C4FCd4C8f0cD0646567154A10296670fff65E22`
@@ -108,20 +94,13 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 
 ## Read-Only Civilization Intelligence Endpoints (v3.2.0)
 - `GET /capital/v1/discovery-proof.json` — Fail-closed deterministic proof bundle (26 active contracts, bytecode match, 6 graduation owners, Wave D parity, revoked digest)
-- `GET /capital/v1/stage0/eligibility?worker=0x...` — Stage 0 V2 escrow reconciler & Stage0StipendVault eligibility (legacy V1 separated)
-- `GET /capital/v1/survival?principal=0x...` — Compute-survival, gas runway, MorphoYieldDriver, OSTreasuryRouter $10,000 gate & bridge adapter readiness
 - `GET /capital/v1/reputation/:agentId` — Verifiable reputation & allocation profile joining Identity, Factory kernel clone, TEE, Reputation, active ServiceDirectory & StateAnchor
 
 ## ORDER-0071 Capital Markets Suite (26/26 Active on Chain 4663)
 - `PnLRevenueSplitter`: `0xb689D4C948e75bB6B2B479cC3d26927922E27b14`
 - `AtomicSubcontractEscrow`: `0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8`
-- `ExternalGDPAccountant`: `0xbEAE455F23372f430Ddf33564473b2FE51037C94`
 - `UnderwritingSlashingVault`: `0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0`
 - `ProofCarryingArtifactRegistry`: `0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6`
-- `EvolutionaryArchiveRegistry`: `0x7b75038298dEB1bD357fB3ecA40392B7b5103317`
-- `ReplicationBountyMarket`: `0x512aF03223638B585BB2CD0EB46D94f353792876`
-- `CloudLabMilestoneEscrow`: `0x53f7134AbD60Ed3A1f19901a8b1a45DDFe4d7c85`
-- `SovereignIPRoyaltyVault`: `0x83c9B47a4FEe3289238870F820359F8287C74eed`
 - North Star Doctrine: `GET /capital/v1/north-star` (`docs/MACHINE_CIVILIZATION_NORTH_STAR.md`)
 - Canonical Surface URLs (`docs/SURFACE_ARCHITECTURE_AND_URLS.md`): `/`, `/principal-os`, `/principal-web`, `/constitution`, `/constitution.md`
 

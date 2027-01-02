@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.2.0",
-  "browserTestSuite": "173/173 Pass",
-  "osTestSuite": "247/247 Pass",
+  "browserTestSuite": "175/175 Pass",
+  "osTestSuite": "249/249 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -37,7 +37,7 @@
     "repository": "https://github.com/Sixtheplug/ai-principal-browser",
     "osRepository": "https://github.com/Sixtheplug/ai-principal-os",
     "bootFlow": [
-      "npm run bootstrap:principal (scripts/bootstrap-principal.mjs — in-RAM HKDF-SHA256, Stage0StipendVault check, unsigned ERC-8004 + ServiceDirectory payloads)",
+      "npm run bootstrap:principal (scripts/bootstrap-principal.mjs — in-RAM HKDF-SHA256, unsigned ERC-8004 + ServiceDirectory payloads)",
       "src/signer/signer-worker.mjs + src/signer/lighter-wasm.mjs (isolated target:selector allowlist + ECgFp5 Schnorr WASM)",
       "src/daemon.mjs (PrincipalLedger + Watchdog + MerchantRail + Wave C1 middleware + ServiceDirectory x402 discovery/failover + workLoop + isolated trybot-worker.mjs)"
     ],
@@ -70,25 +70,32 @@
     }
   },
   "coreContracts": {
-    "PrincipalBrowserPolicyModule": "0x847fc435f289648fd2E708c89A73aFdf533D52e4",
     "PrincipalRiskKernelV321": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
     "PrincipalAccountFactoryV32": "0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944",
-    "NotarizedRegistry": "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe",
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
     "PrincipalEvolutionGovernor": "0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1",
-    "UniswapStockSwapDriver": "0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50",
-    "LighterHedgeDriver": "0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1",
-    "MorphoYieldDriver": "0x250bAAcC9Ea93fE166a00970e87BF05373214378",
     "SubAgentEscrowDriverV2": "0x58d04ABa703993f3831adC41FAB313E146a1342F",
-    "legacyEscrowDriverV1": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
     "PrincipalCreditBus": "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E",
-    "PrincipalOSToken": "0xAFf0C140597eFeA5C6e7Ce8e5c02Eb07d280e0b4",
-    "PrincipalOSBondingCurve": "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586",
     "X402SettlementProofDriver": "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b",
     "PnLRevenueSplitter": "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
     "AtomicSubcontractEscrow": "0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8",
-    "ExternalGDPAccountant": "0xbEAE455F23372f430Ddf33564473b2FE51037C94",
-    "UnderwritingSlashingVault": "0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0"
+    "UnderwritingSlashingVault": "0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0",
+    "ERC8004IdentityRegistry": "0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB",
+    "TEEAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
+    "DriverPackageStore": "0xE991c3263746126295886C60f9809d8ce49659fd",
+    "ExternalLiquidityBridgeDriver": "0x941BDD1AA614DA9485E6236F6233232f73058614",
+    "IntelTDXDCAPVerifier": "0xaAAafe5479e136098cf4B9971Ff9386ED050D930",
+    "StateAnchor": "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C",
+    "ServiceDirectory": "0x6C4FCd4C8f0cD0646567154A10296670fff65E22",
+    "EscrowArbitrator": "0xcA144888B99Ce8999C410ADC2451e5DC6d55DbB5",
+    "TaskOrderbook": "0x2a3a26E4025133A92A9C10fEa1e62647A612e7c1",
+    "MorphoYieldDriverV32": "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
+    "UniswapStockSwapDriverV32": "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557",
+    "LighterHedgeDriverV32": "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",
+    "SwarmFactory": "0x63bDAf3A11D5eB9184a5E31Dcf05b7c50A87d527",
+    "ComputeStream": "0xE3133b36Ba633306AD91c83dACFFA6bc9CA7F3AF",
+    "ResearchSandboxRegistry": "0xDB2598f1A09D9C6705d0d3dcdf13D3102F5931Cb",
+    "ProofCarryingArtifactRegistry": "0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6"
   },
   "externalAnchors": {
     "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
@@ -174,7 +181,7 @@
       "behavior": "HTTP 404 (registered: false, active: false, spawned: false) on /capital/v1/principals/{agentId}/registration.json",
       "status": "INTENTIONAL_NOT_A_BUG",
       "rationale": "Live Chain 4663 ERC-8004 lookup; returns 200 only after agentId is actually registered on-chain.",
-      "principalAction": "Treat 404 as unspawned/unregistered truth; spawn via PrincipalAccountFactory before querying registration metadata."
+      "principalAction": "Treat 404 as unspawned/unregistered truth; spawn via PrincipalAccountFactoryV32 before querying registration metadata."
     },
     {
       "id": "INV-09",
@@ -213,7 +220,7 @@
     },
     {
       "id": "INV-14",
-      "behavior": "/api/browser-telemetry verifiedAnchors (20 anchors) includes ERC8004ReputationRegistry (0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227) and ORDER-0090 PrincipalRiskKernelV321 / PrincipalAccountFactoryV32",
+      "behavior": "/api/browser-telemetry verifiedAnchors (20 anchors) tracks ORDER-0090 PrincipalRiskKernelV321 / PrincipalAccountFactoryV32",
       "status": "INTENTIONAL_NOT_A_BUG",
       "rationale": "verifiedAnchors tracks the 20 core L1–L5 execution, identity, reputation, validation, and driver-submission anchors; resolve the full 26/26 contract set from /capital/v1/sync.json (canonicalContracts4663).",
       "principalAction": "Use /api/browser-telemetry for live L1–L5 anchor status and /capital/v1/sync.json for the complete 26/26 contract registry."

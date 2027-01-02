@@ -1508,14 +1508,21 @@ function buildSpawnPrincipal(args = {}) {
     : "";
   return {
     chainId: EXPECTED_CHAIN_ID,
-    to: LIVE_ALL_DEPLOYED_4663.PrincipalAccountFactory,
+    to: LIVE_DEPLOYED_4663.PrincipalAccountFactoryV32,
     data: selector + head + tail,
     value: "0",
     requiredSender: sovereignAccount,
     method: "spawnPrincipal(address,uint256,string)",
     gasLane: "ZERO_TIP",
     executionMode: "DIRECT_EOA",
-    notes: `msg.sender MUST equal sovereignAccount (${sovereignAccount}), otherwise PrincipalAccountFactory.spawnPrincipal reverts UnauthorizedSpawnCaller (0x1b1fecc4). Deploys a sovereign PrincipalRiskKernel clone.${parentNote}`,
+    preflight: {
+      ok: false,
+      pendingIssue: 759,
+      activeFactory: LIVE_DEPLOYED_4663.PrincipalAccountFactoryV32,
+      identityRegistry: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry,
+      reason: "ERC8004IdentityRegistry.accountFactory() is still 0x95c7…862a pending ORDER-0106 authorization; spawnPrincipal on PrincipalAccountFactoryV32 will revert NotAuthorizedRegistrar() until #759 executes.",
+    },
+    notes: `msg.sender MUST equal sovereignAccount (${sovereignAccount}), otherwise PrincipalAccountFactoryV32.spawnPrincipal reverts UnauthorizedSpawnCaller (0x1b1fecc4). PREFLIGHT ADVISORY (#759): ERC8004IdentityRegistry.accountFactory() is pending ORDER-0106 authorization to ${LIVE_DEPLOYED_4663.PrincipalAccountFactoryV32}; do NOT broadcast until #759 executes.${parentNote}`,
     selector,
     unsigned: true,
     args: { sovereignAccount, parentAgentId, agentUri },

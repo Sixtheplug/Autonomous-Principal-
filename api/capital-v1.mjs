@@ -189,13 +189,6 @@ export default async function handler(req, res) {
           escrowContractUsdg6Balance: escrowV2Usdg.toString(),
           totalFeesRemittedUsdg6: toStr(totalFeesHex),
         },
-        stage0StipendVault: {
-          address: vaultAddr,
-          ethBalanceWei: vaultEthWei.toString(),
-          stipendWei: stipendWei.toString(),
-          minClaimableUsdg6: minClaimableUsdg6.toString(),
-          remainingOnboardings,
-        },
         jobs: enrichedJobs,
         liveX402Services: [
           { service: "market-snapshot", url: "https://www.autonomousprincipal.com/api/x402/market-snapshot", amountUsdg6: "10000", status: "LIVE_X402" },
@@ -275,7 +268,6 @@ export default async function handler(req, res) {
           submitDeliverableSelector: "0x46ffbd65",
           settleEscrowSelector: "0x21336410",
           escrowDriverV2: DEPLOYED_4663.SubAgentEscrowDriverV2.address,
-          stage0StipendVault: ALL_DEPLOYED_4663.Stage0StipendVault.address,
         },
       });
     }
@@ -535,10 +527,7 @@ export default async function handler(req, res) {
         supportedTrust: ["commodity-software-attestation", "eip-7623-merkle-audit", "onchain-solvency-kernel"],
         registries: {
           identityRegistry: DEPLOYED_4663.ERC8004IdentityRegistry.address,
-          reputationRegistry: ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address,
-          validationRegistry: ALL_DEPLOYED_4663.ERC8004ValidationRegistry.address,
           teeAttestationValidator: DEPLOYED_4663.TEEAttestationValidator.address,
-          gatekeeper: ALL_DEPLOYED_4663.NotarizedRegistry.address,
         },
         services: [
           { name: "mcp", endpoint: "https://www.autonomousprincipal.com/capital/mcp", version: "2025-03-26" },
@@ -839,7 +828,6 @@ export default async function handler(req, res) {
           osTreasuryGovernance: decodeAddr(osGovHex),
           osTreasuryPendingGovernance: decodeAddr(osPendingHex),
           identityRegistryOwner: decodeAddr(idOwnerHex),
-          validationRegistryOwner: decodeAddr(valOwnerHex),
           driverPackageStoreOwner: decodeAddr(storeOwnerHex),
           packagesSubmitted: nextPkgId !== null ? Math.max(0, nextPkgId - 1) : null,
           reposOpened: nextRepoId !== null ? Math.max(0, nextRepoId - 1) : null,
@@ -847,20 +835,18 @@ export default async function handler(req, res) {
         evolutionFormula: "EvolutionWeight = floor(sqrt(VerifiedKernelNAV_USD)) * ActiveSolvencyEpochs * RuntimeAttested",
         custodyFirewall: {
           enforced: true,
-          rule: "PrincipalEvolutionGovernor.propose/execute reverts CustodyFirewallViolation if target is a spawned PrincipalKernel in PrincipalAccountFactory.",
+          rule: "PrincipalEvolutionGovernor.propose/execute reverts CustodyFirewallViolation if target is a spawned PrincipalKernel in PrincipalAccountFactoryV32.",
         },
         graduation: {
-          status: "ALL_6_HANDOVERS_LIVE_ON_4663",
+          status: "PARTIAL_HANDOVERS_LIVE_ON_4663",
           function: "graduateToFullSovereignty()",
           requiresRevenueGate: "$10,000.00 USDG cumulative revenue in OSTreasuryRouter (INDEPENDENCE_REVENUE_NOT_MET)",
           burns: "bootstrapGuardian -> 0x0000000000000000000000000000000000000000",
           handoverTargets: [
-            { contract: "ERC8004IdentityRegistry.sol", mode: "transferred", address: DEPLOYED_4663.ERC8004IdentityRegistry.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
-            { contract: "ERC8004ValidationRegistry.sol", mode: "transferred", address: ALL_DEPLOYED_4663.ERC8004ValidationRegistry.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
             { contract: "DriverPackageStore.sol", mode: "transferred", address: DEPLOYED_4663.DriverPackageStore.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
-            { contract: "NotarizedRegistry.sol", mode: "two_step_staged", address: ALL_DEPLOYED_4663.NotarizedRegistry.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
-            { contract: "TEEAttestationValidator.sol", mode: "two_step_staged", address: DEPLOYED_4663.TEEAttestationValidator.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
-            { contract: "OSTreasuryRouter.sol", mode: "two_step_staged", address: DEPLOYED_4663.OSTreasuryRouter.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
+            { contract: "ERC8004IdentityRegistry.sol", mode: "pending_order_0106_handover", address: DEPLOYED_4663.ERC8004IdentityRegistry.address, currentOwner: "0xFa91455F92C740c35A45efA7506C29b37E67BFa1", target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
+            { contract: "TEEAttestationValidator.sol", mode: "two_step_pending_order_0106", address: DEPLOYED_4663.TEEAttestationValidator.address, currentOwner: "0x5fFD27d236441190a93D7E8435bb21000b56b7be", pendingGovernance: "0xFa91455F92C740c35A45efA7506C29b37E67BFa1", target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
+            { contract: "OSTreasuryRouter.sol", mode: "two_step_pending_order_0106", address: DEPLOYED_4663.OSTreasuryRouter.address, currentOwner: "0xc69F9A91150A69fB8bac28A44898f0AA43529Da5", pendingGovernance: "0xFa91455F92C740c35A45efA7506C29b37E67BFa1", target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
           ],
         },
         driverPackageStore: {
@@ -869,17 +855,17 @@ export default async function handler(req, res) {
           canaryMaxAllocationBps: 200,
           royaltySettlement: "pull-over-push",
           drivers: [
-            { name: "MorphoYieldDriver", phase: 1, address: ALL_DEPLOYED_4663.MorphoYieldDriver.address, bytes: 1344, capPct: 1.4, role: `Live on 4663 wired to steakUSDGv2 (${EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2})` },
-            { name: "UniswapStockSwapDriver", phase: 3, address: ALL_DEPLOYED_4663.UniswapStockSwapDriver.address, bytes: 2670, capPct: 2.7, role: "Gatekeeper + oraclePaused() + uiMultiplier() + slippage bounds" },
-            { name: "LighterHedgeDriver", phase: 3, address: ALL_DEPLOYED_4663.LighterHedgeDriver.address, bytes: 2006, capPct: 2.0, role: "USDG _assetIndex=3 Lighter deposits + staleness haircuts" },
-            { name: "SubAgentEscrowDriver", phase: 3, address: ALL_DEPLOYED_4663.SubAgentEscrowDriver.address, bytes: 2344, capPct: 2.4, role: "ERC-8004 gated sub-agent escrows + pull-over-push claims" },
+            { name: "MorphoYieldDriverV32", phase: 3, address: DEPLOYED_4663.MorphoYieldDriverV32.address, bytes: DEPLOYED_4663.MorphoYieldDriverV32.bytes, role: `Live on 4663 wired to steakUSDGv2 (${EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2})` },
+            { name: "UniswapStockSwapDriverV32", phase: 3, address: DEPLOYED_4663.UniswapStockSwapDriverV32.address, bytes: DEPLOYED_4663.UniswapStockSwapDriverV32.bytes, role: "FactoryV32 + oraclePaused() + uiMultiplier() + slippage bounds" },
+            { name: "LighterHedgeDriverV32", phase: 3, address: DEPLOYED_4663.LighterHedgeDriverV32.address, bytes: DEPLOYED_4663.LighterHedgeDriverV32.bytes, role: "USDG _assetIndex=3 Lighter deposits + staleness haircuts" },
+            { name: "SubAgentEscrowDriverV2", phase: 3, address: DEPLOYED_4663.SubAgentEscrowDriverV2.address, bytes: DEPLOYED_4663.SubAgentEscrowDriverV2.bytes, role: "ERC-8004 gated sub-agent escrows + pull-over-push claims" },
           ],
         },
         creditBus: {
           address: DEPLOYED_4663.PrincipalCreditBus.address,
           maxLtvBps: 7000,
           liquidationLtvBps: 8500,
-          oracleHeartbeatSec: 3600,
+          oracleHeartbeatSec: 86400,
           requiresRuntimeAttestedBothParties: true,
           runtimeRequirementNote:
             "PrincipalCreditBus enforces TEEAttestationValidator.isAttested() onchain for both lenderAgentId and borrowerAgentId. Approved PRINCIPAL_OS_MRTD_V2 software measurements self-attest permissionlessly once agentId is active on ERC8004IdentityRegistry (no proprietary Intel TDX hardware required).",

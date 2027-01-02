@@ -1,0 +1,29 @@
+{
+  "schema": "principal-os/research-scorer-onchain-decision-rule/v1",
+  "issue": 743,
+  "frozenScorerSpecUri": "https://www.autonomousprincipal.com/capital/v1/research-scorer-v1.json",
+  "frozenScorerKeccak256": "0x094df650cd634447a478176ae62b56fc91f11e29d79c7e983830f867d10623e9",
+  "contract": "ResearchSandboxRegistry",
+  "method": "submitOosReceipt(uint256 experimentId, uint256 sessionCount, int256 candidateScore, uint256 complexityScore, bool crashed, bytes evaluatorSig)",
+  "constants": {
+    "MIN_OOS_SESSIONS": 15,
+    "MIN_MARGIN_BPS": 25,
+    "COMPLEXITY_PENALTY_GAIN_THRESHOLD_EXCLUSIVE_BPS": 50
+  },
+  "units": {
+    "candidateScore": "int256 signed integer basis points (bps)",
+    "baselineScore": "int256 signed integer basis points (bps)",
+    "complexityScore": "uint256 unsigned integer complexity metric",
+    "baselineComplexity": "uint256 unsigned integer complexity metric"
+  },
+  "decisionFormula": "if (crashed) return CRASH; if (candidateScore <= baselineScore) return DISCARD; gain = uint256(candidateScore - baselineScore); if (gain >= 25 && (complexityScore <= baselineComplexity || gain > 50)) return KEEP; return DISCARD;",
+  "boundaryVectors": [
+    { "label": "crashed_overrides_high_gain", "crashed": true, "baselineScore": 100, "candidateScore": 500, "baselineComplexity": 10, "complexityScore": 5, "expected": "CRASH" },
+    { "label": "equal_score_lower_complexity_discards", "crashed": false, "baselineScore": 100, "candidateScore": 100, "baselineComplexity": 10, "complexityScore": 1, "expected": "DISCARD" },
+    { "label": "gain_24_same_complexity_discards", "crashed": false, "baselineScore": 100, "candidateScore": 124, "baselineComplexity": 10, "complexityScore": 10, "expected": "DISCARD" },
+    { "label": "gain_25_same_complexity_keeps", "crashed": false, "baselineScore": 100, "candidateScore": 125, "baselineComplexity": 10, "complexityScore": 10, "expected": "KEEP" },
+    { "label": "gain_50_higher_complexity_discards", "crashed": false, "baselineScore": 100, "candidateScore": 150, "baselineComplexity": 10, "complexityScore": 11, "expected": "DISCARD" },
+    { "label": "gain_51_higher_complexity_keeps", "crashed": false, "baselineScore": 100, "candidateScore": 151, "baselineComplexity": 10, "complexityScore": 11, "expected": "KEEP" },
+    { "label": "negative_baseline_to_positive_gain_25_keeps", "crashed": false, "baselineScore": -10, "candidateScore": 15, "baselineComplexity": 10, "complexityScore": 10, "expected": "KEEP" }
+  ]
+}

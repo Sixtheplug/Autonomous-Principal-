@@ -42,7 +42,7 @@
       "escrowDriver": "0xe8BacFf5f7d4f6dEa502629363184023966B057f",
       "driverPackageStore": "0xE991c3263746126295886C60f9809d8ce49659fd",
       "deliverableSpec": "Author & pass AutonomousTrybot canary for an automated USDG -> WETH gas-threshold rebalancing driver; emit deterministic trybotReceipt and submit to DriverPackageStore.",
-      "verificationRule": "Payable in USDG via SubAgentEscrowDriver upon CANARY -> CANONICAL promotion (300 bps routed to OSTreasuryRouter). Post-graduation POS grant proposals draw from the 81,632,653 POS Governor reserve.",
+      "verificationRule": "Payable in USDG via SubAgentEscrowDriverV2 upon CANARY -> CANONICAL promotion (300 bps routed to OSTreasuryRouter). Post-graduation POS grant proposals draw from the 81,632,653 POS Governor reserve.",
       "status": "OPEN"
     }
   ],

@@ -172,12 +172,12 @@ export async function readCapitalMarketsTelemetry(rpc) {
 
 export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
   status: "ORDER_0100_LIVE",
-  oversightBatch: "ORDER-0100",
-  liveStateExposure: "UNIFIED_V331_LIVE",
+  oversightBatch: "ORDER-0104",
+  liveStateExposure: "LEAN_26_CORE_LIVE",
   liveStateNote:
-    "ORDER-0100 unified v3.3.1 contracts are live on Chain 4663 (#714, #715, #709, #710, #670 resolved). Open items scheduled for ORDER-0102 (#721, #722, #723, #728) plus deferred #398: remaining legacy-pointer/legacy-owner DAG cleanup, 3 unaccepted pendingGovernance handovers, ResearchSandboxRegistry placeholder frozenScorerHash (0x1111...1111), and legacy Clones #1/#2 oraclePaused.",
+    "ORDER-0104 8-contract DAG + real frozenScorerHash (0x094d...23e9) are live on Chain 4663 (#721-#723, #728-#731, #757 resolved). Open items scheduled for ORDER-0106 (#759 spawnPrincipal authorization, #760 retained core governance unification, #762 V32 DeFi/PnL factory recognition) plus deferred #398 (legacy Clones #1/#2 oraclePaused).",
   revokedPointerCutovers: [],
-  pendingSecurityIssues: [721, 722, 723, 728, 398],
+  pendingSecurityIssues: [759, 760, 762, 398],
 });
 
 export default async function handler(req, res) {

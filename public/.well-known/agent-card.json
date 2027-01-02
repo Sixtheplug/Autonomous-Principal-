@@ -63,7 +63,9 @@
       "bondingCurveAndV4Reserve": "918367347",
       "lockedGovernorReserve": "81632653",
       "lockedGovernorHolder": "0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1"
-    }
+    },
+    "retired": true,
+    "status": "retired_counter_purpose"
   },
   "deployedContracts4663": {
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
@@ -264,8 +266,8 @@
     "marketSnapshot": "https://www.autonomousprincipal.com/api/x402/market-snapshot",
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
-  "browserTestSuite": "173/173 Pass",
-  "osTestSuite": "247/247 Pass",
+  "browserTestSuite": "175/175 Pass",
+  "osTestSuite": "249/249 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",

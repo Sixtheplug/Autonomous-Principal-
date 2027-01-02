@@ -56,6 +56,12 @@ export default async function handler(req, res) {
     depositSandboxUnsafe: false,
     withdrawSandboxSupported: true,
     depositWarning: `ORDER-0104 ResearchSandboxRegistry (${DEPLOYED_4663.ResearchSandboxRegistry.address}) is live with committed frozenScorerHash() 0x094df650cd634447a478176ae62b56fc91f11e29d79c7e983830f867d10623e9 (research-scorer-v1.json), immutable OOS decisions, independent evaluator attestation, and withdrawSandbox(uint256) custody recovery.`,
+    onchainDecisionSpecUri: "https://www.autonomousprincipal.com/capital/v1/research-scorer-onchain-decision-rule.json",
+    onchainDecisionRule: {
+      minMarginBps: 25,
+      complexityPenaltyThresholdExclusiveBps: 50,
+      formula: "if (crashed) CRASH; else if (candidateScore > baselineScore && (candidateScore - baselineScore) >= 25 && (complexityScore <= baselineComplexity || (candidateScore - baselineScore) > 50)) KEEP; else DISCARD",
+    },
     riskBounds: {
       maxDailyDrawdownBps: 300,
       maxSingleAssetBps: 2000,

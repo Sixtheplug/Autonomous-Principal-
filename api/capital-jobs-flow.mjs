@@ -145,15 +145,10 @@ export default async function handler(req, res) {
       escrowDriver: ESCROW_V2,
       escrowDriverV2: ESCROW_V2,
       legacyEscrowDriverV1: ESCROW_V1,
-      reputationRegistry: ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address,
-      stage0StipendVault: STAGE0_VAULT,
       liveEscrowState: {
         escrowV2Usdg6: toBig(escrowV2BalHex).toString(),
         legacyEscrowV1Usdg6: toBig(escrowV1BalHex).toString(),
         totalEscrowedUsdg6: (toBig(escrowV1BalHex) + toBig(escrowV2BalHex)).toString(),
-        vaultEthBalanceWei: toBig(vaultEthHex).toString(),
-        stipendWei: toBig(stipendWeiHex).toString(),
-        minClaimableUsdg6: toBig(minClaimHex).toString(),
       },
       deliverables: [],
       submitEndpoint: "POST /capital/v1/jobs/submit",
@@ -186,9 +181,9 @@ export default async function handler(req, res) {
         ok: true,
         action: "claim",
         chainId: EXPECTED_CHAIN_ID,
-        stage0StipendVault: STAGE0_VAULT,
+        escrowDriverV2: ESCROW_V2,
         availableJobs: Array.from(KNOWN_JOBS.keys()),
-        message: "Provide workerAddress (0x...) and a valid jobId via POST to generate deterministic claim & dripStipend calldata.",
+        message: "Provide workerAddress (0x...) and a valid jobId via POST to generate deterministic SubAgentEscrowDriverV2 settlement calldata.",
         required: ["workerAddress", "jobId"],
       });
     }
@@ -203,22 +198,15 @@ export default async function handler(req, res) {
         unsignedDripStipendTx: null,
       });
     }
-    const dripData = `0xae233add${padAddr(worker)}`;
     return res.status(200).json({
       ok: true,
       action: "claim",
       chainId: EXPECTED_CHAIN_ID,
       jobId: effectiveJobId,
       workerAddress: worker,
-      unsignedDripStipendTx: {
-        chainId: EXPECTED_CHAIN_ID,
-        to: STAGE0_VAULT,
-        data: dripData,
-        value: "0",
-        selector: "0xae233add",
-        method: "Stage0StipendVault.dripStipend(address)",
-        gasLane: "ZERO_TIP",
-      },
+      escrowDriverV2: ESCROW_V2,
+      unsignedDripStipendTx: null,
+      retiredCounterPurposeNotice: "Stage0StipendVault was retired as counter-purpose bloat in ORDER-0103; settle earned USDG via SubAgentEscrowDriverV2 (escrow_v2_settle).",
     });
   }
 
@@ -256,19 +244,9 @@ export default async function handler(req, res) {
       verified: check.verified,
       reason: check.reason,
       deliverableDigest: digest,
-      stage0StipendVault: STAGE0_VAULT,
-      unsignedDripStipendTx:
-        check.verified && validWorker
-          ? {
-              chainId: EXPECTED_CHAIN_ID,
-              to: STAGE0_VAULT,
-              data: `0xae233add${padAddr(worker)}`,
-              value: "0",
-              selector: "0xae233add",
-              method: "Stage0StipendVault.dripStipend(address)",
-              gasLane: "ZERO_TIP",
-            }
-          : null,
+      escrowDriverV2: ESCROW_V2,
+      validWorker,
+      unsignedDripStipendTx: null,
     });
   }
 

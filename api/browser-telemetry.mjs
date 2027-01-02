@@ -24,18 +24,12 @@ const ANCHORS = [
   ["ethUsdFeed", "Chainlink ETH/USD Feed", EXTERNAL_ANCHORS_4663.ethUsdFeed],
   ["osTreasuryRouter", "OSTreasuryRouter (3% Gate)", DEPLOYED_4663.OSTreasuryRouter.address],
   ["principalRiskKernel", "PrincipalRiskKernelV321 (ORDER-0090)", DEPLOYED_4663.PrincipalRiskKernelV321.address],
-  ["browserPolicyModule", "PrincipalBrowserPolicyModule", ALL_DEPLOYED_4663.PrincipalBrowserPolicyModule.address],
-  ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", ALL_DEPLOYED_4663.MorphoYieldDriver.address],
-  ["notarizedRegistry", "Principal OS Gatekeeper (NotarizedRegistry)", ALL_DEPLOYED_4663.NotarizedRegistry.address],
+  ["morphoYieldDriver", "MorphoYieldDriverV32 (steakUSDGv2)", DEPLOYED_4663.MorphoYieldDriverV32.address],
   ["evolutionGovernor", "PrincipalEvolutionGovernor", DEPLOYED_4663.PrincipalEvolutionGovernor.address],
-  ["accountFactory", "PrincipalAccountFactoryV32 (ORDER-0090)", DEPLOYED_4663.PrincipalAccountFactoryV32.address],
-  ["driverPackageStore", "DriverPackageStore", DEPLOYED_4663.DriverPackageStore.address],
+  ["accountFactory", "PrincipalAccountFactoryV32 (ORDER-0104)", DEPLOYED_4663.PrincipalAccountFactoryV32.address],
+  ["driverPackageStore", "DriverPackageStore (ORDER-0104)", DEPLOYED_4663.DriverPackageStore.address],
   ["identityRegistry", "ERC8004IdentityRegistry", DEPLOYED_4663.ERC8004IdentityRegistry.address],
-  ["reputationRegistry", "ERC8004ReputationRegistry", ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address],
-  ["validationRegistry", "ERC8004ValidationRegistry", ALL_DEPLOYED_4663.ERC8004ValidationRegistry.address],
   ["creditBus", "PrincipalCreditBus", DEPLOYED_4663.PrincipalCreditBus.address],
-  ["posBondingCurve", "PrincipalOSBondingCurve (3% Fee)", ALL_DEPLOYED_4663.PrincipalOSBondingCurve.address],
-  ["posToken", "PrincipalOSToken (POS)", ALL_DEPLOYED_4663.PrincipalOSToken.address],
 ];
 
 function isPrimaryLiquidityOpen(date = new Date()) {
@@ -138,7 +132,7 @@ export default async function handler(req, res) {
 
   try {
     const now = new Date();
-    const FACTORY = ALL_DEPLOYED_4663.PrincipalAccountFactory.address;
+    const FACTORY = DEPLOYED_4663.PrincipalAccountFactoryV32.address;
     const ID_REG = DEPLOYED_4663.ERC8004IdentityRegistry.address;
     const TEE = DEPLOYED_4663.TEEAttestationValidator.address;
     const GOV = DEPLOYED_4663.PrincipalEvolutionGovernor.address;
@@ -411,7 +405,7 @@ export default async function handler(req, res) {
         "eth_getLogs",
         [
           {
-            address: ALL_DEPLOYED_4663.PrincipalRiskKernel.address,
+            address: DEPLOYED_4663.PrincipalRiskKernelV321.address,
             topics: [AUDIT_ROOT_COMMITTED_TOPIC0],
             fromBlock: `0x${fromBlockNum.toString(16)}`,
             toBlock: "latest",
