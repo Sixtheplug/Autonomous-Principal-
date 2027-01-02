@@ -62,15 +62,15 @@
       "totalSupply": "1000000000",
       "bondingCurveAndV4Reserve": "918367347",
       "lockedGovernorReserve": "81632653",
-      "lockedGovernorHolder": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1"
+      "lockedGovernorHolder": "0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1"
     }
   },
   "deployedContracts4663": {
     "OSTreasuryRouter": "0x18A0a42E554877602606c981F466E72919F1B072",
     "ERC8004IdentityRegistry": "0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB",
     "TEEAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
-    "PrincipalEvolutionGovernor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
-    "DriverPackageStore": "0x70671586B36863A6F88723cBDa9570307efF9D42",
+    "PrincipalEvolutionGovernor": "0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1",
+    "DriverPackageStore": "0xE991c3263746126295886C60f9809d8ce49659fd",
     "PrincipalCreditBus": "0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E",
     "SubAgentEscrowDriverV2": "0x58d04ABa703993f3831adC41FAB313E146a1342F",
     "ExternalLiquidityBridgeDriver": "0x941BDD1AA614DA9485E6236F6233232f73058614",
@@ -78,20 +78,20 @@
     "StateAnchor": "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C",
     "ServiceDirectory": "0x6C4FCd4C8f0cD0646567154A10296670fff65E22",
     "X402SettlementProofDriver": "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b",
-    "EscrowArbitrator": "0xc69F6dAd46D274B28C501Be0571F337534BaAa76",
-    "TaskOrderbook": "0xB8929650852117faC0119Fe4fdE080129DB5E7E6",
+    "EscrowArbitrator": "0xcA144888B99Ce8999C410ADC2451e5DC6d55DbB5",
+    "TaskOrderbook": "0x2a3a26E4025133A92A9C10fEa1e62647A612e7c1",
     "PrincipalRiskKernelV321": "0x80976c5F662559CB4FeB76bBb726e0C3f9A95070",
-    "PrincipalAccountFactoryV32": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+    "PrincipalAccountFactoryV32": "0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944",
     "MorphoYieldDriverV32": "0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d",
     "UniswapStockSwapDriverV32": "0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557",
     "LighterHedgeDriverV32": "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",
     "SwarmFactory": "0x63bDAf3A11D5eB9184a5E31Dcf05b7c50A87d527",
     "ComputeStream": "0xE3133b36Ba633306AD91c83dACFFA6bc9CA7F3AF",
-    "ResearchSandboxRegistry": "0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829",
+    "ResearchSandboxRegistry": "0xDB2598f1A09D9C6705d0d3dcdf13D3102F5931Cb",
     "PnLRevenueSplitter": "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
     "AtomicSubcontractEscrow": "0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8",
-    "UnderwritingSlashingVault": "0x86F18bb772556fe157446f67D8157C704d9c0713",
-    "ProofCarryingArtifactRegistry": "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D"
+    "UnderwritingSlashingVault": "0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0",
+    "ProofCarryingArtifactRegistry": "0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6"
   },
   "externalAnchors4663": {
     "steakhouseUsdgVaultV2": "0xBeEff033F34C046626B8D0A041844C5d1A5409dd",
@@ -265,7 +265,7 @@
     "principalAudit": "https://www.autonomousprincipal.com/api/x402/principal-audit"
   },
   "browserTestSuite": "173/173 Pass",
-  "osTestSuite": "245/245 Pass",
+  "osTestSuite": "247/247 Pass",
   "browserManifestUrl": "https://www.autonomousprincipal.com/browser/manifest.json",
   "browserLlmsTxtUrl": "https://www.autonomousprincipal.com/browser/llms.txt",
   "abisUrl": "https://www.autonomousprincipal.com/capital/v1/abis.json",

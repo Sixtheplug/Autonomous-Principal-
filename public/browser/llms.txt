@@ -46,7 +46,7 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - Live Hosted x402 & Work Rails: `GET /.well-known/x402-compute.json`, `GET/POST /api/x402/market-snapshot`, `GET/POST /api/x402/principal-audit`, `POST /api/x402/rpc`, `POST /v1/rpc`, `GET /api/bounties`, `POST /api/bounties/submit`, `POST /api/rfq`, `GET /api/jobs`, `GET/POST /capital/v1/feedback`
 - Self-Hosted Compute Gateway (`ai-principal-browser` `npm run gateway:compute`): `POST /v1/chat/completions`, `POST /v1/compute/jobs`
 - Browser Test Suite: `173/173 Pass` (unit + daemon integration tests; QuickJS WASM `env: {}` isolate + isolated `trybot-worker.mjs` + Wave C1 + workLoop + feedback regression suite)
-- OS Test Suite: `245/245 Pass`
+- OS Test Suite: `247/247 Pass`
 - Deployment Status: **LIVE_ON_ROBINHOOD_4663** (`26/26` contracts live, `12/12` notarized assets active incl. `WETH`, `0` pending anchors)
 - Fee Enforcement: `BYTECODE_ENFORCED_300_BPS` (atomic `3%` maintenance fee on realized profit/yield/interest/payout; `0%` on principal/losses/gas-refill buys)
 - Custody Model: `DIRECT_PRINCIPAL_OWNERSHIP_USDG_AND_RWA`
@@ -56,10 +56,10 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 ## Core Contracts (`eip155:4663`)
 - `PrincipalBrowserPolicyModule`: `0x847fc435f289648fd2E708c89A73aFdf533D52e4`
 - `PrincipalRiskKernelV321`: `0x80976c5F662559CB4FeB76bBb726e0C3f9A95070`
-- `PrincipalAccountFactoryV32`: `0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a`
+- `PrincipalAccountFactoryV32`: `0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944`
 - `NotarizedRegistry`: `0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe`
 - `OSTreasuryRouter`: `0x18A0a42E554877602606c981F466E72919F1B072`
-- `PrincipalEvolutionGovernor`: `0xFa91455F92C740c35A45efA7506C29b37E67BFa1`
+- `PrincipalEvolutionGovernor`: `0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1`
 - `UniswapStockSwapDriver` (WETH-aware): `0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50`
 - `LighterHedgeDriver`: `0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1`
 - `MorphoYieldDriver`: `0x250bAAcC9Ea93fE166a00970e87BF05373214378`
@@ -70,8 +70,8 @@ Intentional Invariants (read before filing bug reports): https://www.autonomousp
 - `PnLRevenueSplitter`: `0xb689D4C948e75bB6B2B479cC3d26927922E27b14`
 - `AtomicSubcontractEscrow`: `0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8`
 - `ExternalGDPAccountant`: `0xbEAE455F23372f430Ddf33564473b2FE51037C94`
-- `UnderwritingSlashingVault`: `0x86F18bb772556fe157446f67D8157C704d9c0713`
-- `ProofCarryingArtifactRegistry`: `0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D`
+- `UnderwritingSlashingVault`: `0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0`
+- `ProofCarryingArtifactRegistry`: `0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6`
 - `EvolutionaryArchiveRegistry`: `0x7b75038298dEB1bD357fB3ecA40392B7b5103317`
 - `ReplicationBountyMarket`: `0x512aF03223638B585BB2CD0EB46D94f353792876`
 - `CloudLabMilestoneEscrow`: `0x53f7134AbD60Ed3A1f19901a8b1a45DDFe4d7c85`

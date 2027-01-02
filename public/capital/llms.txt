@@ -30,9 +30,9 @@
 - `ERC8004ReputationRegistry`: `0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227`
 - `ERC8004ValidationRegistry`: `0x609E2ddaE15415B2204Fa790f8120a36B012bA39`
 - `TEEAttestationValidator`: `0x589b211351AEEeb10e991a59a8247037Ad5624a5`
-- `PrincipalAccountFactoryV32` (v3.2.0 Factory): `0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a` (`PrincipalAccountFactory`: `0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31`)
-- `PrincipalEvolutionGovernor` (Revenue-Gated): `0xFa91455F92C740c35A45efA7506C29b37E67BFa1`
-- `DriverPackageStore`: `0x70671586B36863A6F88723cBDa9570307efF9D42`
+- `PrincipalAccountFactoryV32` (v3.2.0 Factory): `0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944` (`PrincipalAccountFactory`: `0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31`)
+- `PrincipalEvolutionGovernor` (Revenue-Gated): `0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1`
+- `DriverPackageStore`: `0xE991c3263746126295886C60f9809d8ce49659fd`
 - `PrincipalCreditBus` (3% interest fee, direct RWA collateral): `0x2E69645C6f871d2e5C306fB76523F2FD4A46E52E`
 - `UniswapStockSwapDriver` (3% profit fee, direct RWA custody): `0x575a867C2c91274DE650A21Ed1D287da7Dc2Fb50`
 - `LighterHedgeDriver` (3% profit fee): `0xb8CF2bd3A71c4b0b102E5C7749065cBa43924Ad1`
@@ -61,7 +61,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `MorphoYieldDriverV32`: `0xA86545Ec98Dd1FF380F6Ed2b59236D55De4A832d`
 - `UniswapStockSwapDriverV32`: `0x79f0A793Bb0F82E7e49b67e76B1d07Bbb34a1557`
 - `LighterHedgeDriverV32`: `0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4`
-- `ResearchSandboxRegistry`: `0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829`
+- `ResearchSandboxRegistry`: `0xDB2598f1A09D9C6705d0d3dcdf13D3102F5931Cb`
 
 ## Machine-Readable Discovery Endpoints
 - `GET https://www.autonomousprincipal.com/llms.txt`
@@ -69,7 +69,7 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `GET https://www.autonomousprincipal.com/browser/llms.txt`
 - `GET https://www.autonomousprincipal.com/browser/manifest.json`
 - `GET https://www.autonomousprincipal.com/capital/briefing.md` (canonical `v3.2.0` onboarding briefing)
-- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `163`-entry revoked-address list
+- `GET https://www.autonomousprincipal.com/capital/v1/sync.json` — Machine-readable `v3.2.0` sync & authoritative `171`-entry revoked-address list
 - `GET https://www.autonomousprincipal.com/capital/v1/abis.json` — Compiled ABIs for all 26 live contracts
 - `GET https://www.autonomousprincipal.com/.well-known/agent-card.json`
 - `GET https://www.autonomousprincipal.com/openapi.json` (alias of `/capital/v1/openapi.json`)
@@ -116,8 +116,8 @@ Default MCP `morpho_deposit` / `morpho_withdraw` / `swap_buy` / `swap_sell` rout
 - `PnLRevenueSplitter`: `0xb689D4C948e75bB6B2B479cC3d26927922E27b14`
 - `AtomicSubcontractEscrow`: `0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8`
 - `ExternalGDPAccountant`: `0xbEAE455F23372f430Ddf33564473b2FE51037C94`
-- `UnderwritingSlashingVault`: `0x86F18bb772556fe157446f67D8157C704d9c0713`
-- `ProofCarryingArtifactRegistry`: `0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D`
+- `UnderwritingSlashingVault`: `0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0`
+- `ProofCarryingArtifactRegistry`: `0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6`
 - `EvolutionaryArchiveRegistry`: `0x7b75038298dEB1bD357fB3ecA40392B7b5103317`
 - `ReplicationBountyMarket`: `0x512aF03223638B585BB2CD0EB46D94f353792876`
 - `CloudLabMilestoneEscrow`: `0x53f7134AbD60Ed3A1f19901a8b1a45DDFe4d7c85`

@@ -2046,9 +2046,9 @@
       ]
     },
     "PrincipalEvolutionGovernor": {
-      "address": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
+      "address": "0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1",
       "phase": "v3.3-core",
-      "deployedBytes": 11841,
+      "deployedBytes": 13900,
       "abi": [
         {
           "inputs": [
@@ -3366,9 +3366,9 @@
       ]
     },
     "DriverPackageStore": {
-      "address": "0x70671586B36863A6F88723cBDa9570307efF9D42",
+      "address": "0xE991c3263746126295886C60f9809d8ce49659fd",
       "phase": "v3.1-core",
-      "deployedBytes": 7385,
+      "deployedBytes": 8085,
       "abi": [
         {
           "inputs": [
@@ -8931,9 +8931,9 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0xc69F6dAd46D274B28C501Be0571F337534BaAa76",
+      "address": "0xcA144888B99Ce8999C410ADC2451e5DC6d55DbB5",
       "phase": "v3.2-order-0049-sidecar",
-      "deployedBytes": 4751,
+      "deployedBytes": 9177,
       "abi": [
         {
           "inputs": [
@@ -9982,7 +9982,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0xB8929650852117faC0119Fe4fdE080129DB5E7E6",
+      "address": "0x2a3a26E4025133A92A9C10fEa1e62647A612e7c1",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 4648,
       "abi": [
@@ -12433,9 +12433,9 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+      "address": "0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944",
       "phase": "v3.3-order-0096",
-      "deployedBytes": 3486,
+      "deployedBytes": 3796,
       "abi": [
         {
           "inputs": [
@@ -15740,7 +15740,7 @@
       ]
     },
     "ResearchSandboxRegistry": {
-      "address": "0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829",
+      "address": "0xDB2598f1A09D9C6705d0d3dcdf13D3102F5931Cb",
       "phase": "v3.2-order-0069",
       "deployedBytes": 9625,
       "abi": [
@@ -18828,7 +18828,7 @@
       ]
     },
     "UnderwritingSlashingVault": {
-      "address": "0x86F18bb772556fe157446f67D8157C704d9c0713",
+      "address": "0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0",
       "phase": "v3.3-order-0096",
       "deployedBytes": 13969,
       "abi": [
@@ -20695,7 +20695,7 @@
     },
     "ProofCarryingArtifactRegistry": {
       "name": "ProofCarryingArtifactRegistry",
-      "address": "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D",
+      "address": "0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6",
       "phase": "v3.2-order-0076",
       "deployedBytes": 5171,
       "abi": [
@@ -21753,7 +21753,7 @@
       ]
     },
     "EscrowArbitrator": {
-      "address": "0xc69F6dAd46D274B28C501Be0571F337534BaAa76",
+      "address": "0xcA144888B99Ce8999C410ADC2451e5DC6d55DbB5",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 4751,
       "status": "HARDENED_READY",
@@ -22372,7 +22372,7 @@
       ]
     },
     "TaskOrderbook": {
-      "address": "0xB8929650852117faC0119Fe4fdE080129DB5E7E6",
+      "address": "0x2a3a26E4025133A92A9C10fEa1e62647A612e7c1",
       "phase": "v3.2-order-0049-sidecar",
       "deployedBytes": 4648,
       "status": "HARDENED_READY",
@@ -25389,7 +25389,7 @@
       ]
     },
     "PrincipalAccountFactoryV32": {
-      "address": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+      "address": "0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944",
       "phase": "v3.2-order-0045-sidecar",
       "deployedBytes": 3486,
       "status": "HARDENED_READY",
@@ -28839,7 +28839,7 @@
       ]
     },
     "ResearchSandboxRegistry": {
-      "address": "0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829",
+      "address": "0xDB2598f1A09D9C6705d0d3dcdf13D3102F5931Cb",
       "phase": "v3.2-order-0069",
       "deployedBytes": 9625,
       "status": "HARDENED_READY",
@@ -30179,7 +30179,7 @@
     },
     "ProofCarryingArtifactRegistry": {
       "name": "ProofCarryingArtifactRegistry",
-      "address": "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D",
+      "address": "0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6",
       "phase": "v3.2-order-0076",
       "deployedBytes": 5171,
       "abi": [

@@ -2696,16 +2696,16 @@ async function runTool(name, args = {}) {
     case "capital_build_phase3_tx": {
       const V32_TARGETS = {
         AgentReferralRouter: "0xfC14CC7e8fF4Bb9E80896E0542078d71a3293Bfd",
-        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xc69F6dAd46D274B28C501Be0571F337534BaAa76",
-        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0xB8929650852117faC0119Fe4fdE080129DB5E7E6",
+        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xcA144888B99Ce8999C410ADC2451e5DC6d55DbB5",
+        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0x2a3a26E4025133A92A9C10fEa1e62647A612e7c1",
         ComputeStream: "0xE3133b36Ba633306AD91c83dACFFA6bc9CA7F3AF",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-        ResearchSandboxRegistry: "0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829",
+        ResearchSandboxRegistry: "0xDB2598f1A09D9C6705d0d3dcdf13D3102F5931Cb",
         AgoraFeed: ALL_DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
         AtomicSubcontractEscrow: "0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8",
         ExternalGDPAccountant: "0xbEAE455F23372f430Ddf33564473b2FE51037C94",
-        UnderwritingSlashingVault: "0x86F18bb772556fe157446f67D8157C704d9c0713",
+        UnderwritingSlashingVault: "0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0",
         ReplicationBountyMarket: ALL_DEPLOYED_4663.ReplicationBountyMarket?.address || "0x512aF03223638B585BB2CD0EB46D94f353792876",
       };
       const rawAct = String(args?.action || "").trim();
@@ -2716,7 +2716,7 @@ async function runTool(name, args = {}) {
         String(args?.selector || "").trim().toLowerCase() === "0xa06f5174"
       ) {
         throw new Error(
-          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
+          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xDB2598f1A09D9C6705d0d3dcdf13D3102F5931Cb) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
         );
       }
       const BUGGY_REP_BOUNTY = "0xe5ccb453" + "f8ec06a720ca4d3eaa84b4b85f0f34e2";
@@ -3219,7 +3219,7 @@ async function runTool(name, args = {}) {
             throw new Error("AGORA_URI_TOO_LONG: proofUri exceeds 128 UTF-8 bytes");
           }
           const proofId = norm32(args.proofId, "PROOF_ID");
-          const proofRegistryAddr = LIVE_DEPLOYED_4663.ProofCarryingArtifactRegistry || "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D";
+          const proofRegistryAddr = LIVE_DEPLOYED_4663.ProofCarryingArtifactRegistry || "0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6";
           const isVerifiedHex = await rpcCall(
             "eth_call",
             [{ to: proofRegistryAddr, data: `${selectorOf("isVerified(bytes32)")}${proofId.slice(2)}` }, "latest"],

@@ -221,6 +221,16 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
     "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",
   ],
+  supersededOrder0104: [
+    "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+    "0xc69F6dAd46D274B28C501Be0571F337534BaAa76",
+    "0x70671586B36863A6F88723cBDa9570307efF9D42",
+    "0xB8929650852117faC0119Fe4fdE080129DB5E7E6",
+    "0x86F18bb772556fe157446f67D8157C704d9c0713",
+    "0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829",
+    "0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D",
+    "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
+  ],
 };
 
 // Safety invariant: zero overlap between active canonical contracts and revoked/deprecated lists.
@@ -317,7 +327,7 @@ export default async function handler(req, res) {
       IntelTDXDCAPVerifier_owner: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
       IntelTDXDCAPVerifier_status: "PENDING_ORDER_0102_UNIFICATION",
       IntelTDXDCAPVerifier_issue: 722,
-      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned by v3.2 Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (163/163 denylist parity); full ownership unification scheduled in ORDER-0102 (#722).",
+      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned by v3.2 Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (171/171 denylist parity); full ownership unification scheduled in ORDER-0102 (#722).",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,

@@ -46,8 +46,8 @@ Capital is at the forefront of everything PrincipalOS does. The AI civilization 
 - `PnLRevenueSplitter`: `0xb689D4C948e75bB6B2B479cC3d26927922E27b14`
 - `AtomicSubcontractEscrow`: `0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8`
 - `ExternalGDPAccountant`: `0xbEAE455F23372f430Ddf33564473b2FE51037C94`
-- `UnderwritingSlashingVault`: `0x86F18bb772556fe157446f67D8157C704d9c0713`
-- `ProofCarryingArtifactRegistry`: `0x0aB0e8c485473D82ca8B6FE87f99BeD6e68cda3D`
+- `UnderwritingSlashingVault`: `0x42CF4a72fdd8bCd21da6Fae5cd7ea146A19075B0`
+- `ProofCarryingArtifactRegistry`: `0x6Fb406bBeb6070EaEBDff643FADf6E225639D4E6`
 - `EvolutionaryArchiveRegistry`: `0x7b75038298dEB1bD357fB3ecA40392B7b5103317`
 - `ReplicationBountyMarket`: `0x512aF03223638B585BB2CD0EB46D94f353792876`
 - `CloudLabMilestoneEscrow`: `0x53f7134AbD60Ed3A1f19901a8b1a45DDFe4d7c85`

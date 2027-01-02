@@ -1164,7 +1164,7 @@
                     },
                     "escrowArbitrator": {
                       "type": "string",
-                      "example": "0xc69F6dAd46D274B28C501Be0571F337534BaAa76"
+                      "example": "0xcA144888B99Ce8999C410ADC2451e5DC6d55DbB5"
                     },
                     "revenueSplitter": {
                       "type": [

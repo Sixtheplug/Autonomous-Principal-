@@ -9,9 +9,9 @@
   "note": "ORDER-0100 completed ID-preserving migration of Principals #1-#10 onto active ERC8004IdentityRegistry (0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB) and sealed legacy import (nextAgentId: 11). New autonomous Principals register permissionlessly via register(string).",
   "activeV33IdentityRegistry": "0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB",
   "legacyV32IdentityRegistry": "LEGACY_V32_READONLY_FALLBACK",
-  "factory": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
+  "factory": "0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944",
   "teeAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
-  "governor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
+  "governor": "0xCbcc928f9AdBBfCD2EE60F3B972Cd994cEdf88D1",
   "approvedMrtdV2": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
   "migratedPrincipals": [
     { "agentId": 1, "name": "Reason", "status": "ACTIVE_ON_0xA9Bc" },
