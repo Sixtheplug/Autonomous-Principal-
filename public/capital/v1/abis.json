@@ -21755,7 +21755,7 @@
     "EscrowArbitrator": {
       "address": "0xcA144888B99Ce8999C410ADC2451e5DC6d55DbB5",
       "phase": "v3.2-order-0049-sidecar",
-      "deployedBytes": 4751,
+      "deployedBytes": 9177,
       "status": "HARDENED_READY",
       "abi": [
         {
@@ -25391,7 +25391,7 @@
     "PrincipalAccountFactoryV32": {
       "address": "0x554CF0a8Bb98594D8B89DDF40580E7DED1E9e944",
       "phase": "v3.2-order-0045-sidecar",
-      "deployedBytes": 3486,
+      "deployedBytes": 3796,
       "status": "HARDENED_READY",
       "abi": [
         {
