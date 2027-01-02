@@ -30,6 +30,7 @@ const ENTRY_POINT_V08 = EXTERNAL_ANCHORS_4663.entryPointV08;
 const ARB_SYS = EXTERNAL_ANCHORS_4663.arbSys;
 const ARB_GAS_INFO = EXTERNAL_ANCHORS_4663.arbGasInfo;
 const LIVE_DEPLOYED_4663 = DEPLOYED_ADDRESS_MAP;
+const LIVE_ALL_DEPLOYED_4663 = Object.fromEntries(Object.entries(ALL_DEPLOYED_4663).map(([k, v]) => [k, v.address]));
 
 const ANCHORS = [
   ["entryPointV08", "EntryPoint v0.8 (ERC-4337)", ENTRY_POINT_V08],
