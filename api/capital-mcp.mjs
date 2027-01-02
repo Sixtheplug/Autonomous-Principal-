@@ -39,15 +39,11 @@ const ANCHORS = [
   ["steakhouseUsdgVaultV2", "Steakhouse USDG Vault V2 (steakUSDGv2)", EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2],
   ["ethUsdFeed", "Chainlink ETH/USD Feed", EXTERNAL_ANCHORS_4663.ethUsdFeed],
   ["osTreasuryRouter", "OSTreasuryRouter (3% Gate)", LIVE_DEPLOYED_4663.OSTreasuryRouter],
-  ["principalRiskKernel", "PrincipalRiskKernel", LIVE_DEPLOYED_4663.PrincipalRiskKernel],
-  ["browserPolicyModule", "PrincipalBrowserPolicyModule", LIVE_DEPLOYED_4663.PrincipalBrowserPolicyModule],
+  ["principalRiskKernel", "PrincipalRiskKernelV321", LIVE_DEPLOYED_4663.PrincipalRiskKernelV321],
   ["morphoYieldDriver", "MorphoYieldDriverV32 (steakUSDGv2)", LIVE_DEPLOYED_4663.MorphoYieldDriverV32],
-  ["notarizedRegistry", "Principal OS Gatekeeper", LIVE_DEPLOYED_4663.NotarizedRegistry],
   ["evolutionGovernor", "PrincipalEvolutionGovernor", LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor],
-  ["accountFactory", "PrincipalAccountFactory", LIVE_DEPLOYED_4663.PrincipalAccountFactory],
+  ["accountFactory", "PrincipalAccountFactoryV32", LIVE_DEPLOYED_4663.PrincipalAccountFactoryV32],
   ["creditBus", "PrincipalCreditBus", LIVE_DEPLOYED_4663.PrincipalCreditBus],
-  ["posBondingCurve", "PrincipalOSBondingCurve (3% Fee)", LIVE_DEPLOYED_4663.PrincipalOSBondingCurve],
-  ["posToken", "PrincipalOSToken (POS)", LIVE_DEPLOYED_4663.PrincipalOSToken],
 ];
 
 // Selector for ILighterRHDomain.deposit(address,uint16,uint8,uint256)
@@ -1273,15 +1269,15 @@ async function querySovereignState(args = {}) {
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0xf91b96f9" }, "latest"], 12).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x14fb8c8c" }, "latest"], 13).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x2b62e334" }, "latest"], 14).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0xe00ba6f5" }, "latest"], 15).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0x8b0bc501" }, "latest"], 16).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0xe7c2b772" }, "latest"], 17).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0x24a9d853" }, "latest"], 18).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: "0xeb91d37e" }, "latest"], 19).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xe00ba6f5" }, "latest"], 15).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0x8b0bc501" }, "latest"], 16).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xe7c2b772" }, "latest"], 17).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0x24a9d853" }, "latest"], 18).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xeb91d37e" }, "latest"], 19).catch(() => null),
     ...CANONICAL_NOTARIZED_ASSETS_4663.map((a, idx) =>
       rpcCall(
         "eth_call",
-        [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: `0x3ce19559${padAddrHex(a.tokenAddress)}` }, "latest"],
+        [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry || "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe", data: `0x3ce19559${padAddrHex(a.tokenAddress)}` }, "latest"],
         100 + idx
       ).catch(() => null)
     ),
@@ -2161,21 +2157,8 @@ async function buildCapitalTx(args = {}) {
   if (action === "credit_liquidate_funded_repo") {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalCreditBus, data: selectorOf("liquidateFundedRepo(uint256)") + pad32Hex(Number(args.fundedRepoId)), method: "liquidateFundedRepo(uint256)", notes: "Callable once block.timestamp > maturity or LTV >= 85%. Transfers collateral to lender, routing 300 bps of realized surplus to OSTreasuryRouter (never on a loss)." });
   }
-  if (action === "pos_buy") {
-    const rawEth = String(args.ethValueWei ?? args.ethWei ?? args.amount ?? "").trim();
-    if (!/^[0-9]+$/.test(rawEth) || BigInt(rawEth) <= 0n) {
-      throw new Error(`INVALID_ETH_VALUE: pos_buy requires a positive integer wei value via ethValueWei, ethWei, or amount (received ${JSON.stringify(args.ethValueWei ?? args.ethWei ?? args.amount)})`);
-    }
-    return txEnvelope({
-      to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve,
-      data: selectorOf("buy(uint256)") + pad32Hex(String(args.minOut || "0")),
-      value: rawEth,
-      method: "buy(uint256)",
-      notes: "Routes 300 bps ETH fee to OSTreasuryRouter bucket 1.",
-    });
-  }
-  if (action === "pos_sell") {
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve, data: selectorOf("sell(uint256,uint256)") + pad32Hex(String(args.amount || "0")) + pad32Hex(String(args.minOut || "0")), method: "sell(uint256,uint256)", notes: "KERNEL_NATIVE_ETH_RECEIVER=HAS_RECEIVE (PrincipalRiskKernel accepts native ETH). Custom third-party contracts without receive() external payable {} revert TransferFailed() (0x90b8ec18)." });
+  if (action === "pos_buy" || action === "pos_sell") {
+    throw new Error("CONTRACT_RETIRED_COUNTER_PURPOSE: PrincipalOSBondingCurve is retired under ORDER-0103 MACHINE_ONLY_STANDING_ORDERS.md");
   }
   if (action === "escrow_v2_create_stage0") {
     const subAgent = assertEvmAddress(args.subAgent || args.workerAddress, "subAgent");
@@ -2403,6 +2386,7 @@ async function buildCapitalTx(args = {}) {
     return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). Claims legacy V1 USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter. For active V2 jobs use action=escrow_v2_settle." });
   }
   if (action === "stage0_drip_stipend") {
+    throw new Error("CONTRACT_RETIRED_COUNTER_PURPOSE: Stage0StipendVault is retired under ORDER-0103 MACHINE_ONLY_STANDING_ORDERS.md");
     const worker = assertEvmAddress(args.workerAddress || args.subAgent, "workerAddress");
     const vaultAddr = LIVE_DEPLOYED_4663.Stage0StipendVault;
     const isEligHex = await rpcCall("eth_call", [{ to: vaultAddr, data: selectorOf("isEligible(address)") + padAddrHex(worker) }, "latest"], 390).catch(() => null);
@@ -2764,6 +2748,16 @@ async function runTool(name, args = {}) {
         return s.slice(2).toLowerCase();
       };
       const action = String(args?.action || "").trim();
+      if (
+        action === "referral_register" ||
+        action === "referral_claim" ||
+        action === "strategy_commit" ||
+        action === "strategy_reveal" ||
+        action === "research_anchor_digest" ||
+        action === "proof_bundle_anchor"
+      ) {
+        throw new Error(`CONTRACT_RETIRED_COUNTER_PURPOSE: ${action} targets a retired counter-purpose contract under ORDER-0103 MACHINE_ONLY_STANDING_ORDERS.md`);
+      }
       let to;
       let data;
       switch (action) {

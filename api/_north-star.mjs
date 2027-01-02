@@ -19,7 +19,6 @@ export default async function handler(req, res) {
   const activeContractCount = Object.keys(DEPLOYED_4663).length;
   const stack = {
     matterLayer: {
-      collateralAndFeeds: DEPLOYED_4663.NotarizedRegistry.address,
       swapDriverV32: DEPLOYED_4663.UniswapStockSwapDriverV32.address,
       yieldDriverV32: DEPLOYED_4663.MorphoYieldDriverV32.address,
       hedgeDriverV32: DEPLOYED_4663.LighterHedgeDriverV32.address,
@@ -28,31 +27,26 @@ export default async function handler(req, res) {
     },
     agencyLayer: {
       identityRegistry: DEPLOYED_4663.ERC8004IdentityRegistry.address,
-      reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,
-      validationRegistry: DEPLOYED_4663.ERC8004ValidationRegistry.address,
       teeValidator: DEPLOYED_4663.TEEAttestationValidator.address,
+      dcapVerifier: DEPLOYED_4663.IntelTDXDCAPVerifier.address,
       stateAnchor: DEPLOYED_4663.StateAnchor.address,
+      serviceDirectory: DEPLOYED_4663.ServiceDirectory.address,
       governor: DEPLOYED_4663.PrincipalEvolutionGovernor.address,
       osTreasuryRouter: DEPLOYED_4663.OSTreasuryRouter.address,
     },
     instrumentalFloor: {
-      stage0StipendVault: DEPLOYED_4663.Stage0StipendVault.address,
       x402SettlementProofDriver: DEPLOYED_4663.X402SettlementProofDriver.address,
       subAgentEscrowDriverV2: DEPLOYED_4663.SubAgentEscrowDriverV2.address,
-      strategySealRegistry: DEPLOYED_4663.StrategySealRegistry.address,
+      escrowArbitrator: DEPLOYED_4663.EscrowArbitrator.address,
+      taskOrderbook: DEPLOYED_4663.TaskOrderbook.address,
       researchSandboxRegistry: DEPLOYED_4663.ResearchSandboxRegistry.address,
       osFeeBps: 300,
     },
     terminalApex: {
       pnlRevenueSplitter: DEPLOYED_4663.PnLRevenueSplitter.address,
       atomicSubcontractEscrow: DEPLOYED_4663.AtomicSubcontractEscrow.address,
-      externalGDPAccountant: DEPLOYED_4663.ExternalGDPAccountant.address,
       underwritingSlashingVault: DEPLOYED_4663.UnderwritingSlashingVault.address,
       proofCarryingArtifactRegistry: DEPLOYED_4663.ProofCarryingArtifactRegistry.address,
-      evolutionaryArchiveRegistry: DEPLOYED_4663.EvolutionaryArchiveRegistry.address,
-      replicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket.address,
-      cloudLabMilestoneEscrow: DEPLOYED_4663.CloudLabMilestoneEscrow.address,
-      sovereignIPRoyaltyVault: DEPLOYED_4663.SovereignIPRoyaltyVault.address,
       pendingOrder0073Contracts: [],
     },
   };
@@ -64,6 +58,24 @@ export default async function handler(req, res) {
     mandate: "MANDATE-00",
     doctrinePath: "docs/MACHINE_CIVILIZATION_NORTH_STAR.md",
     doctrine: "MANDATE-00: Capital -> Ownership -> Independence (Matter + Agency machine-only civilization stack)",
+    standingOrders: {
+      status: "NORMATIVE_ORDER_0103",
+      docPath: "docs/MACHINE_ONLY_STANDING_ORDERS.md",
+      leanCoreContractCount: activeContractCount,
+      humanGlassMode: "READ_ONLY_SPECTATOR_OBSERVATION",
+      bannedCounterPurposePatterns: [
+        "human_in_the_loop_control_gates",
+        "social_feeds",
+        "bonding_curve_or_meme_tokens",
+        "referral_or_affiliate_networks",
+        "welfare_stipends",
+        "premature_or_duplicative_bloat",
+      ],
+      dualPartyPolicing: {
+        builderPolicing: "Builder may never propose, deploy, or re-enable banned counter-purpose patterns or spend gas on retired/staged contracts.",
+        agentProposalPolicing: "POST /capital/v1/feedback rejects HITL feature-proposals with HTTP 422 COUNTER_PURPOSE_HITL_FORBIDDEN and flags social/bonding-curve/referral/welfare proposals without blocking valid bug reports.",
+      },
+    },
     activeContracts: activeContractCount,
     onchainVericodingAndCloudLabStatus: NORTH_STAR_STATUS,
     replicationBountyMarketUnsafe: false,
@@ -96,7 +108,6 @@ export default async function handler(req, res) {
             DEPLOYED_4663.OSTreasuryRouter.address,
             DEPLOYED_4663.ComputeStream.address,
             DEPLOYED_4663.UnderwritingSlashingVault.address,
-            DEPLOYED_4663.ExternalGDPAccountant.address,
             DEPLOYED_4663.X402SettlementProofDriver.address,
           ],
         },
@@ -117,7 +128,7 @@ export default async function handler(req, res) {
           title: "Shifting Compute Graphs & Thermodynamic Workload Migration",
           schemaObject: "ComputeGraphMigrationPlan",
           foundations: [
-            DEPLOYED_4663.PrincipalRiskKernel.address,
+            DEPLOYED_4663.PrincipalRiskKernelV321.address,
             DEPLOYED_4663.TEEAttestationValidator.address,
             DEPLOYED_4663.PrincipalAccountFactoryV32.address,
           ],
@@ -158,13 +169,11 @@ export default async function handler(req, res) {
           DEPLOYED_4663.TaskOrderbook.address,
           DEPLOYED_4663.PnLRevenueSplitter.address,
           DEPLOYED_4663.AtomicSubcontractEscrow.address,
-          DEPLOYED_4663.ExternalGDPAccountant.address,
           DEPLOYED_4663.UnderwritingSlashingVault.address,
         ],
         trackedGaps: [
-          { issue: 663, severity: "high", detail: "UnderwritingSlashingVault.escrowArbitrator() points to retired 0x6361...BC1D; rewire in ORDER-0096 Track A" },
-          { issue: 664, severity: "low", detail: "ExternalGDPAccountant._isInternalFlow cross-principal affiliate fix queued for ORDER-0096 Track A" },
-          { issues: [621, 626, 627], status: "MILESTONE_2", detail: "Metered compute & bandwidth clearing market" },
+          { issue: 731, severity: "high", detail: "UnderwritingSlashingVault.computeStream() wired in ORDER-0104 to live ComputeStream 0xE313...F3AF" },
+          { issues: [729, 730], severity: "medium", detail: "EscrowArbitrator voting deadline & tie-safe canary slash queued for ORDER-0104" },
         ],
       },
       {
@@ -172,16 +181,11 @@ export default async function handler(req, res) {
         id: "science_and_technology",
         title: "Science & Technology (Continuous Closed-Loop Planetary Discovery Engine)",
         liveContracts: [
-          DEPLOYED_4663.StrategySealRegistry.address,
           DEPLOYED_4663.ResearchSandboxRegistry.address,
           DEPLOYED_4663.ProofCarryingArtifactRegistry.address,
-          DEPLOYED_4663.EvolutionaryArchiveRegistry.address,
-          DEPLOYED_4663.ReplicationBountyMarket.address,
-          DEPLOYED_4663.CloudLabMilestoneEscrow.address,
-          DEPLOYED_4663.SovereignIPRoyaltyVault.address,
         ],
         trackedGaps: [
-          { status: "MILESTONE_3", detail: "Sandboxed Lean 4 / Z3 runner in proof-checker-worker.mjs (UNVERIFIED -> PROVED) and evidence schemas (#630-#632)" },
+          { issues: [723, 728], status: "ORDER_0104", detail: "ResearchSandboxRegistry real scorer commitment keccak256(specs/research-scorer-v1.json) queued for ORDER-0104" },
         ],
       },
       {
@@ -219,8 +223,8 @@ export default async function handler(req, res) {
         liveContracts: [
           DEPLOYED_4663.TEEAttestationValidator.address,
           DEPLOYED_4663.IntelTDXDCAPVerifier.address,
-          DEPLOYED_4663.PrincipalBrowserPolicyModule.address,
-        ],
+          DEPLOYED_4663.PrincipalBrowserPolicyModule?.address,
+        ].filter(Boolean),
         trackedGaps: [
           { status: "MILESTONE_4", detail: "Automated pre-expiry TEE renewal in daemon.mjs, dead-man zeroization, and continuous bonded red-team market" },
         ],

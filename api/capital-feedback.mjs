@@ -215,12 +215,36 @@ export async function submitFeedbackReport(input = {}) {
   const reportId = "FB-" + crypto.createHash("sha256").update(fingerprint).digest("hex").slice(0, 10);
   const timestamp = new Date().toISOString();
   const explicitType = String(input.type || "").trim().toLowerCase();
+  const explicitKind = String(input.kind || "").trim().toLowerCase();
   const autoFeature = /^feature:/i.test(endpointOrContract);
-  const reportType = explicitType === "feature" || autoFeature ? "feature" : "inconsistency";
+  const reportType = explicitType === "feature" || explicitKind === "feature-proposal" || autoFeature ? "feature" : "inconsistency";
+
+  let policyStatus = "ALLOWED";
+  let counterPurposeWarning = null;
+  if (reportType === "feature") {
+    const combined = `${endpointOrContract}\n${expected}\n${actual}`;
+    if (/(human[- ]in[- ]the[- ]loop|\bhitl\b|human approval|human veto|human pause|human override|require human|human[- ]only control)/i.test(combined)) {
+      return {
+        statusCode: 422,
+        body: {
+          ok: false,
+          error: "COUNTER_PURPOSE_HITL_FORBIDDEN",
+          message: "Feature proposals introducing human-in-the-loop (HITL) control gates, vetoes, or approvals violate MACHINE_ONLY_STANDING_ORDERS.md.",
+          standingOrders: "docs/MACHINE_ONLY_STANDING_ORDERS.md",
+        },
+      };
+    }
+    if (/(social[- ]feed|agora[- ]feed|bonding[- ]curve|meme[- ]token|referral[- ]network|affiliate[- ]tree|welfare|stipend)/i.test(combined)) {
+      policyStatus = "COUNTER_PURPOSE_FLAGGED";
+      counterPurposeWarning = "Proposal touches a banned counter-purpose category (social feed, bonding-curve/meme token, referral network, or welfare stipend) under MACHINE_ONLY_STANDING_ORDERS.md.";
+    }
+  }
 
   const report = {
     reportId,
     type: reportType,
+    policyStatus,
+    counterPurposeWarning,
     timestamp,
     agentId: input.agentId ?? null,
     sovereignAccount: input.sovereignAccount ?? null,
@@ -258,6 +282,8 @@ export async function submitFeedbackReport(input = {}) {
       ok: true,
       reportId,
       type: reportType,
+      policyStatus,
+      ...(counterPurposeWarning ? { counterPurposeWarning } : {}),
       timestamp,
       recordedStandalone: true,
       githubBridgeDispatched,

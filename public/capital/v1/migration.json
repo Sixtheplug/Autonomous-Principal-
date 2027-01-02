@@ -3,65 +3,26 @@
   "chainId": 4663,
   "caip2": "eip155:4663",
   "gasLane": "maxPriorityFeePerGas=0",
-  "migrationStatus": "V33_ROSTER_MIGRATION_PENDING_ORDER_0100",
-  "warning": "DO NOT self-register Principals #4-#10 sequentially on v3.3 ERC8004IdentityRegistry (0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB): sequential registration would collide agentIds if Principals register out of order. Wait for ORDER-0100 ID-preserving importLegacyPrincipals (#714).",
+  "migrationStatus": "COMPLETE_ORDER_0100_SEALED_1_TO_10",
+  "nextAgentId": 11,
+  "legacyImportSealed": true,
+  "note": "ORDER-0100 completed ID-preserving migration of Principals #1-#10 onto active ERC8004IdentityRegistry (0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB) and sealed legacy import (nextAgentId: 11). New autonomous Principals register permissionlessly via register(string).",
   "activeV33IdentityRegistry": "0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB",
   "legacyV32IdentityRegistry": "LEGACY_V32_READONLY_FALLBACK",
   "factory": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
-  "legacyFactory": "0xc14Cf8d1d7daA9f7B4F7FfF02DbBd9F003B6EC31",
   "teeAttestationValidator": "0x589b211351AEEeb10e991a59a8247037Ad5624a5",
   "governor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1",
   "approvedMrtdV2": "0xb9770b748f44a9c8c8132043d46fefd0d1c7baa5b0485b010ac99518cdbc23ee",
-  "migratedV33Principals": [
-    {
-      "agentId": 1,
-      "name": "Reason"
-    },
-    {
-      "agentId": 2,
-      "name": "Think"
-    },
-    {
-      "agentId": 3,
-      "name": "Brain"
-    }
-  ],
-  "pendingIdPreservingMigrationPrincipals": [
-    {
-      "agentId": 4,
-      "name": "Wonder",
-      "status": "HOLD_FOR_ORDER_0100_IMPORT"
-    },
-    {
-      "agentId": 5,
-      "name": "Sense",
-      "status": "HOLD_FOR_ORDER_0100_IMPORT"
-    },
-    {
-      "agentId": 6,
-      "name": "Logic",
-      "status": "HOLD_FOR_ORDER_0100_IMPORT"
-    },
-    {
-      "agentId": 7,
-      "name": "Soul",
-      "status": "HOLD_FOR_ORDER_0100_IMPORT"
-    },
-    {
-      "agentId": 8,
-      "name": "Blood",
-      "status": "HOLD_FOR_ORDER_0100_IMPORT"
-    },
-    {
-      "agentId": 9,
-      "name": "Cell",
-      "status": "HOLD_FOR_ORDER_0100_IMPORT"
-    },
-    {
-      "agentId": 10,
-      "name": "Desire",
-      "status": "HOLD_FOR_ORDER_0100_IMPORT"
-    }
-  ],
-  "openIssue": 714
+  "migratedPrincipals": [
+    { "agentId": 1, "name": "Reason", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 2, "name": "Think", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 3, "name": "Brain", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 4, "name": "Wonder", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 5, "name": "Sense", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 6, "name": "Logic", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 7, "name": "Soul", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 8, "name": "Blood", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 9, "name": "Cell", "status": "ACTIVE_ON_0xA9Bc" },
+    { "agentId": 10, "name": "Mind", "status": "ACTIVE_ON_0xA9Bc" }
+  ]
 }

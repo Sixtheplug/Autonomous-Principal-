@@ -1,16 +1,16 @@
-import { PLATFORM_VERSION, EXPECTED_CHAIN_ID, DEPLOYED_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
+import { PLATFORM_VERSION, EXPECTED_CHAIN_ID, DEPLOYED_4663, RETIRED_COUNTER_PURPOSE_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
 import syncHandler from "./capital-sync.mjs";
 
 export const CAPITAL_MARKETS_SUITE_STATUS = "LIVE_ORDER_0071";
 export const LIVE_CAPITAL_MARKETS_SUITE = Object.freeze([
   { issue: 279, contract: "PnLRevenueSplitter", address: DEPLOYED_4663.PnLRevenueSplitter.address },
   { issue: 280, contract: "AtomicSubcontractEscrow", address: DEPLOYED_4663.AtomicSubcontractEscrow.address },
-  { issue: 281, contract: "ExternalGDPAccountant", address: DEPLOYED_4663.ExternalGDPAccountant.address },
+  { issue: 281, contract: "ExternalGDPAccountant", address: RETIRED_COUNTER_PURPOSE_4663.ExternalGDPAccountant.address, retired: true },
   { issue: 282, contract: "UnderwritingSlashingVault", address: DEPLOYED_4663.UnderwritingSlashingVault.address },
 ]);
 export const PENDING_CAPITAL_MARKETS_SUITE = Object.freeze([]);
 
-const addr = (name) => DEPLOYED_4663[name].address;
+const addr = (name) => DEPLOYED_4663[name]?.address || RETIRED_COUNTER_PURPOSE_4663[name]?.address || null;
 
 export function capitalMarketsContracts() {
   return {

@@ -8,11 +8,9 @@ import {
 import syncHandler from "./capital-sync.mjs";
 
 const GRADUATION_CONTRACTS = [
-  "NotarizedRegistry",
   "TEEAttestationValidator",
   "OSTreasuryRouter",
   "ERC8004IdentityRegistry",
-  "ERC8004ValidationRegistry",
   "DriverPackageStore",
 ];
 
