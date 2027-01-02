@@ -175,9 +175,9 @@ export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
   oversightBatch: "ORDER-0100",
   liveStateExposure: "UNIFIED_V331_LIVE",
   liveStateNote:
-    "ORDER-0100 unified v3.3.1 contracts are live on Chain 4663: ERC8004IdentityRegistry (0xA9Bc...88EB, Principals #1-#10 ID-preserving migration + sealed), EscrowArbitrator (0xc69F...Aa76, staked-jury canary slash arbitration), TaskOrderbook (0xB892...7E6), DriverPackageStore (0x7067...9D42), SwarmFactory (0x63bD...527), UnderwritingSlashingVault (0x86F1...0713), ExternalGDPAccountant (0xbEAE...7C94), AtomicSubcontractEscrow (0x073A...fFf8), ComputeStream (0xE313...F3AF), ResearchSandboxRegistry (0xE1Ce...B829), and Stage0StipendVault (0x7E0a...4066 seeded 0.00015 ETH) (#714, #715, #709, #710, #670 resolved). Remaining deferred item: #398 (legacy Clones #1/#2 oraclePaused).",
+    "ORDER-0100 unified v3.3.1 contracts are live on Chain 4663 (#714, #715, #709, #710, #670 resolved). Open items scheduled for ORDER-0102 (#721, #722, #723, #728) plus deferred #398: remaining legacy-pointer/legacy-owner DAG cleanup, 3 unaccepted pendingGovernance handovers, ResearchSandboxRegistry placeholder frozenScorerHash (0x1111...1111), and legacy Clones #1/#2 oraclePaused.",
   revokedPointerCutovers: [],
-  pendingSecurityIssues: [398],
+  pendingSecurityIssues: [721, 722, 723, 728, 398],
 });
 
 export default async function handler(req, res) {

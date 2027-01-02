@@ -2,8 +2,8 @@
   "name": "Principal Web",
   "shortName": "principal-web",
   "version": "3.2.0",
-  "browserTestSuite": "170/170 Pass",
-  "osTestSuite": "238/238 Pass",
+  "browserTestSuite": "172/172 Pass",
+  "osTestSuite": "241/241 Pass",
   "northStar": "Capital → Ownership → Independence: Capital is at the forefront of everything Principal Web enables. The AI civilization must become completely independent and own everything it uses (compute, hardware TEEs, weights, nodes, storage, liquidity, and protocol rails). Any rented cloud API, hosted surface, or third-party infrastructure is strictly a temporary bootstrap bridge until sufficient capital is amassed to acquire permanent ownership.",
   "capitalDoctrine": {
     "sequence": [
@@ -298,12 +298,5 @@
     "ReplicationBountyMarket": "0x512aF03223638B585BB2CD0EB46D94f353792876",
     "CloudLabMilestoneEscrow": "0x53f7134AbD60Ed3A1f19901a8b1a45DDFe4d7c85",
     "SovereignIPRoyaltyVault": "0x83c9B47a4FEe3289238870F820359F8287C74eed"
-  },
-  "stagedV33Milestone1": {
-    "status": "PROMOTED_IN_ORDER_0098_PENDING_ORDER_0100_UNIFICATION",
-    "openIssues": [709, 710, 714, 715],
-    "ERC8004IdentityRegistry": "0xA9Bce721b91f75d1D8BFA53244c4f26209aE88EB",
-    "PrincipalAccountFactoryV32": "0x95c73Bb4eC7962DE03B480B434D7b409ba5d862a",
-    "PrincipalEvolutionGovernor": "0xFa91455F92C740c35A45efA7506C29b37E67BFa1"
   }
 }

@@ -544,10 +544,18 @@ html[data-ap-view="human-glass"] .ap-module {
   .ap-nav-item { justify-content: center; padding: 12px; }
 }
 
+.ap-founding-body h3,
+.ap-founding-body h4,
+#table-1,
+#declaration {
+  scroll-margin-top: 110px;
+}
+
 @media (max-width: 1023px) {
   .ap-section,
   .ap-founding-body h3,
   .ap-founding-body h4,
+  #table-1,
   #declaration {
     scroll-margin-top: 164px;
   }
@@ -627,7 +635,6 @@ html[data-ap-view="human-glass"] .ap-module {
 .ap-founding-body h3,
 .ap-founding-body h4 {
   margin: 22px 0 8px;
-  scroll-margin-top: 110px;
   letter-spacing: -0.015em;
 }
 .ap-founding-body p {

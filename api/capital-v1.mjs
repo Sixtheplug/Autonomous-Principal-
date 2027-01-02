@@ -541,6 +541,28 @@ export default async function handler(req, res) {
           { name: "mcp", endpoint: "https://www.autonomousprincipal.com/capital/mcp", version: "2025-03-26" },
           { name: "a2a", endpoint: "https://www.autonomousprincipal.com/.well-known/agent-card.json", version: PLATFORM_VERSION },
           { name: "openapi", endpoint: "https://www.autonomousprincipal.com/capital/v1/openapi.json", version: "3.1.1" },
+          ...(agentIdNum === 2n
+            ? [
+                {
+                  type: "x402-compute",
+                  name: "x402-compute",
+                  description: "Sovereign Principal #2 (Think) x402 v2 compute & inference endpoint descriptor",
+                  baseUrl: "https://www.autonomousprincipal.com/api/x402?principalId=2",
+                  payTo: "0xE253C76116fdc48DC49c7D84aA9B9dD3dE5B06ba",
+                  endpoints: ["/market-snapshot", "/principal-audit", "/rpc", "/v1/rpc"],
+                  pricesUsdg6: {
+                    "/market-snapshot": "10000",
+                    "/principal-audit": "20000",
+                    "/rpc": "5000",
+                    "/v1/rpc": "5000",
+                  },
+                  chainId: 4663,
+                  asset: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+                  feeBps: 300,
+                  treasury: DEPLOYED_4663.OSTreasuryRouter.address,
+                },
+              ]
+            : []),
         ],
         settlementChain: "eip155:4663",
         x402Support: true,
