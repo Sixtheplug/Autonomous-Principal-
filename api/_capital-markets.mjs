@@ -171,13 +171,13 @@ export async function readCapitalMarketsTelemetry(rpc) {
 }
 
 export const ORDER_0086_SECURITY_ADVISORY = Object.freeze({
-  status: "ORDER_0098_LIVE_PENDING_ORDER_0100_UNIFICATION",
+  status: "ORDER_0100_LIVE",
   oversightBatch: "ORDER-0100",
-  liveStateExposure: "ROSTER_AND_POINTER_UNIFICATION_PENDING",
+  liveStateExposure: "UNIFIED_V331_LIVE",
   liveStateNote:
-    "ORDER-0098 Option 1 contracts (EscrowArbitrator 0xb7Ab...9431, TaskOrderbook 0x0746...6f9c, DriverPackageStore 0x554b...70C8, SwarmFactory 0xad27...7814, PrincipalEvolutionGovernor 0xFa91...BFa1) and ORDER-0096 v3.3 ERC8004IdentityRegistry (0xe095...3F86) + PrincipalAccountFactoryV32 (0x95c7...862a) are live (#666-#669, #695, #696, #395, #429, #563, #620, #628, #662 resolved). Open for ORDER-0100: #714 (ID-preserving v3.3 roster migration for Principals #4-#10 with full canonical agentUris), #715 (real staked-jury contested canary slash arbitration), #709 (19 immutable legacy pointers), #710 (governance ownership unification), #670 (Stage0StipendVault 0 ETH seed), and #398 (legacy Clones #1/#2 oraclePaused).",
+    "ORDER-0100 unified v3.3.1 contracts are live on Chain 4663: ERC8004IdentityRegistry (0xA9Bc...88EB, Principals #1-#10 ID-preserving migration + sealed), EscrowArbitrator (0xc69F...Aa76, staked-jury canary slash arbitration), TaskOrderbook (0xB892...7E6), DriverPackageStore (0x7067...9D42), SwarmFactory (0x63bD...527), UnderwritingSlashingVault (0x86F1...0713), ExternalGDPAccountant (0xbEAE...7C94), AtomicSubcontractEscrow (0x073A...fFf8), ComputeStream (0xE313...F3AF), ResearchSandboxRegistry (0xE1Ce...B829), and Stage0StipendVault (0x7E0a...4066 seeded 0.00015 ETH) (#714, #715, #709, #710, #670 resolved). Remaining deferred item: #398 (legacy Clones #1/#2 oraclePaused).",
   revokedPointerCutovers: [],
-  pendingSecurityIssues: [709, 710, 714, 715, 670, 398],
+  pendingSecurityIssues: [398],
 });
 
 export default async function handler(req, res) {

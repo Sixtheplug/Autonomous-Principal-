@@ -2711,16 +2711,16 @@ async function runTool(name, args = {}) {
     case "capital_build_phase3_tx": {
       const V32_TARGETS = {
         AgentReferralRouter: "0xfC14CC7e8fF4Bb9E80896E0542078d71a3293Bfd",
-        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xb7Abc4D592097830dC024E232b12dE6b8A159431",
-        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0x07465a5B776D2fBe18F6Bca04B178299086D6f9c",
-        ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
+        EscrowArbitrator: DEPLOYED_4663.EscrowArbitrator?.address || "0xc69F6dAd46D274B28C501Be0571F337534BaAa76",
+        TaskOrderbook: DEPLOYED_4663.TaskOrderbook?.address || "0xB8929650852117faC0119Fe4fdE080129DB5E7E6",
+        ComputeStream: "0xE3133b36Ba633306AD91c83dACFFA6bc9CA7F3AF",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
-        ResearchSandboxRegistry: "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",
+        ResearchSandboxRegistry: "0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829",
         AgoraFeed: DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
-        AtomicSubcontractEscrow: "0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA",
-        ExternalGDPAccountant: "0x8A39f16C5A05b87685bd08710633e6633D1AB47A",
-        UnderwritingSlashingVault: "0x60146376a623398529d69a44aD7C0e2cc71b2C7E",
+        AtomicSubcontractEscrow: "0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8",
+        ExternalGDPAccountant: "0xbEAE455F23372f430Ddf33564473b2FE51037C94",
+        UnderwritingSlashingVault: "0x86F18bb772556fe157446f67D8157C704d9c0713",
         ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0x512aF03223638B585BB2CD0EB46D94f353792876",
       };
       const rawAct = String(args?.action || "").trim();
@@ -2731,7 +2731,7 @@ async function runTool(name, args = {}) {
         String(args?.selector || "").trim().toLowerCase() === "0xa06f5174"
       ) {
         throw new Error(
-          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
+          "SANDBOX_DEPOSIT_UNSAFE_NO_WITHDRAW: ResearchSandboxRegistry (0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829) has no withdrawal/refund path; depositSandbox (0xa06f5174) is blocked until ORDER-0075"
         );
       }
       const BUGGY_REP_BOUNTY = "0xe5ccb453" + "f8ec06a720ca4d3eaa84b4b85f0f34e2";

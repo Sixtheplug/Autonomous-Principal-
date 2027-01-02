@@ -209,6 +209,18 @@ const REVOKED_OR_DEPRECATED_DO_NOT_USE = {
     "0xDb98ac5f5bCaDcb006021D4F2362239FF4504a24",
     "0xE75A6Cc86091bB5CB62250d63Ab5EAC40C0034F3",
   ],
+  supersededOrder0100: [
+    "0xe0953dc01384866745f32744d02E4F84633F3F86",
+    "0xb7Abc4D592097830dC024E232b12dE6b8A159431",
+    "0x07465a5B776D2fBe18F6Bca04B178299086D6f9c",
+    "0x554bEEff125c634018A67107540672b929Ca70C8",
+    "0xad277FE6E6F2708e8a800a295Ff3aD9F584C7814",
+    "0x60146376a623398529d69a44aD7C0e2cc71b2C7E",
+    "0x8A39f16C5A05b87685bd08710633e6633D1AB47A",
+    "0x2fCFc99EAa9C28477F53AcC87234Dfc1dc7F41fA",
+    "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
+    "0x8d48bC8084f419E2a9dA6071c05b62508Fa2dd67",
+  ],
 };
 
 // Safety invariant: zero overlap between active canonical contracts and revoked/deprecated lists.
@@ -279,7 +291,7 @@ export default async function handler(req, res) {
       IntelTDXDCAPVerifier_owner: "0xF5cF34DeE6555606d33133859Dd21508FCEE016b",
       IntelTDXDCAPVerifier_status: "PENDING_ORDER_0100_UNIFICATION",
       IntelTDXDCAPVerifier_issue: 351,
-      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned by v3.2 Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (153/153 denylist parity); Governor ownership unification onto active v3.3 Governor scheduled in ORDER-0100 (#710).",
+      IntelTDXDCAPVerifier_note: "ORDER-0060 Option 1 promoted live IntelTDXDCAPVerifier (0xaAAafe5479e136098cf4B9971Ff9386ED050D930) owned by v3.2 Governor 0xF5cF34DeE6555606d33133859Dd21508FCEE016b and wired on TEEAttestationValidator at block 147810963. Superseded 0x891876aae06d7a377Edc1902982FE097DF775424 moved to revokedOrDeprecatedAddressesDoNotUse.supersededOrder0058Dcap (163/163 denylist parity); Governor ownership unification onto active v3.3 Governor scheduled in ORDER-0100 (#710).",
     },
     revokedOrDeprecatedAddressesDoNotUse: REVOKED_OR_DEPRECATED_DO_NOT_USE,
     activeRevokedOverlapCount: overlap.length,
@@ -339,7 +351,7 @@ export default async function handler(req, res) {
         LighterHedgeDriverV32: "0x589ed445cD2Fd075db7cAC6ABf1D19a6d0c11aE4",
         SwarmFactory: "0xD6726472d0BdAcE615393643D307ff1892Dc2274",
         AgoraFeed: "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
-        ComputeStream: "0xE594406e9445aaCf78D910b1BE19700d3Ba76861",
+        ComputeStream: "0xE3133b36Ba633306AD91c83dACFFA6bc9CA7F3AF",
       },
     },
     supersededOrder0045Vulnerable: {
