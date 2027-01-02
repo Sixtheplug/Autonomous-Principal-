@@ -152,6 +152,7 @@ export default async function handler(req, res) {
       arbBlockHex,
       gasPricesHex,
       totalSpawnedHex,
+      nextAgentIdHex,
       treasuryUsdgBalHex,
       cumUsdgRevHex,
       cumEthRevHex,
@@ -170,6 +171,7 @@ export default async function handler(req, res) {
       rpcCall("eth_call", [{ to: ARB_SYS, data: "0xa3b1b31d" }, "latest"], 2),
       rpcCall("eth_call", [{ to: ARB_GAS_INFO, data: "0x41b247a8" }, "latest"], 3),
       rpcCall("eth_call", [{ to: FACTORY, data: "0xb72ba6b5" }, "latest"], 40).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: ID_REG, data: "0x30efc498" }, "latest"], 39).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: USDG, data: treasuryBalCall }, "latest"], 41).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: TREASURY, data: "0xee67ac5f" }, "latest"], 42).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: TREASURY, data: "0x952bd5a0" }, "latest"], 43).catch(() => "0x0"),
@@ -198,7 +200,7 @@ export default async function handler(req, res) {
       return Number(`${whole}.${frac.toString().padStart(maxFrac, "0")}`);
     };
 
-    const totalSpawned = Number(toBig(totalSpawnedHex));
+    const totalSpawned = Math.max(Number(toBig(totalSpawnedHex)), Math.max(0, Number(toBig(nextAgentIdHex)) - 1));
     const cappedCount = Math.min(totalSpawned, 50);
     const ladderIds = Array.from({ length: cappedCount }, (_, i) => i + 1);
 

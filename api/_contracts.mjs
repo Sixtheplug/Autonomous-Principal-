@@ -279,10 +279,10 @@ export const INTENTIONAL_INVARIANTS = [
   },
   {
     id: "INV-14",
-    behavior: "/api/browser-telemetry verifiedAnchors (20/20) includes ERC8004ReputationRegistry (0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227) & ORDER-0090 anchors",
+    behavior: "/api/browser-telemetry verifiedAnchors (14/14) includes PrincipalRiskKernelV321 & ORDER-0104 anchors",
     status: "INTENTIONAL_NOT_A_BUG",
-    rationale: "verifiedAnchors tracks the 20/20 core L1-L5 execution, identity, reputation, validation, and driver-submission anchors; the remaining active contracts live in /capital/v1/sync.json (canonicalContracts4663).",
-    principalAction: "Use /api/browser-telemetry for L1-L5 anchor status and /capital/v1/sync.json for the full 48/48 contract registry.",
+    rationale: "verifiedAnchors tracks the 14/14 core L1-L5 execution, identity, and driver-submission anchors; the remaining active contracts live in /capital/v1/sync.json (canonicalContracts4663).",
+    principalAction: "Use /api/browser-telemetry for L1-L5 anchor status and /capital/v1/sync.json for the full 26/26 contract registry.",
   },
   {
     id: "INV-15",
