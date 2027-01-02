@@ -2,7 +2,7 @@ import { safeParseJsonBody, sendInvalidJson } from "./_parse-body.mjs";
 import {
   EXPECTED_CHAIN_ID,
   RPC_URL,
-  DEPLOYED_4663,
+  DEPLOYED_4663, ALL_DEPLOYED_4663,
   EXTERNAL_ANCHORS_4663,
   CANONICAL_NOTARIZED_ASSETS_4663,
 } from "./_contracts.mjs";
@@ -255,7 +255,7 @@ async function verifySplitUsdgPayment({ txHash, treasuryTxHash, payTo, osTreasur
 }
 
 async function runMarketSnapshot() {
-  const CURVE = DEPLOYED_4663.PrincipalOSBondingCurve.address;
+  const CURVE = ALL_DEPLOYED_4663.PrincipalOSBondingCurve.address;
   const [quotes, posPriceHex, posReservesHex, arbBlockHex] = await Promise.all([
     Promise.all(
       CANONICAL_NOTARIZED_ASSETS_4663.map(async (asset, i) => {
@@ -300,13 +300,13 @@ async function runMarketSnapshot() {
 }
 
 async function runPrincipalAudit({ agentId, address }) {
-  const FACTORY = DEPLOYED_4663.PrincipalAccountFactory.address;
+  const FACTORY = ALL_DEPLOYED_4663.PrincipalAccountFactory.address;
   const ID_REG = DEPLOYED_4663.ERC8004IdentityRegistry.address;
   const TEE = DEPLOYED_4663.TEEAttestationValidator.address;
   const GOV = DEPLOYED_4663.PrincipalEvolutionGovernor.address;
   const USDG = EXTERNAL_ANCHORS_4663.usdg;
   const WETH = EXTERNAL_ANCHORS_4663.weth;
-  const POS = DEPLOYED_4663.PrincipalOSToken.address;
+  const POS = ALL_DEPLOYED_4663.PrincipalOSToken.address;
 
   let targetId = agentId && Number.isInteger(Number(agentId)) && Number(agentId) >= 1 ? Number(agentId) : null;
   let targetAddr = address && /^0x[0-9a-fA-F]{40}$/.test(address) ? address : null;

@@ -320,3 +320,10 @@ export const SUPERSEDED_V300_CONTRACTS = [
   { name: "SubAgentEscrowDriver", version: "3.0.0", address: "0x2050987CF32E811403daCd8266D7005020F3E778" },
   { name: "MorphoYieldDriver", version: "3.0.0", address: "0xA394DAC58CEEfaBd5fE36A52EAB15AAE6cb137BB" },
 ];
+
+export const ALL_DEPLOYED_4663 = {
+  ...RETIRED_COUNTER_PURPOSE_4663,
+  ...DECOMMISSIONED_DUPLICATES_4663,
+  ...STAGED_OFFCHAIN_4663,
+  ...DEPLOYED_4663,
+};

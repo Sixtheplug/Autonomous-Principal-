@@ -2,7 +2,7 @@ import {
   PLATFORM_VERSION,
   EXPECTED_CHAIN_ID,
   RPC_URL,
-  DEPLOYED_4663,
+  DEPLOYED_4663, ALL_DEPLOYED_4663,
 } from "./_contracts.mjs";
 
 const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
@@ -103,9 +103,9 @@ export function validateAgentId(raw) {
 
 export async function queryReputationProfile(agentId, { rpc = rpcCall } = {}) {
   const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
-  const factoryAddr = DEPLOYED_4663.PrincipalAccountFactory.address;
+  const factoryAddr = ALL_DEPLOYED_4663.PrincipalAccountFactory.address;
   const teeAddr = DEPLOYED_4663.TEEAttestationValidator.address;
-  const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry.address;
+  const repAddr = ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address;
   const dirAddr = DEPLOYED_4663.ServiceDirectory.address;
   const anchorAddr = DEPLOYED_4663.StateAnchor.address;
   const idHex = padUint(agentId);

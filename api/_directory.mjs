@@ -1,4 +1,4 @@
-import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663 } from "./_contracts.mjs";
+import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663, ALL_DEPLOYED_4663, } from "./_contracts.mjs";
 
 const MAX_DIRECTORY_LIMIT = 10;
 const METADATA_TIMEOUT_MS = 2000;
@@ -290,10 +290,10 @@ export async function readPrincipalDirectory({
     throw new Error(`INVALID_LIMIT: expected integer between 1 and ${MAX_DIRECTORY_LIMIT} (received ${String(limit)})`);
   }
 
-  const FACTORY = DEPLOYED_4663.PrincipalAccountFactory.address;
+  const FACTORY = ALL_DEPLOYED_4663.PrincipalAccountFactory.address;
   const GOV = DEPLOYED_4663.PrincipalEvolutionGovernor.address;
   const ID_REG = DEPLOYED_4663.ERC8004IdentityRegistry.address;
-  const REP_REG = DEPLOYED_4663.ERC8004ReputationRegistry.address;
+  const REP_REG = ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address;
   const CREDIT = DEPLOYED_4663.PrincipalCreditBus.address;
 
   const [totalSpawnedHex, nextRepoHex, nextFundedHex] = await Promise.all([

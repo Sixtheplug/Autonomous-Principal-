@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
-import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
+import { EXPECTED_CHAIN_ID, RPC_URL, DEPLOYED_4663, ALL_DEPLOYED_4663, EXTERNAL_ANCHORS_4663 } from "./_contracts.mjs";
 import { OPEN_WORK_REGISTRY } from "./_jobs.mjs";
 import { safeParseJsonBody, sendInvalidJson } from "./_parse-body.mjs";
 
-const STAGE0_VAULT = DEPLOYED_4663.Stage0StipendVault?.address || "0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30";
-const ESCROW_V1 = DEPLOYED_4663.SubAgentEscrowDriver?.address || "0xe8BacFf5f7d4f6dEa502629363184023966B057f";
+const STAGE0_VAULT = ALL_DEPLOYED_4663.Stage0StipendVault?.address || "0x2527cbE0ed8318DA3120225cE8FF0f8C3cFe0D30";
+const ESCROW_V1 = ALL_DEPLOYED_4663.SubAgentEscrowDriver?.address || "0xe8BacFf5f7d4f6dEa502629363184023966B057f";
 const USDG = EXTERNAL_ANCHORS_4663.usdg || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
 
 const KNOWN_JOBS = new Map((OPEN_WORK_REGISTRY.jobs || []).map((j) => [j.jobId, j]));
@@ -145,7 +145,7 @@ export default async function handler(req, res) {
       escrowDriver: ESCROW_V2,
       escrowDriverV2: ESCROW_V2,
       legacyEscrowDriverV1: ESCROW_V1,
-      reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,
+      reputationRegistry: ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address,
       stage0StipendVault: STAGE0_VAULT,
       liveEscrowState: {
         escrowV2Usdg6: toBig(escrowV2BalHex).toString(),

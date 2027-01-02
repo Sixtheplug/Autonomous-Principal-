@@ -2,7 +2,7 @@ import {
   PLATFORM_VERSION,
   EXPECTED_CHAIN_ID,
   RPC_URL,
-  DEPLOYED_4663,
+  DEPLOYED_4663, ALL_DEPLOYED_4663,
   EXTERNAL_ANCHORS_4663,
 } from "./_contracts.mjs";
 import syncHandler from "./capital-sync.mjs";
@@ -67,8 +67,8 @@ export function validateWorkerAddress(raw, revokedSet = new Set()) {
 export async function queryStage0Eligibility(worker, { rpc = rpcCall } = {}) {
   const usdg = EXTERNAL_ANCHORS_4663.usdg;
   const v2 = DEPLOYED_4663.SubAgentEscrowDriverV2.address;
-  const v1 = DEPLOYED_4663.SubAgentEscrowDriver.address;
-  const vault = DEPLOYED_4663.Stage0StipendVault.address;
+  const v1 = ALL_DEPLOYED_4663.SubAgentEscrowDriver.address;
+  const vault = ALL_DEPLOYED_4663.Stage0StipendVault.address;
   const wPad = padAddr(worker);
 
   const [

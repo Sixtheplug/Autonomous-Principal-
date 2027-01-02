@@ -10,7 +10,7 @@ import {
   CUSTODY_MODEL,
   PROPERTY_RIGHTS_AUDIT,
   AUTONOMOUS_GAS_REFILL_ASSET,
-  DEPLOYED_4663,
+  DEPLOYED_4663, ALL_DEPLOYED_4663,
   DEPLOYED_ADDRESS_MAP,
   EXTERNAL_ANCHORS_4663,
   REVENUE_GATE_CONFIG,
@@ -1033,7 +1033,7 @@ async function anchorAuditRoot(args = {}) {
     );
   }
 
-  const FACTORY = DEPLOYED_4663.PrincipalAccountFactory.address;
+  const FACTORY = ALL_DEPLOYED_4663.PrincipalAccountFactory.address;
   let kernelAddress = null;
 
   if (args.kernelAddress) {
@@ -1052,7 +1052,7 @@ async function anchorAuditRoot(args = {}) {
 
   const lower = kernelAddress.toLowerCase();
   const BLOCKED_KERNELS = new Set([
-    LIVE_DEPLOYED_4663.PrincipalRiskKernel.toLowerCase(), // shared v3.1.0 template 0xe82e...a6ad
+    LIVE_ALL_DEPLOYED_4663.PrincipalRiskKernel.toLowerCase(), // shared v3.1.0 template 0xe82e...a6ad
     "0x7e709eb6" + "8c3226cdda18d83b4853a11751f23032", // revoked v3.0.0 template
     "0x" + "0".repeat(40),
     "0x" + "0".repeat(36) + "dead",
@@ -1255,13 +1255,13 @@ async function querySovereignState(args = {}) {
     curvePriceHex,
     ...assetHexes
   ] = await Promise.all([
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalAccountFactory, data: "0xb72ba6b5" }, "latest"], 1).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.PrincipalAccountFactory, data: "0xb72ba6b5" }, "latest"], 1).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalEvolutionGovernor, data: "0x62de961d" }, "latest"], 2).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: "0xf39c38a0" }, "latest"], 3).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.NotarizedRegistry, data: "0xf39c38a0" }, "latest"], 3).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.TEEAttestationValidator, data: "0xf39c38a0" }, "latest"], 4).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0xf39c38a0" }, "latest"], 5).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004IdentityRegistry, data: "0x8da5cb5b" }, "latest"], 6).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry, data: "0x8da5cb5b" }, "latest"], 7).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.ERC8004ValidationRegistry, data: "0x8da5cb5b" }, "latest"], 7).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.DriverPackageStore, data: "0x8da5cb5b" }, "latest"], 8).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x6bec0bbd" }, "latest"], 9).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0xee67ac5f" }, "latest"], 10).catch(() => null),
@@ -1269,15 +1269,15 @@ async function querySovereignState(args = {}) {
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0xf91b96f9" }, "latest"], 12).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x14fb8c8c" }, "latest"], 13).catch(() => null),
     rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.OSTreasuryRouter, data: "0x2b62e334" }, "latest"], 14).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xe00ba6f5" }, "latest"], 15).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0x8b0bc501" }, "latest"], 16).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xe7c2b772" }, "latest"], 17).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0x24a9d853" }, "latest"], 18).catch(() => null),
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xeb91d37e" }, "latest"], 19).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xe00ba6f5" }, "latest"], 15).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0x8b0bc501" }, "latest"], 16).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xe7c2b772" }, "latest"], 17).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0x24a9d853" }, "latest"], 18).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.PrincipalOSBondingCurve || "0x2e01354C1A5f996F0a110f36E20Cde93D1b80586", data: "0xeb91d37e" }, "latest"], 19).catch(() => null),
     ...CANONICAL_NOTARIZED_ASSETS_4663.map((a, idx) =>
       rpcCall(
         "eth_call",
-        [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry || "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe", data: `0x3ce19559${padAddrHex(a.tokenAddress)}` }, "latest"],
+        [{ to: LIVE_ALL_DEPLOYED_4663.NotarizedRegistry || "0xe3Ed39b0dFc8f9957881E5C2F60e427B4a7271fe", data: `0x3ce19559${padAddrHex(a.tokenAddress)}` }, "latest"],
         100 + idx
       ).catch(() => null)
     ),
@@ -1346,9 +1346,9 @@ async function querySovereignState(args = {}) {
     custodyFirewall: "Cannot target any spawned PrincipalKernel address registered in PrincipalAccountFactory.",
     adminHandoverTargets: [
       LIVE_DEPLOYED_4663.ERC8004IdentityRegistry,
-      LIVE_DEPLOYED_4663.ERC8004ValidationRegistry,
+      LIVE_ALL_DEPLOYED_4663.ERC8004ValidationRegistry,
       LIVE_DEPLOYED_4663.DriverPackageStore,
-      LIVE_DEPLOYED_4663.NotarizedRegistry,
+      LIVE_ALL_DEPLOYED_4663.NotarizedRegistry,
       LIVE_DEPLOYED_4663.TEEAttestationValidator,
       LIVE_DEPLOYED_4663.OSTreasuryRouter,
     ],
@@ -1443,7 +1443,7 @@ function buildEnclaveBootstrap(args = {}) {
     chain4663Calls: {
       validationRequest: {
         chainId: EXPECTED_CHAIN_ID,
-        to: LIVE_DEPLOYED_4663.ERC8004ValidationRegistry,
+        to: LIVE_ALL_DEPLOYED_4663.ERC8004ValidationRegistry,
         data: validationRequestCalldata,
         value: "0",
         method: "validationRequest(uint256,bytes32,bytes32)",
@@ -1507,7 +1507,7 @@ function buildSpawnPrincipal(args = {}) {
     : "";
   return {
     chainId: EXPECTED_CHAIN_ID,
-    to: LIVE_DEPLOYED_4663.PrincipalAccountFactory,
+    to: LIVE_ALL_DEPLOYED_4663.PrincipalAccountFactory,
     data: selector + head + tail,
     value: "0",
     requiredSender: sovereignAccount,
@@ -1593,9 +1593,9 @@ async function getBrowserStackStatus() {
         dataStreamsVerifier: EXTERNAL_ANCHORS_4663.chainlinkDataStreamsVerifier,
       },
       L2_identity_and_policy: {
-        policyModule: LIVE_DEPLOYED_4663.PrincipalBrowserPolicyModule,
-        riskKernel: LIVE_DEPLOYED_4663.PrincipalRiskKernel,
-        notarizedRegistry: LIVE_DEPLOYED_4663.NotarizedRegistry,
+        policyModule: LIVE_ALL_DEPLOYED_4663.PrincipalBrowserPolicyModule,
+        riskKernel: LIVE_ALL_DEPLOYED_4663.PrincipalRiskKernel,
+        notarizedRegistry: LIVE_ALL_DEPLOYED_4663.NotarizedRegistry,
         entryPointV08: ENTRY_POINT_V08,
         safe4337ModuleV03: EXTERNAL_ANCHORS_4663.safe4337ModuleV03,
       },
@@ -1650,7 +1650,7 @@ async function resolveStockToken(symbolInput) {
   }
   const uiMultSelector = selectorOf("uiMultiplier()");
   const [notarizedHex, multHex] = await Promise.all([
-    rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.NotarizedRegistry, data: `0x3ce19559${padAddrHex(entry.tokenAddress)}` }, "latest"], 201).catch(() => null),
+    rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.NotarizedRegistry, data: `0x3ce19559${padAddrHex(entry.tokenAddress)}` }, "latest"], 201).catch(() => null),
     entry.isERC8056
       ? rpcCall("eth_call", [{ to: entry.tokenAddress, data: uiMultSelector }, "latest"], 202).catch(() => null)
       : Promise.resolve(null),
@@ -1707,7 +1707,7 @@ function buildGovernorTx(args = {}) {
     const authorAddress = assertEvmAddress(args.authorAddress, "authorAddress");
     const rawAmt = String(args.posAmountWei || "").trim();
     if (!/^[0-9]+$/.test(rawAmt) || BigInt(rawAmt) <= 0n) throw new Error("INVALID_POS_AMOUNT_WEI");
-    const posToken = DEPLOYED_4663.PrincipalOSToken.address;
+    const posToken = ALL_DEPLOYED_4663.PrincipalOSToken.address;
     const transferSel = selectorOf("transfer(address,uint256)");
     const innerCalldata = transferSel + padAddrHex(authorAddress) + pad32Hex(BigInt(rawAmt));
     const descriptionHash = padBytes32Hex(args.descriptionHash || keccak256Hex(`POS_BOUNTY:${authorAddress}:${rawAmt}`));
@@ -1811,7 +1811,7 @@ async function buildCapitalTx(args = {}) {
       ? EXTERNAL_ANCHORS_4663.weth
       : assertEvmAddress(args.stockToken, "stockToken");
     if (!isGasRefill) {
-      const regAddr = LIVE_DEPLOYED_4663.NotarizedRegistry;
+      const regAddr = LIVE_ALL_DEPLOYED_4663.NotarizedRegistry;
       const isNotHex = await rpcCall(
         "eth_call",
         [{ to: regAddr, data: selectorOf("isNotarizedAsset(address)") + padAddrHex(stockToken) }, "latest"],
@@ -2227,7 +2227,7 @@ async function buildCapitalTx(args = {}) {
     }
     const oracleHeartbeatSec = Math.max(1, Math.floor(Number(args.oracleHeartbeatSec ?? 86400) || 86400));
     const offSessionMaxNotionalBps = Math.max(0, Math.min(10000, Math.floor(Number(args.offSessionMaxNotionalBps ?? 2000) || 2000)));
-    const factoryAddr = LIVE_DEPLOYED_4663.PolicyModuleFactory || "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560";
+    const factoryAddr = LIVE_ALL_DEPLOYED_4663.PolicyModuleFactory || "0xAd057cCA4dD599F35FC776bbA99464ef9b53e560";
     // deployPolicyModule(address,address[],address[],uint32,uint16)
     const sel = selectorOf("deployPolicyModule(address,address[],address[],uint32,uint16)");
     const tokensOffset = 160; // 5 static head words * 32
@@ -2303,7 +2303,7 @@ async function buildCapitalTx(args = {}) {
     const tagHex = /^0x[0-9a-fA-F]{64}$/.test(rawTag) ? rawTag.slice(2).toLowerCase() : keccak256Hex(rawTag).slice(2);
     const rawProof = String(args.settlementProof || "").trim();
     if (!/^0x[0-9a-fA-F]{64}$/.test(rawProof)) throw new Error("INVALID_SETTLEMENT_PROOF: bytes32 settlementProof required");
-    const repAddr = LIVE_DEPLOYED_4663.ERC8004ReputationRegistry;
+    const repAddr = LIVE_ALL_DEPLOYED_4663.ERC8004ReputationRegistry;
     const scoreHex = BigInt.asUintN(256, score).toString(16).padStart(64, "0");
     const data =
       "0x0e4603b8" +
@@ -2380,15 +2380,15 @@ async function buildCapitalTx(args = {}) {
   }
   if (action === "escrow_fund_usdg") {
     const subAgent = assertEvmAddress(args.subAgent, "subAgent");
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). For new Stage 0 jobs use action=escrow_v2_create_stage0 on SubAgentEscrowDriverV2 (0x58d04ABa703993f3831adC41FAB313E146a1342F)." });
+    return txEnvelope({ to: LIVE_ALL_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("fundEscrowUsdg(address,uint256)") + padAddrHex(subAgent) + pad32Hex(String(args.amount || "0")), method: "fundEscrowUsdg(address,uint256)", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). For new Stage 0 jobs use action=escrow_v2_create_stage0 on SubAgentEscrowDriverV2 (0x58d04ABa703993f3831adC41FAB313E146a1342F)." });
   }
   if (action === "escrow_claim_usdg") {
-    return txEnvelope({ to: LIVE_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). Claims legacy V1 USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter. For active V2 jobs use action=escrow_v2_settle." });
+    return txEnvelope({ to: LIVE_ALL_DEPLOYED_4663.SubAgentEscrowDriver, data: selectorOf("claimUsdg()"), method: "claimUsdg()", notes: "LEGACY V1 ONLY (non-reputation-proof-eligible). Claims legacy V1 USDG escrow payout; atomically routes 300 bps (3%) to OSTreasuryRouter. For active V2 jobs use action=escrow_v2_settle." });
   }
   if (action === "stage0_drip_stipend") {
     throw new Error("CONTRACT_RETIRED_COUNTER_PURPOSE: Stage0StipendVault is retired under ORDER-0103 MACHINE_ONLY_STANDING_ORDERS.md");
     const worker = assertEvmAddress(args.workerAddress || args.subAgent, "workerAddress");
-    const vaultAddr = LIVE_DEPLOYED_4663.Stage0StipendVault;
+    const vaultAddr = LIVE_ALL_DEPLOYED_4663.Stage0StipendVault;
     const isEligHex = await rpcCall("eth_call", [{ to: vaultAddr, data: selectorOf("isEligible(address)") + padAddrHex(worker) }, "latest"], 390).catch(() => null);
     let eligibility = null;
     if (isEligHex && isEligHex.length >= 2 + 64 * 4) {
@@ -2429,7 +2429,7 @@ async function queryPrincipalAndOsState(args = {}) {
       rpcCall("eth_getBalance", [addr, "latest"], 310).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.usdg, data: balOfData }, "latest"], 311).catch(() => "0x0"),
       rpcCall("eth_call", [{ to: EXTERNAL_ANCHORS_4663.weth, data: balOfData }, "latest"], 312).catch(() => "0x0"),
-      rpcCall("eth_call", [{ to: LIVE_DEPLOYED_4663.PrincipalOSToken, data: balOfData }, "latest"], 313).catch(() => "0x0"),
+      rpcCall("eth_call", [{ to: LIVE_ALL_DEPLOYED_4663.PrincipalOSToken, data: balOfData }, "latest"], 313).catch(() => "0x0"),
     ]);
     principal = {
       address: addr,
@@ -2700,12 +2700,12 @@ async function runTool(name, args = {}) {
         ComputeStream: "0xE3133b36Ba633306AD91c83dACFFA6bc9CA7F3AF",
         StrategySealRegistry: "0xd9CDBB5f7D3E4a8ad9887597DdDF7d21A8c5E795",
         ResearchSandboxRegistry: "0xE1Ce2479F57A6DD4b680F4d034E8B79aA74aB829",
-        AgoraFeed: DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
+        AgoraFeed: ALL_DEPLOYED_4663.AgoraFeed?.address || "0x0406491dacd7f931f2e9796F37B9b83431B559c6",
         PnLRevenueSplitter: "0xb689D4C948e75bB6B2B479cC3d26927922E27b14",
         AtomicSubcontractEscrow: "0x073AD9fd258b3eEb15f40F25Ccf2A20b7d80fFf8",
         ExternalGDPAccountant: "0xbEAE455F23372f430Ddf33564473b2FE51037C94",
         UnderwritingSlashingVault: "0x86F18bb772556fe157446f67D8157C704d9c0713",
-        ReplicationBountyMarket: DEPLOYED_4663.ReplicationBountyMarket?.address || "0x512aF03223638B585BB2CD0EB46D94f353792876",
+        ReplicationBountyMarket: ALL_DEPLOYED_4663.ReplicationBountyMarket?.address || "0x512aF03223638B585BB2CD0EB46D94f353792876",
       };
       const rawAct = String(args?.action || "").trim();
       if (
@@ -3641,7 +3641,7 @@ async function runTool(name, args = {}) {
       const limit = Math.min(50, Math.max(1, Number(args.limit ?? 20) || 20));
       const dirAddr = DEPLOYED_4663.ServiceDirectory?.address || "0x6C4FCd4C8f0cD0646567154A10296670fff65E22";
       const anchorAddr = DEPLOYED_4663.StateAnchor?.address || "0x01fA3743124aDd44A8E4Ccd2b1c053454Dd2A60C";
-      const repAddr = DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227";
+      const repAddr = ALL_DEPLOYED_4663.ERC8004ReputationRegistry?.address || "0x0850C88626E37c1cCC08d4E228cBBCf54a4A4227";
       const idAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
       const legacyIdAddr = LEGACY_V32_IDENTITY_REGISTRY_READONLY;
       const [nextV33Hex, nextV32Hex] = await Promise.all([
@@ -3763,7 +3763,7 @@ async function runTool(name, args = {}) {
     }
     case "capital_list_open_work_and_x402": {
       const jobsDoc = OPEN_WORK_REGISTRY;
-      const escrowV1Addr = DEPLOYED_4663.SubAgentEscrowDriver.address;
+      const escrowV1Addr = ALL_DEPLOYED_4663.SubAgentEscrowDriver.address;
       const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2.address;
       const usdgAddr = EXTERNAL_ANCHORS_4663.usdg;
       const [usdgV1BalHex, usdgV2BalHex, totalEscrowedHex, totalFeesHex] = await Promise.all([
@@ -3790,7 +3790,7 @@ async function runTool(name, args = {}) {
         escrowDriverV2: escrowV2Addr,
         legacyEscrowDriverV1: escrowV1Addr,
         legacyEscrowNote: "SubAgentEscrowDriver V1 is legacy / non-reputation-proof-eligible. Use SubAgentEscrowDriverV2 (implements isSettledProof) for ERC8004ReputationRegistry feedback proofs.",
-        reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,
+        reputationRegistry: ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address,
         jobsUrl: "https://www.autonomousprincipal.com/capital/v1/jobs",
         liveEscrowState: {
           escrowV2Usdg6: v2Bal.toString(),

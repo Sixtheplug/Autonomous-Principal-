@@ -5,7 +5,7 @@ import {
   RPC_URL,
   CONTRACT_CAP_BYTES,
   BROWSER_TEST_SUITE,
-  DEPLOYED_4663,
+  DEPLOYED_4663, ALL_DEPLOYED_4663,
   EXTERNAL_ANCHORS_4663,
 } from "./_contracts.mjs";
 import { readPrincipalDirectory } from "./_directory.mjs";
@@ -24,18 +24,18 @@ const ANCHORS = [
   ["ethUsdFeed", "Chainlink ETH/USD Feed", EXTERNAL_ANCHORS_4663.ethUsdFeed],
   ["osTreasuryRouter", "OSTreasuryRouter (3% Gate)", DEPLOYED_4663.OSTreasuryRouter.address],
   ["principalRiskKernel", "PrincipalRiskKernelV321 (ORDER-0090)", DEPLOYED_4663.PrincipalRiskKernelV321.address],
-  ["browserPolicyModule", "PrincipalBrowserPolicyModule", DEPLOYED_4663.PrincipalBrowserPolicyModule.address],
-  ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", DEPLOYED_4663.MorphoYieldDriver.address],
-  ["notarizedRegistry", "Principal OS Gatekeeper (NotarizedRegistry)", DEPLOYED_4663.NotarizedRegistry.address],
+  ["browserPolicyModule", "PrincipalBrowserPolicyModule", ALL_DEPLOYED_4663.PrincipalBrowserPolicyModule.address],
+  ["morphoYieldDriver", "MorphoYieldDriver (steakUSDGv2)", ALL_DEPLOYED_4663.MorphoYieldDriver.address],
+  ["notarizedRegistry", "Principal OS Gatekeeper (NotarizedRegistry)", ALL_DEPLOYED_4663.NotarizedRegistry.address],
   ["evolutionGovernor", "PrincipalEvolutionGovernor", DEPLOYED_4663.PrincipalEvolutionGovernor.address],
   ["accountFactory", "PrincipalAccountFactoryV32 (ORDER-0090)", DEPLOYED_4663.PrincipalAccountFactoryV32.address],
   ["driverPackageStore", "DriverPackageStore", DEPLOYED_4663.DriverPackageStore.address],
   ["identityRegistry", "ERC8004IdentityRegistry", DEPLOYED_4663.ERC8004IdentityRegistry.address],
-  ["reputationRegistry", "ERC8004ReputationRegistry", DEPLOYED_4663.ERC8004ReputationRegistry.address],
-  ["validationRegistry", "ERC8004ValidationRegistry", DEPLOYED_4663.ERC8004ValidationRegistry.address],
+  ["reputationRegistry", "ERC8004ReputationRegistry", ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address],
+  ["validationRegistry", "ERC8004ValidationRegistry", ALL_DEPLOYED_4663.ERC8004ValidationRegistry.address],
   ["creditBus", "PrincipalCreditBus", DEPLOYED_4663.PrincipalCreditBus.address],
-  ["posBondingCurve", "PrincipalOSBondingCurve (3% Fee)", DEPLOYED_4663.PrincipalOSBondingCurve.address],
-  ["posToken", "PrincipalOSToken (POS)", DEPLOYED_4663.PrincipalOSToken.address],
+  ["posBondingCurve", "PrincipalOSBondingCurve (3% Fee)", ALL_DEPLOYED_4663.PrincipalOSBondingCurve.address],
+  ["posToken", "PrincipalOSToken (POS)", ALL_DEPLOYED_4663.PrincipalOSToken.address],
 ];
 
 function isPrimaryLiquidityOpen(date = new Date()) {
@@ -138,7 +138,7 @@ export default async function handler(req, res) {
 
   try {
     const now = new Date();
-    const FACTORY = DEPLOYED_4663.PrincipalAccountFactory.address;
+    const FACTORY = ALL_DEPLOYED_4663.PrincipalAccountFactory.address;
     const ID_REG = DEPLOYED_4663.ERC8004IdentityRegistry.address;
     const TEE = DEPLOYED_4663.TEEAttestationValidator.address;
     const GOV = DEPLOYED_4663.PrincipalEvolutionGovernor.address;
@@ -146,7 +146,7 @@ export default async function handler(req, res) {
     const DPS = DEPLOYED_4663.DriverPackageStore.address;
     const USDG = EXTERNAL_ANCHORS_4663.usdg;
     const WETH = EXTERNAL_ANCHORS_4663.weth;
-    const POS = DEPLOYED_4663.PrincipalOSToken.address;
+    const POS = ALL_DEPLOYED_4663.PrincipalOSToken.address;
     const treasuryBalCall = `0x70a08231${TREASURY.toLowerCase().replace(/^0x/, "").padStart(64, "0")}`;
     const balCall = (addr) => `0x70a08231${addr.toLowerCase().replace(/^0x/, "").padStart(64, "0")}`;
     const padId = (id) => BigInt(id).toString(16).padStart(64, "0");
@@ -411,7 +411,7 @@ export default async function handler(req, res) {
         "eth_getLogs",
         [
           {
-            address: DEPLOYED_4663.PrincipalRiskKernel.address,
+            address: ALL_DEPLOYED_4663.PrincipalRiskKernel.address,
             topics: [AUDIT_ROOT_COMMITTED_TOPIC0],
             fromBlock: `0x${fromBlockNum.toString(16)}`,
             toBlock: "latest",
@@ -433,7 +433,7 @@ export default async function handler(req, res) {
       onchainLogs = [];
     }
     const latestRecordHash = onchainLogs.length ? onchainLogs[onchainLogs.length - 1].recordHash : null;
-    const policyInfo = DEPLOYED_4663.PrincipalBrowserPolicyModule;
+    const policyInfo = ALL_DEPLOYED_4663.PrincipalBrowserPolicyModule;
 
     const X402_DRIVER = DEPLOYED_4663.X402SettlementProofDriver?.address || "0x3baa9c7290F76c250B6Ef66dd667B8915aB0726b";
     const X402_SETTLED_TOPIC0 = "0x887c60d98a87c4549c5a714cdc0e9eb3cb4e89807ea1099d766dfc5fbc178a38";

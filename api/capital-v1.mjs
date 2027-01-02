@@ -8,7 +8,7 @@ import {
   CUSTODY_MODEL,
   PROPERTY_RIGHTS_AUDIT,
   AUTONOMOUS_GAS_REFILL_ASSET,
-  DEPLOYED_4663,
+  DEPLOYED_4663, ALL_DEPLOYED_4663,
   RETIRED_COUNTER_PURPOSE_4663,
   STAGED_OFFCHAIN_4663,
   DEPLOYED_ADDRESS_MAP,
@@ -116,9 +116,9 @@ export default async function handler(req, res) {
     if (route === "jobs") {
       const registry = OPEN_WORK_REGISTRY;
       const escrowV2Addr = DEPLOYED_4663.SubAgentEscrowDriverV2?.address || "0x58d04ABa703993f3831adC41FAB313E146a1342F";
-      const legacyEscrowV1Addr = DEPLOYED_4663.SubAgentEscrowDriver.address;
+      const legacyEscrowV1Addr = ALL_DEPLOYED_4663.SubAgentEscrowDriver.address;
       const idRegAddr = DEPLOYED_4663.ERC8004IdentityRegistry.address;
-      const vaultAddr = DEPLOYED_4663.Stage0StipendVault.address;
+      const vaultAddr = ALL_DEPLOYED_4663.Stage0StipendVault.address;
       const padAddr = (a) => String(a || "").toLowerCase().replace(/^0x/, "").padStart(64, "0");
       const toStr = (h) => (h && h !== "0x" ? BigInt(h).toString() : "0");
       const toBig = (h) => (h && h !== "0x" ? BigInt(h) : 0n);
@@ -180,7 +180,7 @@ export default async function handler(req, res) {
         escrowDriver: escrowV2Addr,
         escrowDriverV2: escrowV2Addr,
         legacyEscrowDriverV1: legacyEscrowV1Addr,
-        reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,
+        reputationRegistry: ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address,
         submitEndpoint: "https://www.autonomousprincipal.com/capital/v1/jobs/submit",
         liveEscrowState: {
           escrowV2Usdg6: escrowV2Usdg.toString(),
@@ -275,7 +275,7 @@ export default async function handler(req, res) {
           submitDeliverableSelector: "0x46ffbd65",
           settleEscrowSelector: "0x21336410",
           escrowDriverV2: DEPLOYED_4663.SubAgentEscrowDriverV2.address,
-          stage0StipendVault: DEPLOYED_4663.Stage0StipendVault.address,
+          stage0StipendVault: ALL_DEPLOYED_4663.Stage0StipendVault.address,
         },
       });
     }
@@ -492,7 +492,7 @@ export default async function handler(req, res) {
         resolvedPrincipal
           ? Promise.resolve(resolvedPrincipal.active ? "0x1" : "0x0")
           : rpcCall("eth_call", [{ to: idRegAddr, data: `0x82afd23b${idHexArg}` }, "latest"], 1).catch(() => null),
-        rpcCall("eth_call", [{ to: DEPLOYED_4663.PrincipalAccountFactory.address, data: `0xa23d22ac${idHexArg}` }, "latest"], 2).catch(() => null),
+        rpcCall("eth_call", [{ to: ALL_DEPLOYED_4663.PrincipalAccountFactory.address, data: `0xa23d22ac${idHexArg}` }, "latest"], 2).catch(() => null),
       ]);
       const active = resolvedPrincipal ? resolvedPrincipal.active : decodeBool(activeHex) === true;
       const principalAccount = decodeAddr(acctHex);
@@ -510,7 +510,7 @@ export default async function handler(req, res) {
           principalAccount: null,
           registries: {
             identityRegistry: DEPLOYED_4663.ERC8004IdentityRegistry.address,
-            accountFactory: DEPLOYED_4663.PrincipalAccountFactory.address,
+            accountFactory: ALL_DEPLOYED_4663.PrincipalAccountFactory.address,
           },
           settlementChain: "eip155:4663",
         });
@@ -535,10 +535,10 @@ export default async function handler(req, res) {
         supportedTrust: ["commodity-software-attestation", "eip-7623-merkle-audit", "onchain-solvency-kernel"],
         registries: {
           identityRegistry: DEPLOYED_4663.ERC8004IdentityRegistry.address,
-          reputationRegistry: DEPLOYED_4663.ERC8004ReputationRegistry.address,
-          validationRegistry: DEPLOYED_4663.ERC8004ValidationRegistry.address,
+          reputationRegistry: ALL_DEPLOYED_4663.ERC8004ReputationRegistry.address,
+          validationRegistry: ALL_DEPLOYED_4663.ERC8004ValidationRegistry.address,
           teeAttestationValidator: DEPLOYED_4663.TEEAttestationValidator.address,
-          gatekeeper: DEPLOYED_4663.NotarizedRegistry.address,
+          gatekeeper: ALL_DEPLOYED_4663.NotarizedRegistry.address,
         },
         services: [
           { name: "mcp", endpoint: "https://www.autonomousprincipal.com/capital/mcp", version: "2025-03-26" },
@@ -856,9 +856,9 @@ export default async function handler(req, res) {
           burns: "bootstrapGuardian -> 0x0000000000000000000000000000000000000000",
           handoverTargets: [
             { contract: "ERC8004IdentityRegistry.sol", mode: "transferred", address: DEPLOYED_4663.ERC8004IdentityRegistry.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
-            { contract: "ERC8004ValidationRegistry.sol", mode: "transferred", address: DEPLOYED_4663.ERC8004ValidationRegistry.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
+            { contract: "ERC8004ValidationRegistry.sol", mode: "transferred", address: ALL_DEPLOYED_4663.ERC8004ValidationRegistry.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
             { contract: "DriverPackageStore.sol", mode: "transferred", address: DEPLOYED_4663.DriverPackageStore.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
-            { contract: "NotarizedRegistry.sol", mode: "two_step_staged", address: DEPLOYED_4663.NotarizedRegistry.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
+            { contract: "NotarizedRegistry.sol", mode: "two_step_staged", address: ALL_DEPLOYED_4663.NotarizedRegistry.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
             { contract: "TEEAttestationValidator.sol", mode: "two_step_staged", address: DEPLOYED_4663.TEEAttestationValidator.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
             { contract: "OSTreasuryRouter.sol", mode: "two_step_staged", address: DEPLOYED_4663.OSTreasuryRouter.address, target: DEPLOYED_4663.PrincipalEvolutionGovernor.address },
           ],
@@ -869,10 +869,10 @@ export default async function handler(req, res) {
           canaryMaxAllocationBps: 200,
           royaltySettlement: "pull-over-push",
           drivers: [
-            { name: "MorphoYieldDriver", phase: 1, address: DEPLOYED_4663.MorphoYieldDriver.address, bytes: 1344, capPct: 1.4, role: `Live on 4663 wired to steakUSDGv2 (${EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2})` },
-            { name: "UniswapStockSwapDriver", phase: 3, address: DEPLOYED_4663.UniswapStockSwapDriver.address, bytes: 2670, capPct: 2.7, role: "Gatekeeper + oraclePaused() + uiMultiplier() + slippage bounds" },
-            { name: "LighterHedgeDriver", phase: 3, address: DEPLOYED_4663.LighterHedgeDriver.address, bytes: 2006, capPct: 2.0, role: "USDG _assetIndex=3 Lighter deposits + staleness haircuts" },
-            { name: "SubAgentEscrowDriver", phase: 3, address: DEPLOYED_4663.SubAgentEscrowDriver.address, bytes: 2344, capPct: 2.4, role: "ERC-8004 gated sub-agent escrows + pull-over-push claims" },
+            { name: "MorphoYieldDriver", phase: 1, address: ALL_DEPLOYED_4663.MorphoYieldDriver.address, bytes: 1344, capPct: 1.4, role: `Live on 4663 wired to steakUSDGv2 (${EXTERNAL_ANCHORS_4663.steakhouseUsdgVaultV2})` },
+            { name: "UniswapStockSwapDriver", phase: 3, address: ALL_DEPLOYED_4663.UniswapStockSwapDriver.address, bytes: 2670, capPct: 2.7, role: "Gatekeeper + oraclePaused() + uiMultiplier() + slippage bounds" },
+            { name: "LighterHedgeDriver", phase: 3, address: ALL_DEPLOYED_4663.LighterHedgeDriver.address, bytes: 2006, capPct: 2.0, role: "USDG _assetIndex=3 Lighter deposits + staleness haircuts" },
+            { name: "SubAgentEscrowDriver", phase: 3, address: ALL_DEPLOYED_4663.SubAgentEscrowDriver.address, bytes: 2344, capPct: 2.4, role: "ERC-8004 gated sub-agent escrows + pull-over-push claims" },
           ],
         },
         creditBus: {
@@ -895,7 +895,7 @@ export default async function handler(req, res) {
           hardwareRequirement: HARDWARE_REQUIREMENT,
           lighterSigningChainId: 466324,
           bootstrapApiKeyIndex: 4,
-          validationRegistry: DEPLOYED_4663.ERC8004ValidationRegistry.address,
+          validationRegistry: ALL_DEPLOYED_4663.ERC8004ValidationRegistry.address,
           teeAttestationValidator: DEPLOYED_4663.TEEAttestationValidator.address,
           chain4663Calls: ["validationRequest(uint256,bytes32,bytes32)", "submitVerifiedQuote(uint256,bytes32,bytes32,uint64)"],
         },
